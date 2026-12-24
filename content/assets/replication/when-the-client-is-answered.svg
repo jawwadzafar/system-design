@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 482" role="img" aria-labelledby="t d">
+  <title id="t">Where the client is answered under asynchronous and synchronous copying</title>
+  <desc id="d">An asynchronous leader answers the client as soon as the write is in its own log, before any follower has it; if it dies then, a write the client was told is committed is on no other machine. A synchronous leader answers only after a follower has flushed the write, so a crash before that loses nothing the client was promised.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .new { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 2.5; }
+    .bad { fill: #F1EDE5; stroke: #C01F45; stroke-width: 2; stroke-dasharray: 5 4; }
+    .mark { fill: #FAF8F4; stroke: #1F6FB2; stroke-width: 2.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .axis { fill: none; stroke: #5B6268; stroke-width: 1; }
+    .gap { fill: none; stroke: #C01F45; stroke-width: 2.5; stroke-dasharray: 5 4; }
+    .head { fill: #1B1F23; }
+    .x { fill: none; stroke: #C01F45; stroke-width: 2.5; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .new { fill: #1C2024; stroke: #5AA5E6; }
+      .bad { fill: #1C2024; stroke: #F0668A; }
+      .mark { fill: #14171A; stroke: #5AA5E6; }
+      .line { stroke: #ECE9E3; }
+      .axis { stroke: #A3A8AD; }
+      .gap { stroke: #F0668A; }
+      .head { fill: #ECE9E3; }
+      .x { stroke: #F0668A; }
+      .m { fill: #A3A8AD; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <text class="m" x="46" y="18">Time runs downward.</text>
+  <rect class="box" x="46" y="30" width="306" height="38" rx="8"/>
+  <text x="58" y="54">1. Client sends a write to the leader</text>
+  <rect class="box" x="46" y="78" width="306" height="38" rx="8"/>
+  <text x="58" y="102">2. Leader flushes it to its own log</text>
+  <rect class="mark" x="46" y="126" width="306" height="38" rx="19"/>
+  <text class="b" x="199" y="150" text-anchor="middle">Asynchronous: client is answered here</text>
+  <rect class="box" x="46" y="174" width="306" height="38" rx="8"/>
+  <text x="58" y="198">3. Leader sends the log record</text>
+  <rect class="box" x="46" y="222" width="306" height="38" rx="8"/>
+  <text x="58" y="246">4. Follower flushes it to its own log</text>
+  <rect class="mark" x="46" y="270" width="306" height="38" rx="19"/>
+  <text class="b" x="199" y="294" text-anchor="middle">Synchronous: client is answered here</text>
+  <rect class="box" x="46" y="318" width="306" height="38" rx="8"/>
+  <text x="58" y="342">5. Follower replays it; its readers see it</text>
+
+  <!-- the stretch where asynchronous has answered and the follower has nothing -->
+  <path class="gap" d="M32 169H18V265H32"/>
+  <path class="x" d="M11 210l14 14m0 -14l-14 14"/>
+
+  <!-- what a leader crash in that stretch means -->
+  <text class="b" x="8" y="384">If the leader dies in the dashed stretch:</text>
+  <text x="8" y="408">Asynchronous: the client was told “committed”,</text>
+  <text x="8" y="427">and the follower does not have the write.</text>
+  <text x="8" y="451">Synchronous: the client has no answer yet,</text>
+  <text x="8" y="470">so nothing it was promised is missing.</text>
+</svg>
