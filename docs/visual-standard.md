@@ -18,7 +18,8 @@ check against it.
 
 | Picture | Tool | Why |
 |---|---|---|
-| Flow of a request, a decision flow, a sequence of calls | **Mermaid** | Fast to write, lives in the Markdown, renders on GitHub and on the site |
+| A single path of steps, a short sequence of calls | **Mermaid** | Fast to write, lives in the Markdown, renders on GitHub and on the site |
+| A decision flow with side exits, a loop | **Hand-written SVG** | Mermaid shrinks or tangles these at phone width (see below) |
 | Chart of numbers | **Hand-written SVG** | Full control of axes, labels and colours |
 | Concept illustration, a comparison drawn to scale, the logo | **Hand-written SVG** | Mermaid cannot lay these out well |
 | Large architecture layouts, if ever needed | **D2**, exported to SVG | Better automatic layout than Mermaid for many boxes |
@@ -55,8 +56,15 @@ phone, and they are now rules:
 - **No criss-crossing arrows.** If three boxes need five arrows, redraw it as
   a single path from top to bottom.
 
-Mermaid remains right for a single top-to-bottom path with at most one fork,
-and for a loop.
+- **A loop is a hand-written SVG too.** In Mermaid the return arrow was thin
+  and its label floated away from the line; the reviewer took a moment to see
+  that it was a loop. The SVG version draws the return path dashed and red,
+  with its label beside it.
+- **Yes and no labels are ink and bold**, not small grey text.
+- **Every outcome box says what to do**, in words the page has already used.
+
+Mermaid remains right for a single top-to-bottom path with at most one fork.
+The exemplar has one Mermaid diagram and three SVG files.
 
 ## Colour roles
 

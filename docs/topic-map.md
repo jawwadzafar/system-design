@@ -38,7 +38,7 @@ where the real decision lies.
 
 | Decision | Slug | Wave |
 |---|---|---|
-| **Should you add a cache?** (the exemplar) | `add-a-cache` | 1 |
+| **Should you add a cache?** (the exemplar, in review) | `add-a-cache` | 1 |
 | Should you add read replicas? | `read-replicas` | 1 |
 | When do you split a database into shards, and by what key? | `shard-a-database` | 2 |
 | Bigger machine or more machines? | `scale-up-or-out` | 2 |

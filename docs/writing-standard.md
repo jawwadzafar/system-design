@@ -17,10 +17,11 @@ when their situation differs, and notice when it is going wrong.
 | **Drill** | The reader designs something, then compares with a worked answer | 15 to 25 minutes |
 | **Reference** | Numbers and definitions other pages link to | As short as possible |
 
-Word counts exclude the source ledger. Reading time is counted at 200 words a
+Word counts are of the prose a reader reads above "Sources": they exclude the
+source ledger, code blocks, diagram source, image alt text and link addresses. Reading time is counted at 200 words a
 minute, because the material is technical and read on a phone. The `minutes`
 field is the word count divided by 200, rounded; it is not chosen by the writer.
-The exemplar came out at about 2,250 words and 11 minutes. The budgets below
+The exemplar came out at about 2,290 words and 11 minutes. The budgets below
 were adjusted to what it needed, and no further.
 
 ## Anatomy of a decision page
@@ -34,7 +35,7 @@ things are, and can jump.
 | 1 | **The short answer** | The verdict, and the condition that flips it | At most 100 words |
 | 2 | **Before you read** | Up to three prerequisite links, each with the one fact needed | Under 60 words |
 | 3 | **In plain words** | What the thing is and why it exists, from everyday terms to the real name. One small diagram | 150 to 300 words |
-| 4 | **When to choose what** | Whether, which kind, and the decision in one picture | 400 to 600 words |
+| 4 | **When to choose what** | Whether, which kind, and the decision in one picture | 400 to 650 words |
 | 5 | **What it costs** | The trade-offs you take on by choosing | 150 to 250 words |
 | 6 | **Rough numbers** | Orders of magnitude and the arithmetic that drives the decision | 150 to 250 words |
 | 7 | **How it fails** | Failure modes, how to spot each, the usual defence. A real incident if one exists | 300 to 450 words |

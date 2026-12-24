@@ -75,7 +75,7 @@
 
   <!-- dashed amber: a risk to manage, not a stop -->
   <rect class="care" x="190" y="331" width="164" height="106" rx="8"/>
-  <text class="b" x="202" y="356">It holds you up</text>
+  <text class="b" x="202" y="356">It holds the system up</text>
   <text x="202" y="377">The same, and also</text>
   <text x="202" y="396">protect the database:</text>
   <text x="202" y="415">see "How it fails"</text>
