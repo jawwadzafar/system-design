@@ -58,3 +58,4 @@ changed. Later choices are appended at the bottom, dated.
 | 2026-12-24 | Pages link only to pages whose file exists | The site must be complete at every commit; a link to an unwritten page would be broken |
 | 2026-12-24 | The deploy workflow has only a manual trigger with a typed confirmation | Release is a single step that only the owner takes |
 | 2026-12-24 | Area ids live in `content/topic-map.json`, which the site and the checks read | One machine-readable map; `docs/topic-map.md` stays the readable plan |
+| 2026-12-24 | An official inquiry or audit counts as a source for an incident, if named as such | Raised by the fact checker on `requirements-first` (a government auditor's report on a government system). Such reports are primary, public and accountable; press reports still do not count |

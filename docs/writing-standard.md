@@ -149,8 +149,11 @@ Numbers are where trust is won or lost.
 
 ## Incidents and examples
 
-- Real incidents only when the organisation itself published the account. Link
-  it, give the year, and describe the mechanism in our own words.
+- Real incidents only when the organisation itself published the account, or
+  an official public inquiry or audit body did (an inquiry board, a government
+  auditor). Name whose account it is in the sentence. Link it, give the year,
+  and describe the mechanism in our own words. Press reports and third-party
+  analyses are not enough.
 - A hypothetical is introduced with "Suppose" or "Imagine" and never dressed
   as real.
 - Products are named as examples of a choice, never as recommendations.
