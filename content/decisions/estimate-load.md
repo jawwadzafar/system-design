@@ -240,8 +240,8 @@ runs out first, and how you would add more of it quickly.
 
 ### The reference numbers are old
 
-The best-known table of operation times appears in the slides of two talks
-that Jeff Dean of Google gave in 2009. Peter Norvig's site carries a
+The best-known table of operation times appears in two sets of talk slides
+by Jeff Dean of Google, both dated 2009. Peter Norvig's site carries a
 near-identical table with no date on it. The 2009 slides have no row for
 solid-state drives at all.
 
@@ -274,7 +274,7 @@ disagree with each other in three rows; for example, reading 1 MB from disk
 is 30 ms in one and 20 ms in the other. Norvig's table is undated on the
 page. Internet Archive copies of his page from 2003 to June 2010 show a
 different table of five rows, labelled 2001. The table there now first
-appears in a copy from May 2011, after Dean's 2009 slides. That shows when it
+appears in a copy from 19 June 2010, after Dean's 2009 slides. That shows when it
 reached the page, not who first compiled the numbers.
 
 A popular interactive version that
@@ -357,7 +357,7 @@ slides only. We did not watch any video.
 | Google, *Site Reliability Engineering*, [Handling Overload](https://sre.google/sre-book/handling-overload/), 2016 | partial read: the section on queries per second | Request rate as a weak unit of capacity |
 | Google, *Site Reliability Engineering*, [Software Engineering in SRE](https://sre.google/sre-book/software-engineering-in-sre/), 2016 | partial read: the capacity planning passages | Why an estimate goes out of date |
 | Peter Norvig, [Teach Yourself Programming in Ten Years](https://norvig.com/21-days.html) | partial read: the timing table and page footer | A near-identical table, undated on the page |
-| Internet Archive copies of Peter Norvig's page, captures of 2003-10-08, 2007-05-27, 2007-12-28, 2008-12-06, 2009-02-03, 2009-11-02, 2010-06-04 and 2011-05-23, for example [June 2010](https://web.archive.org/web/20100604192131/http://www.norvig.com/21-days.html) and [May 2011](https://web.archive.org/web/20110523233144/http://www.norvig.com/21-days.html) | partial read: the timing table only, by the fact checker in round 1 | When the present table reached Norvig's page |
+| Internet Archive copies of Peter Norvig's page, fourteen captures from 2003-10-08 to 2011-05-23, for example [11 June 2010](https://web.archive.org/web/20100611205824/http://www.norvig.com/21-days.html) and [19 June 2010](https://web.archive.org/web/20100619021128/http://www.norvig.com/21-days.html) | partial read: the timing table only, by the fact checkers in rounds 1 and 2 | When the present table reached Norvig's page |
 | Colin Scott, [Latency Numbers Every Programmer Should Know](https://colin-scott.github.io/personal_website/research/interactive_latency.html) | partial read: the page's code and comments; the picture not seen | That the "by year" version is a model |
 
 **Our own reasoning, not taken from a source:**
