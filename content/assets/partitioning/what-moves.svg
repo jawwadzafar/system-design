@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 490" role="img" aria-labelledby="t d">
+  <title id="t">Adding a fourth machine moves nine of twelve keys under hash modulo N, and three of twelve with fixed slots</title>
+  <desc id="d">Twelve keys with hashes 0 to 11. Under hash modulo N, going from three machines to four changes the machine of nine keys, and most of them move between old machines. With twelve fixed slots, each of the three old machines hands one whole slot to the new machine, so three of twelve move and none moves between old machines.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .new { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 3; }
+    .bad { fill: #F1EDE5; stroke: #C01F45; stroke-width: 2; stroke-dasharray: 4 3; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .go { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .axis { fill: none; stroke: #5B6268; stroke-width: 1; }
+    .head { fill: #1B1F23; }
+    .gohead { fill: #1F6FB2; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .new { fill: #1C2024; stroke: #5AA5E6; }
+      .bad { fill: #1C2024; stroke: #F0668A; }
+      .line { stroke: #ECE9E3; }
+      .go { stroke: #5AA5E6; }
+      .axis { stroke: #A3A8AD; }
+      .head { fill: #ECE9E3; }
+      .gohead { fill: #5AA5E6; }
+      .m { fill: #A3A8AD; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path class="gohead" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+  <!-- modulo -->
+  <text class="b" x="8" y="18">Hash modulo N: 3 machines, then 4</text>
+  <text class="m" x="8" y="42">hash of each key</text>
+  <text class="m" x="19.5" y="62" text-anchor="middle">0</text>
+  <text class="m" x="48.5" y="62" text-anchor="middle">1</text>
+  <text class="m" x="77.5" y="62" text-anchor="middle">2</text>
+  <text class="m" x="106.5" y="62" text-anchor="middle">3</text>
+  <text class="m" x="135.5" y="62" text-anchor="middle">4</text>
+  <text class="m" x="164.5" y="62" text-anchor="middle">5</text>
+  <text class="m" x="193.5" y="62" text-anchor="middle">6</text>
+  <text class="m" x="222.5" y="62" text-anchor="middle">7</text>
+  <text class="m" x="251.5" y="62" text-anchor="middle">8</text>
+  <text class="m" x="280.5" y="62" text-anchor="middle">9</text>
+  <text class="m" x="309.5" y="62" text-anchor="middle">10</text>
+  <text class="m" x="338.5" y="62" text-anchor="middle">11</text>
+  <text x="8" y="88">machine with 3 (hash mod 3)</text>
+  <rect class="box" x="6" y="96" width="27" height="28" rx="4"/>
+  <text x="19.5" y="115" text-anchor="middle">0</text>
+  <rect class="box" x="35" y="96" width="27" height="28" rx="4"/>
+  <text x="48.5" y="115" text-anchor="middle">1</text>
+  <rect class="box" x="64" y="96" width="27" height="28" rx="4"/>
+  <text x="77.5" y="115" text-anchor="middle">2</text>
+  <rect class="box" x="93" y="96" width="27" height="28" rx="4"/>
+  <text x="106.5" y="115" text-anchor="middle">0</text>
+  <rect class="box" x="122" y="96" width="27" height="28" rx="4"/>
+  <text x="135.5" y="115" text-anchor="middle">1</text>
+  <rect class="box" x="151" y="96" width="27" height="28" rx="4"/>
+  <text x="164.5" y="115" text-anchor="middle">2</text>
+  <rect class="box" x="180" y="96" width="27" height="28" rx="4"/>
+  <text x="193.5" y="115" text-anchor="middle">0</text>
+  <rect class="box" x="209" y="96" width="27" height="28" rx="4"/>
+  <text x="222.5" y="115" text-anchor="middle">1</text>
+  <rect class="box" x="238" y="96" width="27" height="28" rx="4"/>
+  <text x="251.5" y="115" text-anchor="middle">2</text>
+  <rect class="box" x="267" y="96" width="27" height="28" rx="4"/>
+  <text x="280.5" y="115" text-anchor="middle">0</text>
+  <rect class="box" x="296" y="96" width="27" height="28" rx="4"/>
+  <text x="309.5" y="115" text-anchor="middle">1</text>
+  <rect class="box" x="325" y="96" width="27" height="28" rx="4"/>
+  <text x="338.5" y="115" text-anchor="middle">2</text>
+  <text x="8" y="148">machine with 4 (hash mod 4)</text>
+  <rect class="box" x="6" y="156" width="27" height="28" rx="4"/>
+  <text x="19.5" y="175" text-anchor="middle">0</text>
+  <rect class="box" x="35" y="156" width="27" height="28" rx="4"/>
+  <text x="48.5" y="175" text-anchor="middle">1</text>
+  <rect class="box" x="64" y="156" width="27" height="28" rx="4"/>
+  <text x="77.5" y="175" text-anchor="middle">2</text>
+  <rect class="bad" x="93" y="156" width="27" height="28" rx="4"/>
+  <text x="106.5" y="175" text-anchor="middle" class="b">3</text>
+  <rect class="bad" x="122" y="156" width="27" height="28" rx="4"/>
+  <text x="135.5" y="175" text-anchor="middle" class="b">0</text>
+  <rect class="bad" x="151" y="156" width="27" height="28" rx="4"/>
+  <text x="164.5" y="175" text-anchor="middle" class="b">1</text>
+  <rect class="bad" x="180" y="156" width="27" height="28" rx="4"/>
+  <text x="193.5" y="175" text-anchor="middle" class="b">2</text>
+  <rect class="bad" x="209" y="156" width="27" height="28" rx="4"/>
+  <text x="222.5" y="175" text-anchor="middle" class="b">3</text>
+  <rect class="bad" x="238" y="156" width="27" height="28" rx="4"/>
+  <text x="251.5" y="175" text-anchor="middle" class="b">0</text>
+  <rect class="bad" x="267" y="156" width="27" height="28" rx="4"/>
+  <text x="280.5" y="175" text-anchor="middle" class="b">1</text>
+  <rect class="bad" x="296" y="156" width="27" height="28" rx="4"/>
+  <text x="309.5" y="175" text-anchor="middle" class="b">2</text>
+  <rect class="bad" x="325" y="156" width="27" height="28" rx="4"/>
+  <text x="338.5" y="175" text-anchor="middle" class="b">3</text>
+  <text class="b" x="8" y="208">9 of 12 keys change machine.</text>
+  <text class="m" x="8" y="227">Dashed red: moved. Most go old to old.</text>
+  <path class="axis" d="M8 244H352"/>
+  <!-- fixed slots -->
+  <text class="b" x="8" y="270">12 fixed slots: 3 machines, then 4</text>
+  <text class="m" x="8" y="294">slot of each key (hash mod 12)</text>
+  <text class="m" x="19.5" y="314" text-anchor="middle">0</text>
+  <text class="m" x="48.5" y="314" text-anchor="middle">1</text>
+  <text class="m" x="77.5" y="314" text-anchor="middle">2</text>
+  <text class="m" x="106.5" y="314" text-anchor="middle">3</text>
+  <text class="m" x="135.5" y="314" text-anchor="middle">4</text>
+  <text class="m" x="164.5" y="314" text-anchor="middle">5</text>
+  <text class="m" x="193.5" y="314" text-anchor="middle">6</text>
+  <text class="m" x="222.5" y="314" text-anchor="middle">7</text>
+  <text class="m" x="251.5" y="314" text-anchor="middle">8</text>
+  <text class="m" x="280.5" y="314" text-anchor="middle">9</text>
+  <text class="m" x="309.5" y="314" text-anchor="middle">10</text>
+  <text class="m" x="338.5" y="314" text-anchor="middle">11</text>
+  <text x="8" y="340">owner with 3 machines</text>
+  <rect class="box" x="6" y="348" width="27" height="28" rx="4"/>
+  <text x="19.5" y="367" text-anchor="middle">0</text>
+  <rect class="box" x="35" y="348" width="27" height="28" rx="4"/>
+  <text x="48.5" y="367" text-anchor="middle">0</text>
+  <rect class="box" x="64" y="348" width="27" height="28" rx="4"/>
+  <text x="77.5" y="367" text-anchor="middle">0</text>
+  <rect class="box" x="93" y="348" width="27" height="28" rx="4"/>
+  <text x="106.5" y="367" text-anchor="middle">0</text>
+  <rect class="box" x="122" y="348" width="27" height="28" rx="4"/>
+  <text x="135.5" y="367" text-anchor="middle">1</text>
+  <rect class="box" x="151" y="348" width="27" height="28" rx="4"/>
+  <text x="164.5" y="367" text-anchor="middle">1</text>
+  <rect class="box" x="180" y="348" width="27" height="28" rx="4"/>
+  <text x="193.5" y="367" text-anchor="middle">1</text>
+  <rect class="box" x="209" y="348" width="27" height="28" rx="4"/>
+  <text x="222.5" y="367" text-anchor="middle">1</text>
+  <rect class="box" x="238" y="348" width="27" height="28" rx="4"/>
+  <text x="251.5" y="367" text-anchor="middle">2</text>
+  <rect class="box" x="267" y="348" width="27" height="28" rx="4"/>
+  <text x="280.5" y="367" text-anchor="middle">2</text>
+  <rect class="box" x="296" y="348" width="27" height="28" rx="4"/>
+  <text x="309.5" y="367" text-anchor="middle">2</text>
+  <rect class="box" x="325" y="348" width="27" height="28" rx="4"/>
+  <text x="338.5" y="367" text-anchor="middle">2</text>
+  <text x="8" y="400">owner with 4 machines</text>
+  <rect class="box" x="6" y="408" width="27" height="28" rx="4"/>
+  <text x="19.5" y="427" text-anchor="middle">0</text>
+  <rect class="box" x="35" y="408" width="27" height="28" rx="4"/>
+  <text x="48.5" y="427" text-anchor="middle">0</text>
+  <rect class="box" x="64" y="408" width="27" height="28" rx="4"/>
+  <text x="77.5" y="427" text-anchor="middle">0</text>
+  <rect class="new" x="93" y="408" width="27" height="28" rx="4"/>
+  <text x="106.5" y="427" text-anchor="middle" class="b">3</text>
+  <rect class="box" x="122" y="408" width="27" height="28" rx="4"/>
+  <text x="135.5" y="427" text-anchor="middle">1</text>
+  <rect class="box" x="151" y="408" width="27" height="28" rx="4"/>
+  <text x="164.5" y="427" text-anchor="middle">1</text>
+  <rect class="box" x="180" y="408" width="27" height="28" rx="4"/>
+  <text x="193.5" y="427" text-anchor="middle">1</text>
+  <rect class="new" x="209" y="408" width="27" height="28" rx="4"/>
+  <text x="222.5" y="427" text-anchor="middle" class="b">3</text>
+  <rect class="box" x="238" y="408" width="27" height="28" rx="4"/>
+  <text x="251.5" y="427" text-anchor="middle">2</text>
+  <rect class="box" x="267" y="408" width="27" height="28" rx="4"/>
+  <text x="280.5" y="427" text-anchor="middle">2</text>
+  <rect class="box" x="296" y="408" width="27" height="28" rx="4"/>
+  <text x="309.5" y="427" text-anchor="middle">2</text>
+  <rect class="new" x="325" y="408" width="27" height="28" rx="4"/>
+  <text x="338.5" y="427" text-anchor="middle" class="b">3</text>
+  <text class="b" x="8" y="460">3 of 12 slots move, all to machine 3.</text>
+  <text class="m" x="8" y="479">Blue outline: moved. Derived on this page.</text>
+</svg>

@@ -11,7 +11,7 @@ most levels are `partial read`. Images, diagrams and charts were not seen, so no
 only inside a figure is cited. Nothing below is claimed as read unless it was.
 
 **Refusals and robots files.** Before fetching, the robots file of every host was read. Three
-hosts were not fetched because their robots files disallow AI clients (see W27 to W29 in the log
+hosts were not fetched because their robots files disallow AI clients (see W30 in the log, the talks file
 and "Could not source"). One host timed out. No refusal was worked around.
 
 **Scope kept out.** Whether and when to shard is the later page `shard-a-database`; nothing here

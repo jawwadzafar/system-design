@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 376" role="img" aria-labelledby="t d">
+  <title id="t">The same nine keys split by range and by hash</title>
+  <desc id="d">Split by range, keys 1 to 3 are on machine A, 4 to 6 on B and 7 to 9 on C: a read of keys 4 to 6 touches one machine, and new, larger keys all go to C. Split by hash, the same keys are scattered: the read touches all three machines, and new keys land on any of them.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .new { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 3; }
+    .bad { fill: #F1EDE5; stroke: #C01F45; stroke-width: 2; stroke-dasharray: 4 3; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .go { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .axis { fill: none; stroke: #5B6268; stroke-width: 1; }
+    .head { fill: #1B1F23; }
+    .gohead { fill: #1F6FB2; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .new { fill: #1C2024; stroke: #5AA5E6; }
+      .bad { fill: #1C2024; stroke: #F0668A; }
+      .line { stroke: #ECE9E3; }
+      .go { stroke: #5AA5E6; }
+      .axis { stroke: #A3A8AD; }
+      .head { fill: #ECE9E3; }
+      .gohead { fill: #5AA5E6; }
+      .m { fill: #A3A8AD; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path class="gohead" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+  <!-- by range -->
+  <text class="b" x="8" y="18">By range: neighbours stay together</text>
+  <rect class="box" x="8" y="30" width="104" height="74" rx="6"/>
+  <text class="b" x="60.0" y="50" text-anchor="middle">Machine A</text>
+  <rect class="box" x="16" y="62" width="28" height="30" rx="4"/>
+  <text x="30" y="82" text-anchor="middle">1</text>
+  <rect class="box" x="46" y="62" width="28" height="30" rx="4"/>
+  <text x="60" y="82" text-anchor="middle">2</text>
+  <rect class="box" x="76" y="62" width="28" height="30" rx="4"/>
+  <text x="90" y="82" text-anchor="middle">3</text>
+  <rect class="box" x="128" y="30" width="104" height="74" rx="6"/>
+  <text class="b" x="180.0" y="50" text-anchor="middle">Machine B</text>
+  <rect class="new" x="136" y="62" width="28" height="30" rx="4"/>
+  <text x="150" y="82" text-anchor="middle" class="b">4</text>
+  <rect class="new" x="166" y="62" width="28" height="30" rx="4"/>
+  <text x="180" y="82" text-anchor="middle" class="b">5</text>
+  <rect class="new" x="196" y="62" width="28" height="30" rx="4"/>
+  <text x="210" y="82" text-anchor="middle" class="b">6</text>
+  <rect class="box" x="248" y="30" width="104" height="74" rx="6"/>
+  <text class="b" x="300.0" y="50" text-anchor="middle">Machine C</text>
+  <rect class="box" x="256" y="62" width="28" height="30" rx="4"/>
+  <text x="270" y="82" text-anchor="middle">7</text>
+  <rect class="box" x="286" y="62" width="28" height="30" rx="4"/>
+  <text x="300" y="82" text-anchor="middle">8</text>
+  <rect class="box" x="316" y="62" width="28" height="30" rx="4"/>
+  <text x="330" y="82" text-anchor="middle">9</text>
+  <text x="8" y="128">Read keys 4 to 6: machine B only.</text>
+  <text x="8" y="148">New keys 10, 11, 12: all go to C.</text>
+  <path class="axis" d="M8 166H352"/>
+  <!-- by hash -->
+  <text class="b" x="8" y="192">By hash: spread out, neighbours apart</text>
+  <rect class="box" x="8" y="204" width="104" height="74" rx="6"/>
+  <text class="b" x="60.0" y="224" text-anchor="middle">Machine A</text>
+  <rect class="box" x="16" y="236" width="28" height="30" rx="4"/>
+  <text x="30" y="256" text-anchor="middle">2</text>
+  <rect class="new" x="46" y="236" width="28" height="30" rx="4"/>
+  <text x="60" y="256" text-anchor="middle" class="b">6</text>
+  <rect class="box" x="76" y="236" width="28" height="30" rx="4"/>
+  <text x="90" y="256" text-anchor="middle">7</text>
+  <rect class="box" x="128" y="204" width="104" height="74" rx="6"/>
+  <text class="b" x="180.0" y="224" text-anchor="middle">Machine B</text>
+  <rect class="box" x="136" y="236" width="28" height="30" rx="4"/>
+  <text x="150" y="256" text-anchor="middle">1</text>
+  <rect class="new" x="166" y="236" width="28" height="30" rx="4"/>
+  <text x="180" y="256" text-anchor="middle" class="b">5</text>
+  <rect class="box" x="196" y="236" width="28" height="30" rx="4"/>
+  <text x="210" y="256" text-anchor="middle">9</text>
+  <rect class="box" x="248" y="204" width="104" height="74" rx="6"/>
+  <text class="b" x="300.0" y="224" text-anchor="middle">Machine C</text>
+  <rect class="box" x="256" y="236" width="28" height="30" rx="4"/>
+  <text x="270" y="256" text-anchor="middle">3</text>
+  <rect class="new" x="286" y="236" width="28" height="30" rx="4"/>
+  <text x="300" y="256" text-anchor="middle" class="b">4</text>
+  <rect class="box" x="316" y="236" width="28" height="30" rx="4"/>
+  <text x="330" y="256" text-anchor="middle">8</text>
+  <text x="8" y="302">Read keys 4 to 6: all three machines.</text>
+  <text x="8" y="322">New keys 10, 11, 12: any machine.</text>
+  <text class="m" x="8" y="346">Blue outline: the keys one read asks for.</text>
+  <text class="m" x="8" y="365">Hash placement made up for illustration.</text>
+</svg>

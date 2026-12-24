@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 422" role="img" aria-labelledby="t d">
+  <title id="t">A request with the partition key reaches one machine; one without it reaches all</title>
+  <desc id="d">A request for the orders of customer 42 names the partition key, so the rule sends it to machine B alone. A request for all late orders names no key, so it is sent to machines A, B and C and the answers are joined.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .new { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 3; }
+    .bad { fill: #F1EDE5; stroke: #C01F45; stroke-width: 2; stroke-dasharray: 4 3; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .go { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .axis { fill: none; stroke: #5B6268; stroke-width: 1; }
+    .head { fill: #1B1F23; }
+    .gohead { fill: #1F6FB2; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .new { fill: #1C2024; stroke: #5AA5E6; }
+      .bad { fill: #1C2024; stroke: #F0668A; }
+      .line { stroke: #ECE9E3; }
+      .go { stroke: #5AA5E6; }
+      .axis { stroke: #A3A8AD; }
+      .head { fill: #ECE9E3; }
+      .gohead { fill: #5AA5E6; }
+      .m { fill: #A3A8AD; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path class="gohead" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+  <!-- with the key -->
+  <text class="b" x="8" y="18">With the key: one machine</text>
+  <rect class="box" x="58" y="30" width="244" height="34" rx="6"/>
+  <text x="180" y="52" text-anchor="middle">orders of customer 42</text>
+  <path class="go" d="M180 64V108" marker-end="url(#g)"/>
+  <text class="m" x="190" y="91">rule: 42 is in partition 2</text>
+  <rect class="box" x="8" y="112" width="104" height="50" rx="6"/>
+  <text class="b" x="60.0" y="133" text-anchor="middle">Machine A</text>
+  <text class="m" x="60.0" y="152" text-anchor="middle">partition 1</text>
+  <rect class="new" x="128" y="112" width="104" height="50" rx="6"/>
+  <text class="b" x="180.0" y="133" text-anchor="middle">Machine B</text>
+  <text class="m" x="180.0" y="152" text-anchor="middle">partition 2</text>
+  <rect class="box" x="248" y="112" width="104" height="50" rx="6"/>
+  <text class="b" x="300.0" y="133" text-anchor="middle">Machine C</text>
+  <text class="m" x="300.0" y="152" text-anchor="middle">partition 3</text>
+  <text x="8" y="184">Only machine B is asked.</text>
+  <path class="axis" d="M8 200H352"/>
+  <!-- without the key -->
+  <text class="b" x="8" y="226">Without the key: every machine</text>
+  <rect class="box" x="58" y="238" width="244" height="34" rx="6"/>
+  <text x="180" y="260" text-anchor="middle">all orders marked late</text>
+  <path class="line" d="M120 272L64 316" marker-end="url(#a)"/>
+  <path class="line" d="M180 272V316" marker-end="url(#a)"/>
+  <path class="line" d="M240 272L296 316" marker-end="url(#a)"/>
+  <rect class="box" x="8" y="320" width="104" height="50" rx="6"/>
+  <text class="b" x="60.0" y="341" text-anchor="middle">Machine A</text>
+  <text class="m" x="60.0" y="360" text-anchor="middle">partition 1</text>
+  <rect class="box" x="128" y="320" width="104" height="50" rx="6"/>
+  <text class="b" x="180.0" y="341" text-anchor="middle">Machine B</text>
+  <text class="m" x="180.0" y="360" text-anchor="middle">partition 2</text>
+  <rect class="box" x="248" y="320" width="104" height="50" rx="6"/>
+  <text class="b" x="300.0" y="341" text-anchor="middle">Machine C</text>
+  <text class="m" x="300.0" y="360" text-anchor="middle">partition 3</text>
+  <text x="8" y="392">Late orders could be anywhere, so all</text>
+  <text x="8" y="411">three are asked and the answers joined.</text>
+</svg>
