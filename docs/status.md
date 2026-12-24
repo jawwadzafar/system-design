@@ -19,15 +19,17 @@ Order of work: wave 1, the URL shortener drill, wave 2 and its drills, wave 3
 and its drills. Two pages at a time. Each finished page is its own commit.
 
 <!-- progress:start -->
-3 of 56 pages published.
+4 of 56 pages published.
 
 | Page | Wave | State |
 |---|---|---|
 | requirements-first | 1 | **published** (2 fact-check rounds) |
 | estimate-load | 1 | **published** (3 fact-check rounds) |
-| which-database | 1 | researched, not written |
+| which-database | 1 | **published** (3 fact-check rounds) |
 | add-a-cache | 1 | **published** (3 fact-check rounds) |
-| read-replicas, how-consistent, idempotency, sync-or-async, timeouts-and-retries, monolith-or-services, drill: url-shortener | 1 | planned |
+| read-replicas | 1 | written, in review (round 2) |
+| how-consistent | 1 | written, in review (round 1) |
+| idempotency, sync-or-async, timeouts-and-retries, monolith-or-services, drill: url-shortener | 1 | planned |
 | reversible-or-not, choose-slos, shared-or-separate-database, denormalise, shard-a-database, scale-up-or-out, cross-service-transactions, queue-or-log, delivery-guarantees, overload, rate-limiting, redundancy, service-boundaries, where-state-lives, what-to-measure, safe-deploys, drill: rate-limiter, drill: notification-service | 2 | planned |
 | blob-storage, schema-changes, choose-ids, use-a-cdn, hot-keys, distributed-locks, ordering, consensus, api-style, push-or-poll, api-gateway, multi-region, backup-and-recovery, degrade-gracefully, batch-or-stream, multi-tenancy, event-driven, capacity-headroom, cost, fan-out, add-search, counting, drill: news-feed, drill: chat-service, drill: payment-ledger, drill: file-sharing, drill: metrics-pipeline | 3 | planned |
 <!-- progress:end -->

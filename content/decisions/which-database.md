@@ -5,9 +5,9 @@ type: decision
 area: storing-data
 summary: "Start with a relational database, and move to a key-value or document database only when every question fetches by a known key and you have written down why the relational one cannot do the job."
 minutes: 11
-status: in-review
-fact_check: pending
-comprehension: pending
+status: published
+fact_check: pass          # round 3, 2026-12-24, reviews/which-database/fact-check-3.md
+comprehension: pass       # round 2, 2026-12-24, reviews/which-database/comprehension-2.md
 last_reviewed: 2026-12-24
 ---
 
