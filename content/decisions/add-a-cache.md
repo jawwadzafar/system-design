@@ -24,7 +24,7 @@ Start with **cache-aside**, where your code asks the database only if the
 cache has no answer. Give every cached answer an expiry time.
 
 Ask: **could your database carry the full load with the cache empty?** If not,
-the cache holds the system up, and the database needs protecting.
+the system depends on the cache, and the database needs protecting.
 
 ## Before you read
 
@@ -138,7 +138,7 @@ their own changes straight away.
 
 ### The decision in one picture
 
-![Three questions in order. Are the same answers read far more often than they change? If no, do not cache. Is a slightly old answer acceptable? If no, do not cache. Could the database carry the full load with the cache empty? If yes, the cache is a speed-up: use cache-aside with an expiry time on every entry. If no, it holds the system up: do the same, and also protect the database.](../assets/add-a-cache/three-questions.svg)
+![Three questions in order. Are the same answers read far more often than they change? If no, do not cache. Is a slightly old answer acceptable? If no, do not cache. Could the database carry the full load with the cache empty? If yes, the cache is a speed-up: use cache-aside with an expiry time on every entry. If no, the system depends on it: do the same, and also protect the database.](../assets/add-a-cache/three-questions.svg)
 
 To answer question 3, multiply your usual database load as shown under "Rough
 numbers", or test with the cache switched off.

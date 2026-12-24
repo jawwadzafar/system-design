@@ -1,7 +1,34 @@
 # Decisions for the owner
 
-What Phase 1 could not settle without you. Each has a recommendation, so a
-"yes to all" is a workable answer. Nothing below has been acted on.
+**Decided on 2026-12-24.** The owner approved every recommendation below
+without changes and removed the owner review gate: "approve everything", with
+review done by agents. The record of each decision is in the table; the
+original questions are kept underneath for context.
+
+| # | Question | Decision |
+|---|---|---|
+| 1 | Is the exemplar the standard? | Yes. `add-a-cache` is the model for every page |
+| 2 | Site generator | Astro, in `site/` |
+| 3 | Private-terms list | `.leak-denylist` now exists on the owner's machine. It is never committed, read aloud or quoted by an agent; only the scanner reads it |
+| 4 | gitleaks locally | Installed by the owner. The pre-commit hook now runs both scanners |
+| 5 | Paid books | None supplied. Do not buy or pirate books. Pages rest on free, legally available sources; paid books stay at `model memory` and support no claim |
+| 6 | Watching talks | Not planned. Talks are used through transcripts and slides, and labelled so |
+| 7 | Tagline | Kept. "Holds up" is avoided in page text; the two phrases on the exemplar were changed |
+| 8 | Licences | CC BY-SA 4.0 for content (`LICENSE-CONTENT.md`), MIT for code (`LICENSE`) |
+| 9 | Research notes and review reports | Stay in the repository; not shown on the site |
+| 10 | History at release | Decided at release from the scan result. The release report states which is safe |
+| 11 | Typeface | System fonts |
+| 12 | Topic map | All three waves approved, in order |
+| 13 | Pace | Two pages in progress at a time; each finished page is committed and pushed on its own |
+| 14 | Audio | After the first release. Nothing signed up for |
+
+**What changed in the process.** A page is `published` when its fact check and
+its comprehension review both pass on the final text. There is no owner
+approval step per page. The owner still, and only the owner, changes the
+repository's visibility, enables hosting and runs the deploy: release is one
+step, described in [release-checklist.md](release-checklist.md).
+
+## The original questions
 
 ## Needs an answer before Phase 2
 
