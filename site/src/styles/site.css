@@ -142,3 +142,10 @@ details > :not(summary) { margin-left: 0.75rem; margin-right: 0.75rem; }
 }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 @media print { .top nav, .jump, .pager { display: none; } }
+
+/* The source ledger holds long names and addresses: fixed columns, and words
+   may break, so it never pushes the page sideways. */
+.s-sources table { table-layout: fixed; }
+.s-sources th:nth-child(1) { width: 40%; }
+.s-sources th:nth-child(2) { width: 27%; }
+.s-sources td { overflow-wrap: anywhere; }

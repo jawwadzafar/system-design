@@ -55,6 +55,12 @@ const missing = await page.evaluate(() => [...document.images].filter((i) => !i.
 if (missing) { console.error(`${missing} image(s) failed to load`); process.exit(3); }
 const height = await page.evaluate(() => document.documentElement.scrollHeight);
 const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+const wide = overflow
+  ? await page.evaluate(() => [...document.querySelectorAll('main *')]
+      .filter((e) => e.getBoundingClientRect().right > window.innerWidth + 1)
+      .slice(0, 5)
+      .map((e) => `${e.tagName.toLowerCase()}: ${e.textContent.trim().slice(0, 60)}`))
+  : [];
 const slice = 1300;
 let n = 0;
 for (let y = 0; y < height; y += slice) {
@@ -67,5 +73,5 @@ for (let y = 0; y < height; y += slice) {
 }
 await browser.close();
 server.close();
-console.log(`${n} slices in ${out}${overflow ? '\nWARNING: the page scrolls sideways at this width' : ''}`);
+console.log(`${n} slices in ${out}${overflow ? `\nWARNING: the page scrolls sideways at this width. Too wide:\n  ${wide.join('\n  ')}` : ''}`);
 if (overflow) process.exit(2);
