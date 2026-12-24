@@ -1,0 +1,41 @@
+diff --git a/content/decisions/reversible-or-not.md b/content/decisions/reversible-or-not.md
+index 1007346..04bcc54 100644
+--- a/content/decisions/reversible-or-not.md
++++ b/content/decisions/reversible-or-not.md
+@@ -131,8 +131,8 @@ The rest is how the reversal is carried out later, so plan for it:
+ - **Old and new side by side.** Add the new form, move users across, then
+   remove the old one. For stored data, write every change to both the old
+   store and the new one, which is called **dual writes**, then move the
+-  reads. The records already stored must be copied across too; that step
+-  is our addition.
++  reads. The records already stored must be copied across too; Stripe
++  calls that step a backfill.
+ 
+ ### When to wait
+ 
+@@ -348,7 +348,7 @@ refused our request.
+ | Hyrum Wright, [Hyrum's Law](https://www.hyrumslaw.com/), undated | full text read | Every observable behaviour is depended on |
+ | *Software Engineering at Google*, [chapter 1](https://abseil.io/resources/swe-book/html/ch01.html) | partial read: the Hyrum's Law section and its examples | Support for Hyrum's Law |
+ | Brandur Leach, Stripe, [APIs as infrastructure: future-proofing Stripe with versioning](https://stripe.com/blog/api-versioning), 2017 | full text read; two images not seen | Losing freedom at the first user; the written review; versions per account; the cost of compatibility; every version since 2011 and almost a hundred changes |
+-| Jacqueline Xu, Stripe, [Online migrations at scale](https://stripe.com/blog/online-migrations), 2017 | partial read: the opening to the start of part 2, and lines of part 4 and the conclusion found by keyword | The subscriptions record; hundreds of millions of objects; dual writes; the one second per object illustration |
++| Jacqueline Xu, Stripe, [Online migrations at scale](https://stripe.com/blog/online-migrations), 2017 | partial read: the opening to the start of part 2, and lines of part 4 and the conclusion found by keyword | The subscriptions record; hundreds of millions of objects; dual writes and the backfill of existing records; the one second per object illustration |
+ | Jeff Atwood, [The Last Responsible Moment](https://blog.codinghorror.com/the-last-responsible-moment/), 2006 | full text read | The quoted definition; the case for deciding late |
+ | Rebecca Wirfs-Brock, [Agile Architecture Myths #2](https://wirfs-brock.com/rebecca/blog/2011/01/18/agile-architecture-myths-2-architecture-decisions-should-be-made-at-the-last-responsible-moment/), 2011 | full text read | The quoted definition; decisions made by default; the most responsible moment |
+ | Mary and Tom Poppendieck, *Lean Software Development* | model memory: the book was not opened. Its one sentence on this page is known only as Atwood and Wirfs-Brock quote it | Nothing rests on the book itself |
+@@ -366,12 +366,13 @@ refused our request.
+   of cost. The sources supply the cases; the sorting is ours.
+ - The terms "cheap to reverse" and "costly to reverse", and the picture of
+   things resting on a decision.
+-- That code much of your own system rests on belongs in the second row,
+-  and that dual writes also needs the stored records copied.
++- That code much of your own system rests on belongs in the second row.
++- The split of the four ways back into those put in place at the decision
++  and those used at the reversal.
+ - "Have someone else read it" as a general step. McKinley and Stripe
+   describe their own review practices.
+ - The three conditions for waiting as one test (each comes from
+-  Wirfs-Brock or the quoted definition), and "default to deciding now".
++  Wirfs-Brock; the set date is ours), and "default to deciding now".
+ - All arithmetic in "Rough numbers", and the months in the chart, which
+   are counted from the dates on the posts.
+ - "A known limit on stored data gets a date", that Basecamp's change was
