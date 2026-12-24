@@ -120,7 +120,10 @@ not access` and supports no claim.
 Two published pages were researched before this rule and say so in their
 ledgers: `estimate-load` cites an archived copy of one post.
 
-A site's robots file that refuses AI clients is a refusal too. Check it
+A site's robots file that refuses AI clients is a refusal too. This holds
+even when the file names particular AI clients and ours is not among them:
+the site's wish is plain. Such a source is `could not access` and supports
+no claim, unless the owner rules otherwise for that site. Check it
 before fetching from a personal site. If a page was fetched before the
 refusal was noticed, its text is deleted and nothing from it is used; the
 notes record that this happened.
