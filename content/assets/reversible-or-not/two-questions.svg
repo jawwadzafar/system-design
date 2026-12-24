@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 364" role="img" aria-labelledby="t d">
+  <title id="t">Two questions that sort a design decision</title>
+  <desc id="d">Ask two questions in order. If undoing the decision would change only code you deploy, it is cheap: decide now and change it if it proves wrong. If not, it is costly. If you will know more by a set date, with nobody blocked and nothing built on it meanwhile, wait until that date and write the date down. If not, decide now with care: write the case, have it read, record it and build a way back.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .q { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .go { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .care { fill: none; stroke: #9A5B00; stroke-width: 2.5; stroke-dasharray: 6 4; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .yn { font-weight: 700; }
+    .b { font-weight: 700; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .q { fill: #1C2024; stroke: #ECE9E3; }
+      .go { stroke: #5AA5E6; }
+      .care { stroke: #E0A030; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- question 1 -->
+  <rect class="q" x="6" y="6" width="204" height="62" rx="8"/>
+  <text x="18" y="32"><tspan class="b">1.</tspan> Would undoing it change</text>
+  <text x="18" y="51">only code you deploy?</text>
+  <path class="line" d="M210 37H246" marker-end="url(#a)"/>
+  <text class="yn" x="216" y="30">yes</text>
+  <rect class="go" x="249" y="6" width="105" height="62" rx="8"/>
+  <text class="b" x="301" y="32" text-anchor="middle">Cheap:</text>
+  <text x="301" y="51" text-anchor="middle">decide now</text>
+
+  <!-- no, down to question 2 -->
+  <path class="line" d="M108 68V118" marker-end="url(#a)"/>
+  <text class="yn" x="116" y="98">no: it is costly</text>
+
+  <!-- question 2, full width -->
+  <rect class="q" x="6" y="121" width="348" height="80" rx="8"/>
+  <text x="18" y="146"><tspan class="b">2.</tspan> Will you know more by a set date,</text>
+  <text x="18" y="165">with nobody blocked and nothing</text>
+  <text x="18" y="184">built on it meanwhile?</text>
+
+  <!-- two outcomes -->
+  <path class="line" d="M78 201V249" marker-end="url(#a)"/>
+  <text class="yn" x="86" y="230">yes</text>
+  <path class="line" d="M262 201V249" marker-end="url(#a)"/>
+  <text class="yn" x="270" y="230">no</text>
+
+  <!-- dashed amber: waiting is a risk to manage -->
+  <rect class="care" x="6" y="252" width="150" height="106" rx="8"/>
+  <text class="b" x="18" y="277">Wait</text>
+  <text x="18" y="298">Until that date,</text>
+  <text x="18" y="317">and write the</text>
+  <text x="18" y="336">date down</text>
+
+  <rect class="go" x="168" y="252" width="186" height="106" rx="8"/>
+  <text class="b" x="180" y="277">Decide now, with care</text>
+  <text x="180" y="298">Write the case, have it</text>
+  <text x="180" y="317">read, record it, and</text>
+  <text x="180" y="336">build a way back</text>
+</svg>

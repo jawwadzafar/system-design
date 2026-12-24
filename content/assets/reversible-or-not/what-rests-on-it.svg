@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 330" role="img" aria-labelledby="t d">
+  <title id="t">What rests on a decision sets the cost of undoing it</title>
+  <desc id="d">Two decisions drawn as beams. Nothing rests on the first, so undoing it means changing your own code. Data already stored, other people's code and IDs that users saved rest on the second, so undoing it means moving all three first.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .b { font-weight: 700; }
+    .head { font-size: 15px; font-weight: 700; }
+    .note { fill: #5B6268; }
+    .beam { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .col { fill: #1B1F23; }
+    .load { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .gap { fill: none; stroke: #5B6268; stroke-width: 1; stroke-dasharray: 4 4; }
+    .rule { stroke: #DAD5CB; stroke-width: 1; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .beam { fill: #1C2024; stroke: #ECE9E3; }
+      .col { fill: #ECE9E3; }
+      .load { stroke: #5AA5E6; }
+      .gap { stroke: #A3A8AD; }
+      .rule { stroke: #343A40; }
+    }
+  </style>
+
+  <!-- cheap: an empty beam -->
+  <text class="head" x="8" y="20">Cheap to reverse</text>
+  <rect class="gap" x="8" y="32" width="344" height="30" rx="6"/>
+  <text class="note" x="180" y="52" text-anchor="middle">nothing rests on it yet</text>
+  <rect class="beam" x="8" y="68" width="344" height="30" rx="4"/>
+  <text class="b" x="180" y="88" text-anchor="middle">The decision</text>
+  <rect class="col" x="30" y="98" width="12" height="18"/>
+  <rect class="col" x="318" y="98" width="12" height="18"/>
+  <text x="8" y="138">To undo it: change your own code.</text>
+
+  <line class="rule" x1="8" y1="156" x2="352" y2="156"/>
+
+  <!-- costly: three loads on the beam -->
+  <text class="head" x="8" y="184">Costly to reverse</text>
+  <rect class="load" x="9" y="198" width="106" height="48" rx="6"/>
+  <text x="62" y="218" text-anchor="middle">Data already</text>
+  <text x="62" y="236" text-anchor="middle">stored</text>
+  <rect class="load" x="127" y="198" width="106" height="48" rx="6"/>
+  <text x="180" y="218" text-anchor="middle">Other people's</text>
+  <text x="180" y="236" text-anchor="middle">code</text>
+  <rect class="load" x="245" y="198" width="106" height="48" rx="6"/>
+  <text x="298" y="218" text-anchor="middle">IDs that users</text>
+  <text x="298" y="236" text-anchor="middle">saved</text>
+  <rect class="beam" x="8" y="252" width="344" height="30" rx="4"/>
+  <text class="b" x="180" y="272" text-anchor="middle">The decision</text>
+  <rect class="col" x="30" y="282" width="12" height="18"/>
+  <rect class="col" x="318" y="282" width="12" height="18"/>
+  <text x="8" y="322">To undo it: move all three first.</text>
+</svg>

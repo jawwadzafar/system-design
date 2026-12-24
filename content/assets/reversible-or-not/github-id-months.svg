@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 272" role="img" aria-labelledby="t d">
+  <title id="t">GitHub's change of ID format: months from the announcement</title>
+  <desc id="d">The whole change was planned to take 9 months. Phase one alone was complete at 9 months, warnings about old IDs began at 21 months, and at 70 months the old format was still supported. Reversing an ID format that users had stored took several times longer than planned.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .title { font-size: 15px; font-weight: 700; fill: #1B1F23; }
+    .label { font-size: 13.5px; fill: #1B1F23; }
+    .value { font-size: 14px; font-weight: 700; fill: #1B1F23; }
+    .note { font-size: 13px; fill: #5B6268; }
+    .bar { fill: #1F6FB2; }
+    .plan { fill: none; stroke: #5B6268; stroke-width: 1.5; stroke-dasharray: 4 3; }
+    .axis { stroke: #DAD5CB; stroke-width: 1; }
+    @media (prefers-color-scheme: dark) {
+      .title, .label, .value { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .bar { fill: #4C97DB; }
+      .plan { stroke: #A3A8AD; }
+      .axis { stroke: #343A40; }
+    }
+  </style>
+
+  <text class="title" x="8" y="22">Months from GitHub's announcement</text>
+
+  <!-- baseline -->
+  <line class="axis" x1="8" y1="36" x2="8" y2="226"/>
+
+  <!-- bars: width = months ÷ 70 × 300 -->
+  <text class="label" x="14" y="54">Planned: the whole change (dashed)</text>
+  <rect class="plan" x="8.75" y="62" width="38" height="16" rx="3"/>
+  <text class="value" x="56" y="75">9</text>
+
+  <text class="label" x="14" y="102">Phase one of three complete</text>
+  <path class="bar" d="M8 110h35a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-35z"/>
+  <text class="value" x="56" y="124">9</text>
+
+  <text class="label" x="14" y="150">Warnings about old IDs begin</text>
+  <path class="bar" d="M8 158h86a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-86z"/>
+  <text class="value" x="107" y="172">21</text>
+
+  <text class="label" x="14" y="198">Old format still supported</text>
+  <path class="bar" d="M8 206h296a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-296z"/>
+  <text class="value" x="317" y="220">70</text>
+
+  <text class="note" x="8" y="246">Derived from the dates on GitHub's posts</text>
+  <text class="note" x="8" y="263">and its guide as read on 24 December 2026.</text>
+</svg>
