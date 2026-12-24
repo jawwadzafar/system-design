@@ -53,7 +53,7 @@ bibliography with verified links, not a reading record.
 
 - Pre-commit hook, commit-msg hook and a CI job, all active. CI has passed on
   every push.
-- Full-history scan clean with both scanners as of the first tooling commit;
+- Full-history scan clean with both scanners at the last commit of Phase 1;
   the project scanner runs over full history on every push.
 - The pre-commit hook blocked three commits during this phase. One was a
   genuine catch of an IP-shaped string; two were false positives (a product
