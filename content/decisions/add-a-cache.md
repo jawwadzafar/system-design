@@ -6,8 +6,8 @@ area: scaling-reads
 summary: "Add a cache only after the slow thing is as fast as you can make it, start with cache-aside and an expiry on every entry, and know whether your database could survive the cache being empty."
 minutes: 11
 status: in-review
-fact_check: pending
-comprehension: pending
+fact_check: pass          # round 3, 2026-12-24, reviews/add-a-cache/fact-check-3.md
+comprehension: pass       # round 3, 2026-12-24, reviews/add-a-cache/comprehension-3.md
 last_reviewed: 2026-12-24
 ---
 
@@ -234,8 +234,8 @@ Two requests overlap:
    deletes the cached entry.
 3. The read, running late, saves 42.
 
-The database says 43, the cache says 42, and nothing will correct it until
-that value is written again.
+The database says 43, the cache says 42, and nothing is certain to correct it
+until that value is written again.
 
 *Defence:* a TTL on every entry, so "wrong forever" becomes "wrong until it
 expires".
@@ -347,9 +347,9 @@ slides or transcripts. We did not watch any video.
 | Amazon Builders' Library, [Caching challenges and strategies](https://aws.amazon.com/builders-library/caching-challenges-and-strategies/), 2019 | full text read | When a cache is worth it; local or shared; hidden dependency; two behaviours; fallback; a cache in the request path; choosing a TTL; serving the old value; limiting requests to the database; testing with the cache off |
 | Marc Brooker, [Caches, Modes, and Unstable Systems](https://brooker.co.za/blog/2021/08/27/caches.html), 2021 | full text read | The self-feeding empty-cache loop |
 | Microsoft, [Cache-Aside pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside), Azure Architecture Center | full text read | Cache-aside; database first, then delete; a low hit ratio; fallback as resilience |
-| Nishtala and others, [Scaling Memcache at Facebook](https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf), NSDI 2013 | full text read; charts not seen | Speed figures; delete on write; the wrong-entry race; stampede defences; leases and the 17,000 to 1,300 figure; replacing cache servers gradually |
+| Nishtala and others, [Scaling Memcache at Facebook](https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf), NSDI 2013 | full text read; charts not seen | Speed figures; delete on write; the wrong-entry race; stampede defences; leases and the 17,000 to 1,300 figure; upgrading cache servers slowly |
 | Bronson and others, [Metastable Failures in Distributed Systems](https://sigops.org/s/conferences/hotos/2021/papers/hotos21-s11-bronson.pdf), HotOS 2021 | full text read | The 300 and 3,000 example; cache-aside or read-through under failure |
-| Google, *Site Reliability Engineering*, [Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/), 2016 | partial read: the cold-caching section and other cache passages | Latency cache and capacity cache; gradual ramp-up; testing |
+| Google, *Site Reliability Engineering*, [Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/), 2016 | partial read: the cold-caching section and other cache passages | Latency cache and capacity cache; gradual ramp-up |
 | Vattani, Chierichetti and Lowenstein, [Optimal Probabilistic Cache Stampede Prevention](https://www.vldb.org/pvldb/vol8/p886-vattani.pdf), VLDB 2015 | partial read: introduction, model, results, pseudocode | Stampede size (10 a second for 3 seconds); early random refresh |
 | Meta Engineering, [Cache made consistent](https://engineering.fb.com/2022/06/08/core-infra/cache-made-consistent/), 2022 | partial read: first half | The 42 and 43 example; version numbers |
 | AWS, [Caching strategies for Memcached](https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Strategies.html), ElastiCache documentation | partial read: lazy loading, write-through and TTL sections | The cost of a miss; what a TTL does; the second meaning of write-through; fallback as resilience |
@@ -366,10 +366,10 @@ slides or transcripts. We did not watch any video.
   The memcache paper gives a different reason: repeating a delete is harmless.
 - "Almost never" for write-behind. Oracle's documentation describes the
   conditions under which writes can be lost; the verdict is ours.
-- A TTL as the backstop for the stale-entry race.
+- A TTL as the backstop for the wrong-entry race.
 - Cache-aside as the default choice.
 - "Empty or restart cache servers a few at a time": our advice, drawing on the
-  memcache paper's account of gradual replacement and on Slack's own practice.
+  memcache paper's account of slow upgrades and on Slack's own practice.
 - In "Going deeper", the conclusion that falling back to the database helps
   only a latency cache.
 - The 42 and 43 example follows Meta's article, adapted to delete-on-write.

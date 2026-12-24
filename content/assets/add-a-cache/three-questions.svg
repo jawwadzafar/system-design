@@ -62,21 +62,21 @@
   <text x="18" y="265">with the cache empty?</text>
 
   <!-- two outcomes -->
-  <path class="line" d="M88 280V328" marker-end="url(#a)"/>
-  <text class="yn" x="96" y="309">yes</text>
-  <path class="line" d="M272 280V328" marker-end="url(#a)"/>
-  <text class="yn" x="280" y="309">no</text>
+  <path class="line" d="M84 280V328" marker-end="url(#a)"/>
+  <text class="yn" x="92" y="309">yes</text>
+  <path class="line" d="M265 280V328" marker-end="url(#a)"/>
+  <text class="yn" x="273" y="309">no</text>
 
-<rect class="go" x="6" y="331" width="164" height="106" rx="8"/>
+  <rect class="go" x="6" y="331" width="156" height="106" rx="8"/>
   <text class="b" x="18" y="356">It is a speed-up</text>
-  <text x="18" y="377">Use cache-aside, with</text>
-  <text x="18" y="396">an expiry time on</text>
-  <text x="18" y="415">every entry</text>
+  <text x="18" y="377">Use cache-aside,</text>
+  <text x="18" y="396">with an expiry time</text>
+  <text x="18" y="415">on every entry</text>
 
   <!-- dashed amber: a risk to manage, not a stop -->
-  <rect class="care" x="190" y="331" width="164" height="106" rx="8"/>
-  <text class="b" x="202" y="356">It holds the system up</text>
-  <text x="202" y="377">The same, and also</text>
-  <text x="202" y="396">protect the database:</text>
-  <text x="202" y="415">see "How it fails"</text>
+  <rect class="care" x="176" y="331" width="178" height="106" rx="8"/>
+  <text class="b" x="188" y="356">It holds the system up</text>
+  <text x="188" y="377">The same, and also</text>
+  <text x="188" y="396">protect the database:</text>
+  <text x="188" y="415">see "How it fails"</text>
 </svg>
