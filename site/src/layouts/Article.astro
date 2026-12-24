@@ -25,6 +25,7 @@ const stageName = step.stageTitle.split(':')[0];
     <a href={`${base}#${step.stage}`}>{stageName}</a> · step {step.n} of {total} · {d.minutes} min
     {d.status !== 'published' && <span> · in review, not published</span>}
   </p>
+  <div class="page">
   <article class="prose" data-pagefind-body data-slug={d.slug}>
     <slot />
   </article>
@@ -61,6 +62,8 @@ const stageName = step.stageTitle.split(':')[0];
       <span>This page is still in review. Last reviewed {reviewed}.</span>
     )}
   </p>
+
+  </div>
 
   <div class="jump" data-pagefind-ignore>
     <details>

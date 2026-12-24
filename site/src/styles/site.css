@@ -163,3 +163,24 @@ details > :not(summary) { margin-left: 0.75rem; margin-right: 0.75rem; }
 .pager .next small { font-weight: 400; }
 .pager .gap { margin: 0; font-size: 0.88rem; color: var(--lb-muted); }
 .record { margin-top: 1.5rem; }
+
+/* What you learned and the next step sit above the long source table. The
+   order in the file stays article, then these blocks; only the layout moves. */
+.page { display: flex; flex-direction: column; }
+.page > .prose { display: contents; }
+.page > .learned { order: 1; }
+.page > .pager { order: 2; }
+.page > .prose > .s-sources { order: 3; margin-top: 2.5rem; }
+.page > .record { order: 4; }
+
+/* On a phone the three-column source table is too narrow to read: show each
+   source as a block, with its access level and its use labelled beneath. */
+@media (max-width: 600px) {
+  .s-sources table, .s-sources tbody, .s-sources tr, .s-sources td { display: block; width: auto; }
+  .s-sources thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .s-sources tr { padding: 0.7rem 0; border-bottom: 1px solid var(--lb-rule); }
+  .s-sources td { padding: 0.1rem 0; border: 0; overflow-wrap: break-word; }
+  .s-sources td:nth-child(1) { color: var(--lb-ink); }
+  .s-sources td:nth-child(2)::before { content: "Access: "; font-weight: 600; }
+  .s-sources td:nth-child(3)::before { content: "Used for: "; font-weight: 600; }
+}
