@@ -9,9 +9,9 @@ learned:
   - "Say, for any remote call in a design, what happens when the caller does not know whether it worked."
 summary: "A message between two machines can be lost, delayed, duplicated or reordered, and a caller that hears nothing cannot tell why; so every remote call can end in 'unknown', and any verdict that a machine is dead can be wrong."
 minutes: 14
-status: in-review
-fact_check: pending
-comprehension: pending
+status: published
+fact_check: pass          # round 3, 2026-12-24, reviews/unreliable-networks/fact-check-3.md
+comprehension: pass       # round 2, 2026-12-24, reviews/unreliable-networks/comprehension-2.md
 last_reviewed: 2026-12-24
 ---
 
