@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" role="img" aria-labelledby="t d">
+  <title id="t">The parcel tracker and who uses it</title>
+  <desc id="d">Two groups use the parcel tracker. Drivers and depot staff scan each parcel at every handover, about 10 million scans a day, and the scans go into the tracker, which keeps each parcel's history. Customers ask the tracker where a parcel is, about 20 million lookups a day. All figures are assumed.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .sys { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 2.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .sys { fill: #1C2024; stroke: #5AA5E6; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+      .m { fill: #A3A8AD; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- the people who write: drivers and depot staff -->
+  <rect class="box" x="6" y="6" width="348" height="58" rx="8"/>
+  <text class="b" x="18" y="30">Drivers and depot staff</text>
+  <text x="18" y="50">scan a parcel at each handover</text>
+
+  <!-- scans go down into the tracker -->
+  <path class="line" d="M84 64V110" marker-end="url(#a)"/>
+  <text x="96" y="84">scans</text>
+  <text class="m" x="96" y="102">about 10 million a day</text>
+
+  <!-- the system being designed -->
+  <rect class="sys" x="6" y="113" width="348" height="58" rx="8"/>
+  <text class="b" x="18" y="137">Parcel tracker</text>
+  <text x="18" y="157">keeps each parcel's history</text>
+
+  <!-- lookups come up from customers -->
+  <path class="line" d="M84 219V174" marker-end="url(#a)"/>
+  <text x="96" y="192">lookups</text>
+  <text class="m" x="96" y="210">about 20 million a day</text>
+
+  <!-- the people who read: customers -->
+  <rect class="box" x="6" y="219" width="348" height="58" rx="8"/>
+  <text class="b" x="18" y="243">Customers</text>
+  <text x="18" y="263">ask where a parcel is</text>
+
+  <!-- label: data is assumed -->
+  <text class="m" x="354" y="295" text-anchor="end">figures assumed</text>
+</svg>

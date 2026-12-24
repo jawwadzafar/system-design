@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 394" role="img" aria-labelledby="t d">
+  <title id="t">The five stages of the path</title>
+  <desc id="d">The path runs through five stages, each resting on the one before. Foundations, steps 1 to 8, frame the problem and capture a design; this page is its first step. Building blocks, steps 9 to 20, explain what each part does and why. Decisions, steps 21 to 47, choose between parts and state the cost. Strategies, steps 48 to 64, keep a whole system up, running and growing. Case studies, steps 65 to 72, design whole systems from start to end.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .here { fill: #F1EDE5; stroke: #B5411A; stroke-width: 2.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .here { fill: #1C2024; stroke: #F0834F; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+      .m { fill: #A3A8AD; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- stage 1: foundations, where the reader is -->
+  <rect class="here" x="6" y="6" width="348" height="58" rx="8"/>
+  <text class="b" x="18" y="30">1. Foundations</text>
+  <text class="m" x="342" y="30" text-anchor="end">you are here</text>
+  <text x="18" y="50">Frame the problem</text>
+  <text class="m" x="342" y="50" text-anchor="end">steps 1 to 8</text>
+  <path class="line" d="M180 64V84" marker-end="url(#a)"/>
+
+  <!-- stage 2: building blocks -->
+  <rect class="box" x="6" y="87" width="348" height="58" rx="8"/>
+  <text class="b" x="18" y="111">2. Building blocks</text>
+  <text x="18" y="131">What each part does, and why</text>
+  <text class="m" x="342" y="131" text-anchor="end">9 to 20</text>
+  <path class="line" d="M180 145V165" marker-end="url(#a)"/>
+
+  <!-- stage 3: decisions -->
+  <rect class="box" x="6" y="168" width="348" height="58" rx="8"/>
+  <text class="b" x="18" y="192">3. Decisions</text>
+  <text x="18" y="212">Which part, and what it costs</text>
+  <text class="m" x="342" y="212" text-anchor="end">21 to 47</text>
+  <path class="line" d="M180 226V246" marker-end="url(#a)"/>
+
+  <!-- stage 4: strategies -->
+  <rect class="box" x="6" y="249" width="348" height="58" rx="8"/>
+  <text class="b" x="18" y="273">4. Strategies</text>
+  <text x="18" y="293">Staying up, running, growing</text>
+  <text class="m" x="342" y="293" text-anchor="end">48 to 64</text>
+  <path class="line" d="M180 307V327" marker-end="url(#a)"/>
+
+  <!-- stage 5: case studies -->
+  <rect class="box" x="6" y="330" width="348" height="58" rx="8"/>
+  <text class="b" x="18" y="354">5. Case studies</text>
+  <text x="18" y="374">Whole systems, start to end</text>
+  <text class="m" x="342" y="374" text-anchor="end">65 to 72</text>
+</svg>
