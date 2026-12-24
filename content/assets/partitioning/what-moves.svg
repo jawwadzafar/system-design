@@ -49,7 +49,7 @@
   <text class="m" x="280.5" y="62" text-anchor="middle">9</text>
   <text class="m" x="309.5" y="62" text-anchor="middle">10</text>
   <text class="m" x="338.5" y="62" text-anchor="middle">11</text>
-  <text x="8" y="88">machine with 3 (hash mod 3)</text>
+  <text x="8" y="88">with 3 machines: hash mod 3</text>
   <rect class="box" x="6" y="96" width="27" height="28" rx="4"/>
   <text x="19.5" y="115" text-anchor="middle">0</text>
   <rect class="box" x="35" y="96" width="27" height="28" rx="4"/>
@@ -74,7 +74,7 @@
   <text x="309.5" y="115" text-anchor="middle">1</text>
   <rect class="box" x="325" y="96" width="27" height="28" rx="4"/>
   <text x="338.5" y="115" text-anchor="middle">2</text>
-  <text x="8" y="148">machine with 4 (hash mod 4)</text>
+  <text x="8" y="148">with 4 machines: hash mod 4</text>
   <rect class="box" x="6" y="156" width="27" height="28" rx="4"/>
   <text x="19.5" y="175" text-anchor="middle">0</text>
   <rect class="box" x="35" y="156" width="27" height="28" rx="4"/>
@@ -117,7 +117,7 @@
   <text class="m" x="280.5" y="314" text-anchor="middle">9</text>
   <text class="m" x="309.5" y="314" text-anchor="middle">10</text>
   <text class="m" x="338.5" y="314" text-anchor="middle">11</text>
-  <text x="8" y="340">owner with 3 machines</text>
+  <text x="8" y="340">with 3 machines: owner of slot</text>
   <rect class="box" x="6" y="348" width="27" height="28" rx="4"/>
   <text x="19.5" y="367" text-anchor="middle">0</text>
   <rect class="box" x="35" y="348" width="27" height="28" rx="4"/>
@@ -142,7 +142,7 @@
   <text x="309.5" y="367" text-anchor="middle">2</text>
   <rect class="box" x="325" y="348" width="27" height="28" rx="4"/>
   <text x="338.5" y="367" text-anchor="middle">2</text>
-  <text x="8" y="400">owner with 4 machines</text>
+  <text x="8" y="400">with 4 machines: owner of slot</text>
   <rect class="box" x="6" y="408" width="27" height="28" rx="4"/>
   <text x="19.5" y="427" text-anchor="middle">0</text>
   <rect class="box" x="35" y="408" width="27" height="28" rx="4"/>
