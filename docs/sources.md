@@ -110,5 +110,10 @@ the evidence (what a page said on a past date), or when the publisher has
 removed or moved the page so that its address no longer serves it. It is not
 a side door past a refusal. The ledger says an archive copy was read.
 
+A copy that the authors or their employer publish themselves (an author's
+own page, a company's research site) is a source in its own right, and may be
+read when the journal's site refuses. The ledger names the copy that was
+read, not the journal's address.
+
 Two published pages were researched before this rule and say so in their
 ledgers: `estimate-load` cites an archived copy of one post.
