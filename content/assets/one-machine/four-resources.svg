@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 436" role="img" aria-labelledby="t d">
+  <title id="t">One machine as four resources</title>
+  <desc id="d">A machine is four resources, and work waits at each in its own way. When the processor is busy, threads wait for a core. When memory is full, pages move out to disk. When the disk is busy, reads and writes queue. When the network is full, packets are dropped and resent. Memory running out turns into work for the disk.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .spill { fill: none; stroke: #B5411A; stroke-width: 2.5; }
+    .spillhead { fill: #B5411A; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .spill { stroke: #F0834F; }
+      .spillhead { fill: #F0834F; }
+      .m { fill: #A3A8AD; }
+    }
+  </style>
+  <defs>
+    <marker id="s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path class="spillhead" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- 1: processor -->
+  <rect class="box" x="20" y="10" width="280" height="78" rx="8"/>
+  <text class="b" x="32" y="33">Processor</text>
+  <text x="32" y="54">runs your code</text>
+  <text x="32" y="75">busy: threads wait for a core</text>
+
+  <!-- 2: memory -->
+  <rect class="box" x="20" y="104" width="280" height="78" rx="8"/>
+  <text class="b" x="32" y="127">Memory</text>
+  <text x="32" y="148">holds the data in use</text>
+  <text x="32" y="169">full: pages move out to disk</text>
+
+  <!-- 3: disk -->
+  <rect class="box" x="20" y="198" width="280" height="78" rx="8"/>
+  <text class="b" x="32" y="221">Disk</text>
+  <text x="32" y="242">keeps data, and fills too</text>
+  <text x="32" y="263">busy: reads and writes queue</text>
+
+  <!-- 4: network -->
+  <rect class="box" x="20" y="292" width="280" height="78" rx="8"/>
+  <text class="b" x="32" y="315">Network</text>
+  <text x="32" y="336">carries requests and replies</text>
+  <text x="32" y="357">full: packets dropped, resent</text>
+
+  <!-- the one thing to notice: full memory becomes disk work -->
+  <path class="spill" d="M300 143H332V237H304" marker-end="url(#s)"/>
+
+  <!-- note -->
+  <text x="20" y="400">The arrow: a machine that runs out of</text>
+  <text x="20" y="419">memory starts working its disk.</text>
+</svg>
