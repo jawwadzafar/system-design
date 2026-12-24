@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 272" role="img" aria-labelledby="t d">
   <title id="t">GitHub's change of ID format: months from the announcement</title>
-  <desc id="d">The whole change was planned to take 9 months. Phase one alone was complete at 9 months, warnings about old IDs began at 21 months, and at 70 months the old format was still supported. Reversing an ID format that users had stored took several times longer than planned.</desc>
+  <desc id="d">The whole change was planned to take 9 months. Phase one alone was complete at 9 months, warnings about old IDs began at 21 months, and at 70 months the old format was still supported. Changing an ID format that users had stored has taken several times longer than planned, and is not finished.</desc>
   <style>
     text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
     .title { font-size: 15px; font-weight: 700; fill: #1B1F23; }
