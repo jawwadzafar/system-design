@@ -6,7 +6,7 @@
 #
 # A lock makes concurrent runs wait for each other, since they share site/dist.
 set -euo pipefail
-page="${1:?usage: scripts/shots.sh decisions/<slug> | drills/<slug>}"
+page="${1:?usage: scripts/shots.sh <folder>/<slug>}"
 cd "$(dirname "$0")/../site"
 if [ -z "${LB_CHROMIUM:-}" ]; then
   found="$(ls -d "$HOME"/.cache/ms-playwright/chromium-*/chrome-linux*/chrome 2>/dev/null | sort | tail -1 || true)"

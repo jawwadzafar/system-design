@@ -71,9 +71,11 @@ count divided by 200, rounded; it is not chosen by the writer.
 | 8 | **Read or watch next** | Three to five outside picks | Under 150 words |
 | 9 | **Sources** | The ledger | No limit |
 
-The foundation pages share one running example, a small system introduced on
-page one, so the reader sees the same design captured, estimated, written and
-drawn.
+The new foundation pages (steps 1, 6, 7 and 8) share one running example,
+introduced on page one: **a parcel tracker**, the service that lets a
+courier's customers see where their parcel is. The reader sees the same
+system framed, designed, written down and drawn. Steps 2 to 5 were written
+earlier and use their sources' examples.
 
 ### Anatomy of a building block page
 
