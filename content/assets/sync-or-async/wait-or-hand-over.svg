@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 344" role="img" aria-labelledby="t d">
+  <title id="t">Two ways to ask for work: wait for it, or hand it over</title>
+  <desc id="d">Call it now: the caller sends a request to the other part, waits, and gets the result or an error back. Queue it: the caller puts a message in a queue and is told "accepted" at once. Later a consumer takes the message and does the work, with the caller no longer waiting.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .add { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 2.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .rule { stroke: #DAD5CB; stroke-width: 1; }
+    .head { fill: #1B1F23; }
+    .b { font-weight: 700; }
+    .h { font-weight: 700; font-size: 15px; }
+    .m { fill: #5B6268; }
+    .c { text-anchor: middle; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .add { fill: #1C2024; stroke: #5AA5E6; }
+      .line { stroke: #ECE9E3; }
+      .rule { stroke: #343A40; }
+      .head { fill: #ECE9E3; }
+      .m { fill: #A3A8AD; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- panel 1: call it now -->
+  <text class="h" x="6" y="20">Call it now</text>
+  <rect class="box" x="6" y="32" width="100" height="64" rx="8"/>
+  <text class="b" x="18" y="58">Caller</text>
+  <text x="18" y="78">waits</text>
+  <rect class="box" x="230" y="32" width="124" height="64" rx="8"/>
+  <text class="b" x="242" y="58">Other part</text>
+  <text x="242" y="78">does the work</text>
+  <!-- request out, result back -->
+  <path class="line" d="M106 52H228" marker-end="url(#a)"/>
+  <text class="c" x="168" y="45">request</text>
+  <path class="line" d="M230 76H108" marker-end="url(#a)"/>
+  <text class="c" x="168" y="94">result or error</text>
+
+  <!-- divider -->
+  <line class="rule" x1="6" y1="118" x2="354" y2="118"/>
+
+  <!-- panel 2: queue it -->
+  <text class="h" x="6" y="146">Queue it</text>
+  <rect class="box" x="6" y="158" width="100" height="64" rx="8"/>
+  <text class="b" x="18" y="184">Caller</text>
+  <text x="18" y="204">carries on</text>
+  <!-- the queue is the part being added -->
+  <rect class="add" x="230" y="158" width="124" height="64" rx="8"/>
+  <text class="b" x="242" y="184">Queue</text>
+  <text x="242" y="204">holds messages</text>
+  <!-- message out, accepted back -->
+  <path class="line" d="M106 178H228" marker-end="url(#a)"/>
+  <text class="c" x="168" y="171">message</text>
+  <path class="line" d="M230 202H108" marker-end="url(#a)"/>
+  <text class="c" x="168" y="220">"accepted"</text>
+
+  <!-- later, the consumer takes the message -->
+  <path class="line" d="M292 222V270" marker-end="url(#a)"/>
+  <text class="b" x="300" y="251">later</text>
+  <rect class="box" x="230" y="273" width="124" height="64" rx="8"/>
+  <text class="b" x="242" y="299">Consumer</text>
+  <text x="242" y="319">does the work</text>
+  <text class="m" x="6" y="299">The caller is no longer</text>
+  <text class="m" x="6" y="319">waiting when this happens</text>
+</svg>

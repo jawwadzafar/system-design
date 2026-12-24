@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 232" role="img" aria-labelledby="t d">
+  <title id="t">Hours to clear the backlog left by a one-hour stop</title>
+  <desc id="d">Horizontal bars. Messages arrive at 100 a second and consumers stop for one hour. Consumers able to do 200 a second clear the backlog in 1 hour. At 125 a second it takes 4 hours. At 110 a second it takes 10 hours. The less spare capacity, the longer the recovery.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .title { font-size: 15px; font-weight: 700; fill: #1B1F23; }
+    .label { font-size: 13px; fill: #1B1F23; }
+    .value { font-size: 14px; font-weight: 700; fill: #1B1F23; }
+    .note { font-size: 13px; fill: #5B6268; }
+    .bar { fill: #1F6FB2; }
+    .axis { stroke: #DAD5CB; stroke-width: 1; }
+    @media (prefers-color-scheme: dark) {
+      .title, .label, .value { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .bar { fill: #4C97DB; }
+      .axis { stroke: #343A40; }
+    }
+  </style>
+
+  <!-- title -->
+  <text class="title" x="8" y="22">Hours to clear the backlog</text>
+  <text class="title" x="8" y="42">after a one-hour stop</text>
+
+  <!-- column heading and baseline -->
+  <text class="note" x="8" y="70">Consumers can do</text>
+  <line class="axis" x1="112" y1="78" x2="112" y2="168"/>
+
+  <!-- bars: width = hours x 16, square at the baseline, rounded at the end -->
+  <text class="label" x="8" y="99">200 a second</text>
+  <path class="bar" d="M112 86h12a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-12z"/>
+  <text class="value" x="136" y="99">1 hour</text>
+
+  <text class="label" x="8" y="129">125 a second</text>
+  <path class="bar" d="M112 116h60a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-60z"/>
+  <text class="value" x="184" y="129">4 hours</text>
+
+  <text class="label" x="8" y="159">110 a second</text>
+  <path class="bar" d="M112 146h156a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-156z"/>
+  <text class="value" x="280" y="159">10 hours</text>
+
+  <!-- how it was worked out -->
+  <text class="note" x="8" y="204">Derived: 100 messages a second arrive</text>
+  <text class="note" x="8" y="222">throughout. Not measured.</text>
+</svg>
