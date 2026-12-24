@@ -18,15 +18,23 @@ releases.
 Order of work: wave 1, the URL shortener drill, wave 2 and its drills, wave 3
 and its drills. Two pages at a time. Each finished page is its own commit.
 
+<!-- progress:start -->
+2 of 56 pages published.
+
 | Page | Wave | State |
 |---|---|---|
-| add-a-cache | 1 | Both gates passed in round 3. Small edits since; a confirming round is queued before it is set to `published` |
-| requirements-first | 1 | Researching |
-| estimate-load | 1 | Research done; writing |
-| which-database, read-replicas, how-consistent, idempotency, sync-or-async, timeouts-and-retries, monolith-or-services | 1 | Planned |
-| Drill: url-shortener | 1 | Planned, after wave 1 |
-| Wave 2 (18 pages, 2 drills) | 2 | Planned |
-| Wave 3 (21 pages, 5 drills) | 3 | Planned |
+| requirements-first | 1 | **published** (2 fact-check rounds) |
+| estimate-load | 1 | written, in review (round 2) |
+| which-database | 1 | researched, not written |
+| add-a-cache | 1 | **published** (3 fact-check rounds) |
+| read-replicas, how-consistent, idempotency, sync-or-async, timeouts-and-retries, monolith-or-services, drill: url-shortener | 1 | planned |
+| reversible-or-not, choose-slos, shared-or-separate-database, denormalise, shard-a-database, scale-up-or-out, cross-service-transactions, queue-or-log, delivery-guarantees, overload, rate-limiting, redundancy, service-boundaries, where-state-lives, what-to-measure, safe-deploys, drill: rate-limiter, drill: notification-service | 2 | planned |
+| blob-storage, schema-changes, choose-ids, use-a-cdn, hot-keys, distributed-locks, ordering, consensus, api-style, push-or-poll, api-gateway, multi-region, backup-and-recovery, degrade-gracefully, batch-or-stream, multi-tenancy, event-driven, capacity-headroom, cost, fan-out, add-search, counting, drill: news-feed, drill: chat-service, drill: payment-ledger, drill: file-sharing, drill: metrics-pipeline | 3 | planned |
+<!-- progress:end -->
+
+This table is written by `python3 scripts/progress.py` from the files in the
+repository. `python3 scripts/publish.py <slug> <fact round> <comprehension round>`
+marks a page published after checking that both reports open with PASS.
 
 ## Done
 

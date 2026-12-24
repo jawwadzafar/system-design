@@ -5,9 +5,9 @@ type: decision
 area: method
 summary: "Before you draw a design, put a short list of facts on one page, each as a number with its conditions; where you cannot find a number, assume one and say so."
 minutes: 11
-status: in-review
-fact_check: pending
-comprehension: pending
+status: published
+fact_check: pass          # round 2, 2026-12-24, reviews/requirements-first/fact-check-2.md
+comprehension: pass       # round 2, 2026-12-24, reviews/requirements-first/comprehension-2.md
 last_reviewed: 2026-12-24
 ---
 
@@ -338,8 +338,8 @@ research and is not used on the page. Figures and charts in the sources were not
 | AWS, Well-Architected Reliability Pillar, [Availability](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/availability.html) (marked by AWS as historical reference) | partial read: from the definition to the first half of "Costs for availability" | Dependencies as a ceiling; stricter practices at higher targets. Its downtime table agrees with our arithmetic to rounding |
 | Microsoft, Azure Architecture Center, [Build for business needs](https://learn.microsoft.com/en-us/azure/architecture/guide/design-principles/build-for-business), 2023, updated 2026 | partial read: the opening and first six recommendations | The two kinds of requirement; which kind shapes design |
 | Malte Ubl, [Design Docs at Google](https://www.industrialempathy.com/posts/design-docs-at-google/), 2020. One engineer's account on his own site, not an official Google document | partial read: introduction, context and scope, goals and non-goals, the trade-off paragraph, degree of constraint | Non-goals; a short list, not a requirements document; a write-up with no trade-off as overhead |
-| Stanislav Vishnevskiy, Discord, [How Discord Stores Billions of Messages](https://discord.com/blog/how-discord-stores-billions-of-messages), 2017 | partial read: opening, "What we were doing", "Choosing the Right Database", "The big surprise", "The Future", conclusion | Measuring the running system; keeping history forever; the requirement list; the deletion incident |
-| Inquiry Board chaired by J. L. Lions, appointed by ESA and CNES, [Ariane 5 Flight 501 Failure](https://sci.esa.int/web/cluster/-/38889-ariane-501-report-by-board-of-inquiry), 1996 | full text read by the fact checker from ESA's scanned copy; first read in part from [a university-hosted copy](https://csapp.cs.cmu.edu/2e/docs/ariane5rep.html) | The Ariane 5 failure |
+| Stanislav Vishnevskiy, Discord, [How Discord Stores Billions of Messages](https://discord.com/blog/how-discord-stores-billions-of-messages), 2017 | partial read: opening, "What we were doing", "Choosing the Right Database", "The big surprise", "The Future", conclusion | Measuring the running system; the requirement list; the deletion incident |
+| Inquiry Board chaired by J. L. Lions, appointed by ESA and CNES, [Ariane 5 Flight 501 Failure](https://sci.esa.int/web/cluster/-/38889-ariane-501-report-by-board-of-inquiry), 1996 | full text read: the board's report (foreword and sections 1 to 4), by the fact checker from ESA's scanned copy; the presentation slides that follow it in the same file were not read; first read in part from [a university-hosted copy](https://csapp.cs.cmu.edu/2e/docs/ariane5rep.html) | The Ariane 5 failure |
 | NASA, [Mars Climate Orbiter Mishap Investigation Board, Phase I Report](https://llis.nasa.gov/llis_lib/pdf/1009464main1_0641-mr.pdf), 1999 | partial read: the root cause passages, contributing cause 1, the "Process" observation | The Mars Climate Orbiter loss |
 | U.S. Government Accountability Office, [GAO-14-694](https://www.gao.gov/assets/gao-14-694.pdf), 2014. A government auditor's account, not the project's own | partial read: the summary and the two sections on requirements | The Healthcare.gov case, as the auditor's account, including the $56 million and $209 million figures (contract obligations, September 2011 to February 2014) |
 | Werner Vogels, [The Frugal Architect: laws](https://thefrugalarchitect.com/laws/) | partial read: laws I, III and VII | Cost as a requirement |
@@ -373,7 +373,7 @@ research and is not used on the page. Figures and charts in the sources were not
 - The defences under "How it fails", which generalise from each report's
   own recommendations.
 - False confidence and upkeep under "What it costs".
-- "Fetching data" and "changing it" for reads and writes, and the plain
+- "Reading data" and "changing it" for reads and writes, and the plain
   descriptions of Dynamo, Discord and Healthcare.gov.
 
 **Things we did not verify and left out:** any figure for how much more a
