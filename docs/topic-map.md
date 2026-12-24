@@ -50,7 +50,7 @@ where the real decision lies.
 | Decision | Slug | Wave |
 |---|---|---|
 | How fresh do reads need to be? | `how-consistent` | 1 |
-| How do you make a retry safe? (idempotency) | `idempotency` | 1 |
+| How do you make a retry safe? | `idempotency` | 1 |
 | How do you change two systems at once? | `cross-service-transactions` | 2 |
 | Do you need a lock, and can you trust it? | `distributed-locks` | 3 |
 | Does order matter, and how do you keep it? | `ordering` | 3 |

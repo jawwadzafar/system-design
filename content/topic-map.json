@@ -109,7 +109,7 @@
         },
         {
           "slug": "idempotency",
-          "title": "How do you make a retry safe? (idempotency)",
+          "title": "How do you make a retry safe?",
           "wave": 1
         },
         {
