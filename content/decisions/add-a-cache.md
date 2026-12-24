@@ -121,7 +121,7 @@ Most applications run on several servers.
   server has its own copy, so two servers can give different answers. And a
   new or restarted server starts empty, so each release (a new version of
   your code going live) briefly sends more load to the database.
-- **A shared cache on the network** (Redis and Memcached are common choices).
+- **A shared cache on the network** (such as Redis or Memcached).
   One copy for all servers, and it survives a release. But it is one more
   system to run, monitor and upgrade, with failures of its own.
 
@@ -165,8 +165,8 @@ at once, and never empty the whole cache at once.
 **Speed.** A shared in-memory cache on the same network can answer in under a
 millisecond. Facebook reported that half of its cache requests took
 under a third of a millisecond (333 microseconds), and the slowest 5% took
-more than 1.135 milliseconds. That was measured on its live systems,
-published in 2013, and includes time spent in the application's own code.
+more than 1.135 milliseconds. (Live systems, published in 2013, including
+time spent in the application's own code.)
 
 **Hit ratio and speed.** Average time per read is the cache time, plus the
 database time multiplied by the share of requests that miss. Suppose the cache
@@ -335,7 +335,7 @@ nothing. Reduce the traffic reaching the database until the cache refills.
   [Paper](https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf),
   [talk](https://www.usenix.org/conference/nsdi13/technical-sessions/presentation/nishtala)
 
-Reading times are our estimates from length.
+Reading times are our estimates.
 
 ## Sources
 
