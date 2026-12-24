@@ -1,0 +1,95 @@
+diff --git a/content/blocks/replication.md b/content/blocks/replication.md
+index f71d2d4..b63e199 100644
+--- a/content/blocks/replication.md
++++ b/content/blocks/replication.md
+@@ -86,7 +86,7 @@ that start in the same state and apply the same changes in the same order
+ end in the same state, provided each change gives the same result wherever
+ it runs. MySQL's manual warns that a SQL statement whose result can vary,
+ such as a `DELETE` with a `LIMIT` and no `ORDER BY`, is hard to replicate.
+-So its default is to copy the changed rows, not the statement.
++Its default is to copy the changed rows, not the statement.
+ 
+ ### The leader answers before a copy has the change, or after
+ 
+@@ -168,7 +168,7 @@ The **term** in the picture is a counter that goes up at each election.
+ ### Two other shapes, in outline
+ 
+ **Several leaders.** More than one machine accepts writes, so two of them
+-can change the same item at the same time: a **conflict**. There are three ways out. Keep the write with the later timestamp and discard
++can change the same item at the same time: a **conflict**. Here are three ways out. Keep the write with the later timestamp and discard
+ the other, which Kleppmann's notes label data loss. Keep both and let the
+ application merge them, as Dynamo, Amazon's key-value store, did for
+ shopping carts in its 2007 paper. Or put all transactions in one agreed
+@@ -267,14 +267,14 @@ leads. Google's Site Reliability Engineering book gives a case where two
+ servers, each set to shut the other down, both fire on a slow network. The
+ pair ends with both active, or both down.
+ 
+-The other defence makes the old leader's messages fail without its help,
+-by checking the term. Two sources say who checks.
++The other defence makes the old leader's messages fail, by checking the
++term. Two sources say who checks.
+ 
+-- **A follower checks what it is sent.** Jepsen, a project that tests
+-  databases against their claims, describes MongoDB's newer protocol in a
+-  2017 analysis. A secondary uses the term to confirm that the writes it
+-  accepts come from the most recent primary, and ignores messages from
+-  older terms.
++- **A follower checks what it is sent.** Jepsen, which tests databases,
++  says this of Raft, an agreement protocol that MongoDB's newer one borrows
++  from: a secondary accepts writes only from the most recent primary and
++  ignores older terms. Its 2017 analysis found MongoDB builds skipping it,
++  since fixed.
+ - **The leader asks before it acts.** In the protocol in Kleppmann's
+   lecture notes, a leader checks before each decision that a quorum of
+   followers knows of no leader with a later term.
+@@ -284,7 +284,7 @@ that goes up each time the lock is granted is sent with every write, and
+ storage rejects a write whose number is lower than one it has seen. He
+ calls it a **fencing token**.
+ 
+-Neither check reaches the clients still talking to the old leader. MongoDB's
++Neither check covers what an old leader answers alone. MongoDB's
+ manual says two nodes may both believe they are primary for a while, and a
+ former primary that has not noticed still serves its clients. Their reads
+ may be stale. Only the real primary can complete a majority write, and the
+@@ -382,14 +382,14 @@ the sites served in December 2026.
+ | MySQL 8.4 manual, [Replication Implementation](https://dev.mysql.com/doc/refman/8.4/en/replication-implementation.html) and Replication Formats | partial read: the two opening pages and part of the page on statement and row formats | The binary log copied and executed by each replica; statements that are hard to replicate; rows as the default |
+ | MySQL 8.4 manual, [Switching Sources During Failover](https://dev.mysql.com/doc/refman/8.4/en/replication-solutions-switch.html) | partial read: from the start through promoting a replica | Clients redirected to the new leader |
+ | MySQL 8.4 manual, [Group Replication](https://dev.mysql.com/doc/refman/8.4/en/group-replication-summary.html) | partial read: the first five paragraphs | One agreed order and rolling back the second transaction |
+-| MongoDB manual, [Replication](https://www.mongodb.com/docs/manual/replication/), [Rollbacks](https://www.mongodb.com/docs/manual/core/replica-set-rollbacks/) and [Elections](https://www.mongodb.com/docs/manual/core/replica-set-elections/), version shown as 9.0 | partial read: Replication from the start through read preference, with its first footnote; the other two pages whole; the opening of the Write Concern page | Surviving the loss of a server; more read capacity; copies in other data centres; the log copied by secondaries; heartbeats, the ten seconds and the 12-second expectation; who may become primary; the rollback; the majority write; two nodes believing they are primary, the stale reads and the rolled-back writes |
++| MongoDB manual, [Replication](https://www.mongodb.com/docs/manual/replication/), [Rollbacks](https://www.mongodb.com/docs/manual/core/replica-set-rollbacks/) and [Elections](https://www.mongodb.com/docs/manual/core/replica-set-elections/), [Write Concern](https://www.mongodb.com/docs/manual/reference/write-concern/), version shown as 9.0 | partial read: Replication from the start through read preference, with its first footnote; the other two pages whole; the opening of the Write Concern page | Surviving the loss of a server; more read capacity; copies in other data centres; the log copied by secondaries; heartbeats, the ten seconds and the 12-second expectation; who may become primary; the rollback; the majority write; two nodes believing they are primary, the stale reads and the rolled-back writes |
+ | Apache Kafka documentation, [Design: Replication](https://kafka.apache.org/44/design/design/), version 4.4 | full text read of that section; the rest of the page not read | Writes refused below the minimum in-sync count |
+-| Martin Kleppmann, [Distributed Systems lecture notes](https://www.cl.cam.ac.uk/teaching/2122/ConcDisSys/dist-sys-notes.pdf), University of Cambridge, 2021 | partial read: all of chapter 5, the opening of chapter 6 and two passages around slides 109 to 110 and 132 to 134 | The definition of replication and where its difficulty lies; copies near users; same changes in the same order; the leader and followers; the write that looks lost; last write wins as data loss; the quorum rule, the overlap, the read and write quorum and N = 3 with 2 and 2; the quorum read that goes backwards; the term as a counter that goes up at each election; the leader checking with a quorum for a later term |
++| Martin Kleppmann, [Distributed Systems lecture notes](https://www.cl.cam.ac.uk/teaching/2122/ConcDisSys/dist-sys-notes.pdf), University of Cambridge, 2021 | partial read: all of chapter 5, the opening of chapter 6 and two passages around slides 109 to 110 and 132 to 134 | The definition of replication and where its difficulty lies; copies near users; same changes in the same order; the leader and followers; the write that looks lost; last write wins as data loss; the quorum rule, the overlap, the read and write quorum and N = 3 with 2 and 2; the quorum read that goes backwards; the term as a counter that goes up at each election; the leader checking with a quorum for a later term; timestamps telling which read answer is newer |
+ | DeCandia and others, [Dynamo: Amazon's Highly Available Key-value Store](https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf), 2007, an author's own copy | partial read: the abstract, sections 4.3 to 4.6, the opening of section 6, and passages in sections 2.3, 4.7 and 6.3 | Keeping both versions for the application to merge; returning versions that are not ancestors of one another; N, R and W; the first N healthy machines and the sloppy quorum |
+ | Apache Cassandra documentation, [Dynamo](https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html), undated | partial read: the overview, data versioning, replica synchronization and tunable consistency | Writes sent to all replicas; the overlap rule; the later timestamp winning |
+ | Riak KV documentation, [Replication Properties](https://docs.riak.com/riak/kv/latest/developing/app-guide/replication-properties/index.html), version 2.2.3 | partial read: the introduction, the parameter table, and the parts on R, W, primary reads and writes | A write under the strict setting that is reported failed and still kept |
+ | Bailis and others, [Probabilistically Bounded Staleness for Practical Partial Quorums](http://www.bailis.org/papers/pbs-vldb2012.pdf), 2012, an author's own copy | partial read: the abstract and sections 1, 2.2, 2.3 and 5.6 | "Normal operation"; Cassandra's 2012 default; the term Dynamo-style. None of its staleness figures is used |
+-| Kyle Kingsbury, Jepsen, [MongoDB 3.4.0-rc3](https://jepsen.io/analyses/mongodb-3-4-0-rc3), 2017 | partial read: the abstract, sections 1 to 3 and the start of section 4; the fact checker (round 1) read on through the first half of section 4. The analysis was funded by MongoDB | Why the longest log and the latest timestamp fail; the term compared first; secondaries ignoring messages from older terms |
++| Kyle Kingsbury, Jepsen, [MongoDB 3.4.0-rc3](https://jepsen.io/analyses/mongodb-3-4-0-rc3), 2017 | partial read: the abstract, sections 1 to 3 and the start of section 4; the fact checker (round 1) and the fact checker of round 2 read the rest of section 4. The analysis was funded by MongoDB | Why the longest log and the latest timestamp fail; the term compared first; in Raft, secondaries ignoring older terms; MongoDB builds that did not |
+ | Google, *Site Reliability Engineering*, [Managing Critical State](https://sre.google/sre-book/managing-critical-state/), 2016 | partial read: the three case studies and the paragraphs around them; the body of the chapter not read | Two servers shutting each other down; a human being no better placed |
+ | Martin Kleppmann, [How to do distributed locking](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html), 2016 | partial read: the passage on a paused lock holder and the section on fencing | The fencing token; a paused holder. The description of the fencing token rests on this post alone |
+ | Warner, GitHub, [October 21 post-incident analysis](https://github.blog/news-insights/company-news/oct21-post-incident-analysis/), 2018 | partial read for this page: the summary, the background, the first 21 minutes of the timeline, the section on data inconsistencies and two follow-up items. Read in full for the page on read replicas | The 2018 incident; the 954 writes; the failover tool behaving as configured |
+@@ -410,17 +410,16 @@ the sites served in December 2026.
+   standby may or may not have the write is the PostgreSQL manual's.
+ - The loss arithmetic with 500 writes a second and 0.2 seconds. The
+   PostgreSQL manual says only that loss grows with delay.
+-- Saying that a term does the job of a fencing token for leaders, and that
+-  the lock's check is the same check. Kleppmann's post is about locks; his
+-  lecture notes and Jepsen's analysis describe nodes refusing an older
+-  term; the name is ours.
+-- Saying that neither term check reaches an old leader's own clients.
++- Saying that the lock's check in Kleppmann's post is the same check as
++  the term's. His post is about locks; his lecture notes and Jepsen's
++  analysis describe nodes refusing an older term.
++- That neither term check covers what an old leader answers alone.
+   MongoDB's manual states what those clients can see; it does not mention
+   the term there.
+ - That a later read may not ask the stand-ins that took a write. The Dynamo
+   paper says only that reads and writes use the first N healthy machines.
+-- Putting the versions in Cassandra and Dynamo forward as how answers are
+-  compared. Each source describes its own versions.
++- Applying Cassandra's timestamp rule to read answers. That reads compare
++  versions is in Kleppmann's notes and the Dynamo paper.
+ - The words "still strands writes" in the first heading of "How it fails".
+   That the failover tool behaved as configured is GitHub's own statement.
+ - The sum 1 + 1 = 2 for Cassandra's 2012 default (that this default does
