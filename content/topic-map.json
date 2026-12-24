@@ -6,12 +6,12 @@
       "pages": [
         {
           "slug": "requirements-first",
-          "title": "What do you need to know before you design anything?",
+          "title": "What must you know before you design?",
           "wave": 1
         },
         {
           "slug": "estimate-load",
-          "title": "How big is it? Estimating load on the back of an envelope",
+          "title": "How big is it? Estimating load",
           "wave": 1
         },
         {

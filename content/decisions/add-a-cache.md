@@ -5,9 +5,9 @@ type: decision
 area: scaling
 summary: "Add a cache only after the slow thing is as fast as you can make it, start with cache-aside and an expiry on every entry, and know whether your database could survive the cache being empty."
 minutes: 11
-status: in-review
+status: published
 fact_check: pass          # round 3, 2026-12-24, reviews/add-a-cache/fact-check-3.md
-comprehension: pass       # round 3, 2026-12-24, reviews/add-a-cache/comprehension-3.md
+comprehension: pass       # round 5, 2026-12-24, reviews/add-a-cache/comprehension-5.md
 last_reviewed: 2026-12-24
 ---
 

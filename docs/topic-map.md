@@ -18,8 +18,8 @@ where the real decision lies.
 
 | Decision | Slug | Wave |
 |---|---|---|
-| What do you need to know before you design anything? | `requirements-first` | 1 |
-| How big is it? Estimating load on the back of an envelope | `estimate-load` | 1 |
+| What must you know before you design? | `requirements-first` | 1 |
+| How big is it? Estimating load | `estimate-load` | 1 |
 | Which decisions are hard to reverse? | `reversible-or-not` | 2 |
 | What should you promise? Choosing targets for speed and uptime | `choose-slos` | 2 |
 
@@ -38,7 +38,7 @@ where the real decision lies.
 
 | Decision | Slug | Wave |
 |---|---|---|
-| **Should you add a cache?** (the exemplar, in review) | `add-a-cache` | 1 |
+| **Should you add a cache?** (the exemplar) | `add-a-cache` | 1 |
 | Should you add read replicas? | `read-replicas` | 1 |
 | When do you split a database into shards, and by what key? | `shard-a-database` | 2 |
 | Bigger machine or more machines? | `scale-up-or-out` | 2 |
