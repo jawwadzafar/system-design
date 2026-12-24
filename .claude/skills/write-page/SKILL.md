@@ -69,3 +69,7 @@ Each of these cost an earlier page a review round.
   what the final page uses; update it when you cut text.
 - Check a diagram's text against its box in the phone screenshot: a label
   that touches a border is a defect.
+- **"Ours" is a claim too.** Three pages failed a fact check on the "Our own
+  reasoning" list: an idea was labelled ours that a listed source states.
+  Before labelling a point as ours, search the research notes for it; if a
+  source says it, credit the source in the ledger row instead.

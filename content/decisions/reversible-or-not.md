@@ -9,9 +9,9 @@ learned:
   - "Build a way back into a costly decision, and say when waiting is itself the costly choice."
 summary: "Most design decisions are cheap to change and should be made quickly; the few that touch stored data or what other people depend on deserve written reasons, a second reader and a planned way back."
 minutes: 11
-status: in-review
-fact_check: pending
-comprehension: pending
+status: published
+fact_check: pass          # round 3, 2026-12-24, reviews/reversible-or-not/fact-check-3.md
+comprehension: pass       # round 1, 2026-12-24, reviews/reversible-or-not/comprehension-1.md
 last_reviewed: 2026-12-24
 ---
 
