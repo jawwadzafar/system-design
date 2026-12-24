@@ -35,4 +35,5 @@ for page in pages:
             print(f"{page.relative_to(dist)}: broken link {ref}")
             broken += 1
 print(f"check-site-links: {len(pages)} pages, {broken} broken")
-sys.exit(1 if broken else 0)
+# No pages means the build failed or was never run: that is not a pass.
+sys.exit(1 if broken or not pages else 0)
