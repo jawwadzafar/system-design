@@ -96,3 +96,16 @@ buy is an owner decision listed in [owner-decisions.md](owner-decisions.md).
 Add it to `research/library-survey.md` with a URL that was opened and
 confirmed, its availability, and its verification level. Do not add a source
 from memory without marking it `not confirmed (model memory)`.
+
+## When a site refuses the request
+
+From 2026-12-24: if a site refuses an agent's request (an error such as 403,
+a login wall, a block page), the agent does not route around the refusal. The
+source is logged as `could not access`, and a fact checker marks the claims
+that rest on it `could not verify`. Those claims are then cut, or kept only
+with a plain label on the page saying who read the source and that the fact
+check could not reach it. An archive copy is used when the archive itself is
+the evidence (what a page said on a past date), not as a side door.
+
+Two published pages were researched before this rule and say so in their
+ledgers: `estimate-load` cites an archived copy of one post.
