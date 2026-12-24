@@ -33,7 +33,7 @@ positions; three of them ended up early in the path, six later.
 ## The path
 
 <!-- progress:start -->
-16 of 72 pages published.
+17 of 72 pages published.
 
 ### Foundations: how to approach a design
 
@@ -57,7 +57,7 @@ The parts every system is made from, and why each behaves as it does.
 | # | Page | Format |
 |---|---|---|
 | 9 | What happens to one request? `one-request` (published) | building-block |
-| 10 | What can one machine do? `one-machine` | building-block |
+| 10 | What can one machine do? `one-machine` (published) | building-block |
 | 11 | What can go wrong between two machines? `unreliable-networks` | building-block |
 | 12 | How does a database store and find data? `how-databases-work` | building-block |
 | 13 | What does a transaction promise? `transactions` | building-block |

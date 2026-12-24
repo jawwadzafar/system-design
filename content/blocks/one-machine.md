@@ -9,9 +9,9 @@ learned:
   - "Find a machine's limit with a load test and the USE method, and name the resource that sets it."
 summary: "One machine is four resources that requests queue for; its limit is a number you measure, and waiting grows steeply long before any resource is full."
 minutes: 14
-status: in-review
-fact_check: pending
-comprehension: pending
+status: published
+fact_check: pass          # round 2, 2026-12-24, reviews/one-machine/fact-check-2.md
+comprehension: pass       # round 1, 2026-12-24, reviews/one-machine/comprehension-1.md
 last_reviewed: 2026-12-24
 ---
 
@@ -140,7 +140,7 @@ is 10 ÷ (1 − 0.9) = 10 ÷ 0.1 = 100 ms.
 
 There is no safe zone followed by a cliff: the response time is already
 double at half busy. And the last steps cost the most. The notes define
-utilisation as the rate at which work arrives times the mean service
+utilisation as the rate at which requests arrive times the mean service
 time, so it rises in step with arrivals: 10% more requests, 10% busier.
 Going from 80% to 90% busy is 0.9 ÷ 0.8 = 1.125, or 12.5% more work, and
 it doubles the response time from 50 ms to 100 ms. At 100% the formula divides by zero: work arrives as fast as it can be done, and the notes say the queue grows without limit.
