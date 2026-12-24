@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 280" role="img" aria-labelledby="t d">
+  <title id="t">Calls reaching the bottom layer from one user request</title>
+  <desc id="d">Horizontal bars. If every layer makes three attempts and the bottom layer keeps failing, one user request becomes 3 calls with one layer, 9 with two, 27 with three, 81 with four and 243 with five. Retrying in every layer multiplies the load; retrying in one layer keeps it at 3.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .title { font-size: 15px; font-weight: 700; fill: #1B1F23; }
+    .label { font-size: 13px; fill: #1B1F23; }
+    .value { font-size: 14px; font-weight: 700; fill: #1B1F23; }
+    .note { font-size: 13px; fill: #5B6268; }
+    .bar { fill: #1F6FB2; }
+    .axis { stroke: #DAD5CB; stroke-width: 1; }
+    @media (prefers-color-scheme: dark) {
+      .title, .label, .value { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .bar { fill: #4C97DB; }
+      .axis { stroke: #343A40; }
+    }
+  </style>
+
+  <!-- title -->
+  <text class="title" x="8" y="22">Calls reaching the bottom layer</text>
+  <text class="title" x="8" y="42">from one user request</text>
+
+  <!-- column heading and baseline -->
+  <text class="note" x="8" y="70">Layers that retry</text>
+  <line class="axis" x1="84" y1="78" x2="84" y2="228"/>
+
+  <!-- bars: width = calls x 0.889, square at the baseline, rounded at the end -->
+  <text class="label" x="8" y="99">1 layer</text>
+  <path class="bar" d="M84 86h0.7a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-0.7z"/>
+  <text class="value" x="95" y="99">3</text>
+
+  <text class="label" x="8" y="129">2 layers</text>
+  <path class="bar" d="M84 116h4a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-4z"/>
+  <text class="value" x="100" y="129">9</text>
+
+  <text class="label" x="8" y="159">3 layers</text>
+  <path class="bar" d="M84 146h20a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-20z"/>
+  <text class="value" x="116" y="159">27</text>
+
+  <text class="label" x="8" y="189">4 layers</text>
+  <path class="bar" d="M84 176h68a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-68z"/>
+  <text class="value" x="164" y="189">81</text>
+
+  <text class="label" x="8" y="219">5 layers</text>
+  <path class="bar" d="M84 206h212a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-212z"/>
+  <text class="value" x="308" y="219">243</text>
+
+  <!-- how it was worked out -->
+  <text class="note" x="8" y="252">Derived: 3 attempts, multiplied once per layer.</text>
+  <text class="note" x="8" y="270">Not measured.</text>
+</svg>

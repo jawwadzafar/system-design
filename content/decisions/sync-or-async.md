@@ -16,15 +16,15 @@ last_reviewed: 2026-12-24
 ## The short answer
 
 **Call it now, unless the caller can carry on without the result.** A direct
-call is the simpler choice: the caller waits, then gets an answer or an error.
+call is simpler: the caller waits, then gets an answer or an error.
 
-Queue the work when a quick "we have your request" is enough, a late result
+Queue the work when a "we have your request" is enough, a late result
 is still useful, and the work should survive the other side being slow or
 down. A queue is a list of waiting work that another program gets through at
 its own pace.
 
-A queue adds no capacity. After a stoppage it holds everything that arrived
-meanwhile, and all of it must be worked off.
+A queue does not speed the work up. After a stoppage it holds everything
+that arrived, and all of it must be worked off.
 
 ## Before you read
 
@@ -51,7 +51,8 @@ In an **asynchronous** hand-off, the caller does not wait for the work. It
 writes a description of the work, called a **message**, into a **queue**: a
 list of waiting messages kept by a separate program. The queue replies
 "accepted". Later, a program called a **consumer** takes the message from the
-queue and does the work.
+queue and does the work. The consumer stands where the other part stood in
+the direct call.
 
 ![Two ways to ask for work. Call it now: the caller sends a request to the other part, waits, and gets the result or an error back. Queue it: the caller puts a message in a queue and is told "accepted" at once; later a consumer takes the message and does the work.](../assets/sync-or-async/wait-or-hand-over.svg)
 
@@ -63,17 +64,16 @@ caller does not yet know the result, or whether there will be one.
 
 ### Decide for each operation
 
-Decide for each kind of request, not for the system as a whole.
+Decide for each operation, meaning each kind of request, not for the system
+as a whole.
 
 1. **Does the caller need the result before it can carry on?** A checkout
-   page must know whether the card was accepted. Call it now. Microsoft's
-   design guidance says a queue may not suit a caller that needs a quick
-   answer in the reply. Guidance from AWS (Amazon Web Services, Amazon's
+   page must know whether the card was accepted. Call it now. Guidance from AWS (Amazon Web Services, Amazon's
    cloud business) says a queue fits when a confirmation that the request
    was recorded is enough.
 2. **Is a late result still worth having?** A queue can deliver work minutes
-   or hours late. A welcome email an hour late is fine. A fraud check that
-   finishes after the goods have shipped is not. If late is useless, call it
+   or hours late. A welcome email an hour late is fine. A "your
+   driver is outside" alert an hour late is not. If late is useless, call it
    now, and return an error when the work cannot be done in time.
 
 ### Then: which kind
@@ -84,12 +84,13 @@ Decide for each kind of request, not for the system as a whole.
 | **Queue it** | The caller is told "accepted". A consumer does the work later | Nobody is waiting to hear how it went: sending an email, recording a measurement |
 | **Accept, then report** | The same, and the caller is given an address where it can check progress | The caller wants the outcome, but the work takes seconds or longer |
 
-The third option has a usual shape on the web. Microsoft's guidance expects
-an API (application programming interface) used by clients to reply in about
-100 milliseconds or less. That is a stated expectation, not a measurement.
-Work that takes seconds or minutes cannot fit in the reply. So the server
-checks the request, queues the work, and replies **202 Accepted**, the HTTP
-status code that means "received, not finished".
+An API is the set of requests a server accepts from other programs.
+Microsoft's guidance says an API (application programming interface) used by
+clients usually replies in about 100 milliseconds or less. That is a stated
+figure, not a measurement. Work that takes seconds or minutes cannot fit in the reply. So the server
+checks the request, queues the work, and replies **202 Accepted**. That is a
+status code from HTTP, the rules web requests follow, and it means
+"received, not finished".
 
 ```text
 POST /exports
@@ -104,31 +105,35 @@ GET /exports/71/status
      go to: /exports/71/result
 ```
 
-The caller asks the status address until "pending" becomes a pointer to the
-result. Two details matter:
+POST sends something new, and GET fetches. A reply of 200 means "here is
+your answer", and 303 means "look at this other address". The caller asks
+the status address until "pending" becomes a pointer to the result. Two
+details matter:
 
 - **Check the request before accepting it.** Reject a malformed request at
   once, with an error. Only failures you cannot know in advance should arrive
   later.
 - **Say how the caller learns the outcome.** Asking again and again is called
   **polling**. Where the caller can receive requests itself, the server can
-  tell it when the work is done. Browser code and clients behind a firewall
-  often cannot, so polling is the fallback.
+  tell it when the work is done. Code in a browser cannot easily receive
+  requests, and neither can a client behind a firewall, a filter that blocks
+  incoming traffic. There, polling is the fallback.
 
 ### A queue smooths bursts, not overload
 
 A queue stores a burst of requests, and the consumers work through it at a
 steady pace. If messages keep arriving faster than they are finished, the
-queue grows without limit, and so does the wait. If your load is low and
+queue grows without limit. If your load is low and
 steady, a queue adds parts to run for little gain.
 
 ### The decision in one picture
 
 ![Three questions in order. Does the caller need the result before it can carry on? If yes, call it now and wait for the result. If no: is a late result still worth having? If no, call it now and return an error when it cannot be done in time. If yes: does the caller want to hear the outcome later? If yes, accept, then report: queue the work and give an address to check. If no, queue it and reply "accepted".](../assets/sync-or-async/three-questions.svg)
 
-Question 3 chooses between the two queue rows of the table. If you queue,
-settle two things before launch: how much spare capacity the consumers have,
-and how old a message may get before it is not worth doing.
+If you queue,
+settle two things before launch. One is how much spare capacity the
+consumers have: how much more work they can do than normally arrives. The
+other is how old a message may get before it is not worth doing.
 
 ## What it costs
 
@@ -143,20 +148,19 @@ A direct call:
 A queue:
 
 - **No result in the reply.** A queue carries work one way. A result needs a
-  second path, such as the status address above.
-- **"Accepted" is not "done".** The work can still fail later, and you need a
-  way to tell the user.
-- **Repeats.** Most queue services may deliver a message more than once. The
-  consumer must be safe to run twice on the same message. The page on
+  second path, such as the status address.
+- **Repeats.** A queue keeps a message, and offers it again, until a consumer
+  confirms the work is done. Most queue services may deliver a message more
+  than once, so the consumer must be safe to run twice on the same message. The page on
   idempotency, not yet published, covers how.
 - **No promised order.** With several consumers working at once, messages can
   be finished out of order.
-- **One more thing to depend on.** To the caller, the system is now as
-  available and as fast as the queue. And a queue that does not save its
-  messages to disk loses them in a crash.
-- **Harder to see.** The caller's error rate shows only the health of the
-  queue. Amazon's engineers put a request's identifier inside each message,
-  so its path can be followed.
+- **One more thing to depend on.** The caller can now hand work over
+  only while the queue is working, and only as fast as the queue accepts it.
+  And a queue that does not save its messages to disk can lose them in a crash.
+- **Harder to see.** The caller sees only whether the queue said "accepted".
+  Work that fails later does not show up in the caller's errors, and you
+  need another way to notice it and tell the user.
 
 ## Rough numbers
 
@@ -196,37 +200,41 @@ hour-long stop takes double the usual capacity.
 ### A slow call fills up the caller
 
 The part you call slows down. Each of your requests now takes longer, so more
-are in progress at once, each occupying memory in your server. The number in progress is arrivals per second multiplied by the
-seconds each takes. Amazon's example, written about consumers: 100 a second
-at 0.1 seconds each is 10 at once. At 10 seconds each it is 1,000. A caller
-that waits follows the same arithmetic, and runs out of room.
+are in progress at once, each occupying memory in your server. The number in
+progress is arrivals per second multiplied by the seconds each takes. At 100
+a second and 0.1 seconds each, that is 10 at once. At 10 seconds each it is
+1,000, and the caller runs out of room. The numbers are Amazon's, from an
+example about consumers; applying them to a waiting caller is ours.
 
 *Defence:* give every call a time limit, called a **deadline**, and pass the
-same deadline down the chain. Then no part keeps working for a caller that
+same deadline on to whatever that part calls in turn. Then no part keeps working for a caller that
 has already given up.
 
 ### The backlog outlasts the outage
 
 AWS reported this in 2023 for Lambda, its service that runs customers' code
 on request. A fault in part of one region began at 11:49 AM. Direct calls had
-fully recovered by 1:45 PM. Queued work had piled up meanwhile, and working
+fully recovered by 1:45 PM. Queued work had piled up, and working
 through it took until 3:37 PM, nearly two more hours.
 
-*Defence:* keep spare consumer capacity. When a consumer takes a message,
-record how long it waited: Amazon's engineers use that age as the quick sign
-that a system is behind. Limit how fast the consumers drain, so the backlog
-does not overload whatever they call next.
+*Defence:* keep spare consumer capacity, so a backlog can be cleared at all.
+When a consumer takes a message, record how long it waited: Amazon's
+engineers use that age as the quick sign that a system is behind. And do not
+clear a backlog faster than the parts your consumers call can take, or it
+overloads them next.
 
 ### Old work is done too late, or thrown away
 
 GitHub, the code hosting site, described a day-long incident in 2018. It
 paused its queued jobs on purpose to protect its data. When work resumed,
 over five million notifications to other systems were waiting. About 200,000
-had outlived a time limit inside GitHub and were dropped. GitHub also paced
-the rest, to avoid overloading the systems receiving them.
+had outlived a time limit inside GitHub and were dropped. GitHub then raised
+the limit. GitHub says it also had to avoid overloading the systems
+receiving them.
 
-*Defence:* decide in advance how old is too old for each kind of work. Check
-that the limit suits a long outage as well as a normal day.
+*Defence:* decide in advance how old is too old for each kind of work. Then
+ask what that limit does after a day-long outage: a limit chosen for normal
+days can throw away work you still want.
 
 ### One message can never be processed
 
@@ -256,24 +264,18 @@ callers, which limits how fast new work comes in. That limit is called
 front of a slow system feels fast because the limit is gone, while the
 bottleneck is unchanged. Failures become rarer and larger. Under lasting
 overload you still choose between refusing new work and dropping some.
-Amazon notes that refusing is not always right: it prefers to accept a retail
-order and sort out priorities afterwards.
 
 **Sizing for the average leaves nothing to recover with.** Microsoft lists
 sizing consumers for average load as a benefit of a queue. The drain
-arithmetic above says to keep headroom. Marc Brooker's 2021 post gives the
-textbook case: in the simplest model of one server and a queue, the average
-number of items in the system is 1 at 50% busy and 99 at 99% busy. He notes
-that real systems are less tidy.
+arithmetic above says to keep spare capacity.
 
 **Newest first.** Amazon's article and Google's book *Site Reliability
-Engineering* both argue that under a backlog fresh work is usually worth more
-than old. Amazon moves old messages to a second queue, worked on only when
+Engineering* both argue that under a backlog fresh work is often worth more than old. Amazon can move old messages to a second queue, worked on only when
 the live one is empty. That rules out consumers that need order.
 
 **The queue can become the slow part.** Netflix, the video streaming company,
 put a queue into a chain of direct calls. When publishing waited for every
-copy of the queue's data, one unavailable queue server slowed all publishing.
+copy of the queue's data, one unavailable queue server slowed publishing.
 Netflix chose to accept a bounded loss of data, which its speaker says is
 wrong where nothing may be lost.
 
@@ -299,16 +301,14 @@ address where the client can check progress.
 <summary>3. A consumer fault was fixed an hour ago and errors are at zero, but notifications still arrive two hours late. What is happening?</summary>
 
 A backlog. Messages that arrived during the fault are still being worked off,
-and the consumers have little spare capacity. Add consumers without
-overloading what they call, and decide whether the oldest messages are still
-worth sending.
+and the consumers have little spare capacity.
 
 </details>
 
 ## Read or watch next
 
 - **Amazon Builders' Library, "Avoiding insurmountable queue backlogs"**
-  (about 20 minutes). What a queue costs in production, and a dozen defences.
+  (about 20 minutes). What a queue costs in production, and thirteen defences.
   [Read](https://aws.amazon.com/builders-library/avoiding-insurmountable-queue-backlogs/)
 - **Fred Hebert, "Queues Don't Fix Overload"** (under 10 minutes). The
   sharpest short case that a queue adds no capacity.
@@ -330,16 +330,17 @@ read the transcript. We did not watch any video.
 
 | Source | Access | Used for |
 |---|---|---|
-| Amazon Builders' Library, [Avoiding insurmountable queue backlogs](https://aws.amazon.com/builders-library/avoiding-insurmountable-queue-backlogs/), 2019 | full text read | The caller is as available and fast as the queue; error rates and request identifiers; double capacity to catch up in an hour; the 100 a second example; message age; dead-letter alarms; fast and backlogged modes and "can backfire"; accepting retail orders; newest first and the second queue |
-| Google, *Site Reliability Engineering*, [Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/), 2016 | partial read: the sections on queue management, load shedding, missing deadlines and deadline propagation | A slow call means more requests in progress; deadlines passed down the chain; newest first |
-| Microsoft, [Queue-Based Load Leveling pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling), Azure Architecture Center | full text read; diagrams not seen | When a queue may not suit; bursts; a queue that grows without limit; low and steady load; one-way channel; repeats; order; loss without saving to disk; poison messages; limiting the drain rate; sizing for average load |
-| Microsoft, [Asynchronous Request-Reply pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/async-request-reply), Azure Architecture Center | partial read: context, solution, considerations and when to use; not the example code | The 100 millisecond expectation; 202, the status address and the 303 redirect; checking before accepting; polling or being told |
-| AWS Well-Architected, [Implement loosely coupled dependencies](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_prevent_interaction_failure_loosely_coupled_system.html), Reliability Pillar | full text read; one figure not seen | A queue fits when a confirmation is enough; failures kept apart; old requests should not be processed |
-| AWS Well-Architected, [Availability](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/availability.html), Reliability Pillar | full text read; formulas are images, the worked numbers were read | Hard dependency; the 99.99% and 99.97% example |
+| Amazon Builders' Library, [Avoiding insurmountable queue backlogs](https://aws.amazon.com/builders-library/avoiding-insurmountable-queue-backlogs/), 2019 | full text read | The caller is as available and fast as the queue; what the caller's errors show; double capacity to catch up in an hour; the 100 a second example; message age; dead-letter alarms; fast and backlogged modes and "can backfire"; newest first and the second queue |
+| Google, *Site Reliability Engineering*, [Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/), 2016 | partial read: the sections on queue management, load shedding, missing deadlines and deadline propagation, and the list item on in-flight requests | A slow call means more requests in progress; deadlines passed down the chain; newest first |
+| Microsoft, [Queue-Based Load Leveling pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling), Azure Architecture Center | full text read; diagrams not seen | Bursts; a queue that grows without limit; low and steady load; one-way channel; repeats; order; loss without saving to disk; messages that can never be processed; limiting the drain rate; sizing for average load |
+| Microsoft, [Asynchronous Request-Reply pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/async-request-reply), Azure Architecture Center | partial read: context, solution, considerations and when to use; not the example code | The 100 millisecond figure; 202, the status address and the 303 redirect; checking before accepting; polling or being told |
+| AWS Well-Architected, [Implement loosely coupled dependencies](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_prevent_interaction_failure_loosely_coupled_system.html), Reliability Pillar | full text read; one figure not seen; page marked by AWS as historical reference | A queue fits when a confirmation is enough; failures kept apart; old requests should not be processed |
+| AWS Well-Architected, [Availability](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/availability.html), Reliability Pillar | full text read; formulas are images, the worked numbers were read; page marked by AWS as historical reference | Hard dependency; the 99.99% and 99.97% example |
 | AWS, [Using dead-letter queues in Amazon SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html), SQS Developer Guide | full text read | Moving a message after a set number of failed tries; allowing more than one try |
+| Microsoft, "Poison Message Handling", .NET Framework documentation (previous versions) on learn.microsoft.com | partial read by the fact checker in round 1: the opening definition only | The name "poison message" |
 | IETF, [RFC 9110, HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.txt), 2022 | partial read: the section on 202 Accepted only | What 202 means; the work can still fail later |
 | Fred Hebert, [Queues Don't Fix Overload](https://ferd.ca/queues-don-t-fix-overload.html), 2014 | full text read; sketches not seen | Back-pressure; a queue adds no capacity; rarer and larger failures; new ways to notice failure and tell the user |
-| Marc Brooker, [Latency Sneaks Up On You](https://brooker.co.za/blog/2021/08/05/utilization.html), 2021 | full text read; graph not seen | A queue grows without limit when arrivals exceed completions; 1 item at 50% busy and 99 at 99% |
+| Marc Brooker, [Latency Sneaks Up On You](https://brooker.co.za/blog/2021/08/05/utilization.html), 2021 | full text read; graph not seen | A queue grows without limit when arrivals exceed completions |
 | Sharma Podila, [Microservices to Async Processing Migration at Scale](https://www.infoq.com/presentations/migration-microservices-scale/), QCon Plus, 2021 | transcript read | The queue as the slow part; accepting a bounded loss |
 | Bernd Ruecker, [Are You Done Yet? Mastering Long-Running Processes in Modern Architectures](https://www.infoq.com/articles/mastering-long-running-processes/), InfoQ, 2024 | full text read; figures not seen | Recommended reading. The difference between an acknowledgement and a result, which the page states in its own way |
 | AWS, [Summary of the AWS Lambda Service Event in Northern Virginia](https://aws.amazon.com/message/061323/), 2023 | full text read | The Lambda incident and its three times |
@@ -352,16 +353,18 @@ read the transcript. We did not watch any video.
   times. The chain figures assume independent failures.
 - "Call it now" as the default, and the three questions in the picture.
   Question 2 combines Amazon's point that late results can be useless with
-  AWS's advice not to process old requests.
-- The shoe repairer, the checkout, welcome email, fraud check and video
-  examples, and the example addresses in the code block.
+  AWS's advice that real-time systems drop old requests.
+- The shoe repairer, the checkout, welcome email, driver alert and video
+  examples, the plain-word glosses of API, HTTP, POST, GET, 200, 303 and
+  firewall, and the example addresses in the code block.
 - "Its reply takes as long as everything it calls, added together."
 - Applying Amazon's 100 a second example to a caller that waits. Amazon
   wrote it about consumers reading from a queue.
-- "Check that the limit suits a long outage", drawn from GitHub's account.
+- "A limit chosen for normal days can throw away work you still want",
+  drawn from GitHub's account.
 - In "Going deeper": the reading that a queue protects against a short
-  failure and turns a long one into a debt, and setting the drain arithmetic
-  against sizing for the average.
+  failure and turns a long one into a debt, setting the drain arithmetic
+  against sizing for the average, and that a second queue rules out ordered consumers.
 
 Times in the Lambda account are Pacific Daylight Time, as AWS gives them. The
 research notes and review reports for this page are kept in the project

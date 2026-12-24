@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 292" role="img" aria-labelledby="t d">
+  <title id="t">One call, three tries</title>
+  <desc id="d">A timeline of one call. The first try gets no answer and the caller gives up at the timeout. It waits a short, random time and tries again, with the same result. It waits longer, tries a third time, and gets an answer in time. Timeout, retry, backoff and jitter together turn two failures into a success, at the cost of time.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .try { fill: #1F6FB2; }
+    .wait { fill: none; stroke: #5B6268; stroke-width: 1.5; stroke-dasharray: 4 3; }
+    .x { fill: none; stroke: #C01F45; stroke-width: 2.5; }
+    .tick { fill: none; stroke: #2E7D4F; stroke-width: 2.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .try { fill: #5AA5E6; }
+      .wait { stroke: #A3A8AD; }
+      .x { stroke: #F0668A; }
+      .tick { stroke: #5BBF86; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+      .m { fill: #A3A8AD; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- each step starts where the one before ended -->
+
+  <!-- try 1: runs for the whole timeout, no answer -->
+  <text x="8" y="20"><tspan class="b">Try 1:</tspan> no answer by the timeout</text>
+  <rect class="try" x="8" y="28" width="84" height="14" rx="3"/>
+  <path class="x" d="M99 29L111 41M99 41L111 29"/>
+
+  <!-- wait 1: short -->
+  <text x="8" y="70"><tspan class="b">Wait</tspan> a short, random time</text>
+  <rect class="wait" x="92" y="78" width="30" height="14" rx="3"/>
+
+  <!-- try 2: the same length as try 1, no answer -->
+  <text x="8" y="120"><tspan class="b">Try 2:</tspan> no answer again</text>
+  <rect class="try" x="122" y="128" width="84" height="14" rx="3"/>
+  <path class="x" d="M213 129L225 141M213 141L225 129"/>
+
+  <!-- wait 2: longer -->
+  <text x="8" y="170"><tspan class="b">Wait longer</tspan>, still partly random</text>
+  <rect class="wait" x="206" y="178" width="60" height="14" rx="3"/>
+
+  <!-- try 3: answered before the timeout -->
+  <text x="8" y="220"><tspan class="b">Try 3:</tspan> an answer in time</text>
+  <rect class="try" x="266" y="228" width="44" height="14" rx="3"/>
+  <path class="tick" d="M317 236L322 242L331 229"/>
+
+  <!-- time axis -->
+  <path class="line" d="M8 262H348" marker-end="url(#a)"/>
+  <text class="m" x="8" y="282">Time passes, left to right</text>
+</svg>
