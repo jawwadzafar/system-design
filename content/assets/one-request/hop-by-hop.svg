@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 500" role="img" aria-labelledby="t d">
+  <title id="t">One request, hop by hop</title>
+  <desc id="d">A request passes five hops in order, and each has a cost in time. Finding the address costs no trip when the answer is cached. Opening a connection costs two round trips when new and none when reused. The proxy or load balancer passes the request on over its own connection. The application computes, then waits. Each call to a database or another service is one more wait. The answer returns through the same hops.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .back { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .backhead { fill: #1F6FB2; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+      .back { stroke: #5AA5E6; }
+      .backhead { fill: #5AA5E6; }
+      .m { fill: #A3A8AD; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+    <marker id="r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path class="backhead" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- start -->
+  <text class="m" x="20" y="18">A request leaves the client</text>
+  <path class="line" d="M160 26V42" marker-end="url(#a)"/>
+
+  <!-- 1: find the address -->
+  <rect class="box" x="20" y="44" width="280" height="58" rx="8"/>
+  <text class="b" x="32" y="68">Find the address (DNS)</text>
+  <text x="32" y="88">cached answer: no trip at all</text>
+  <path class="line" d="M160 102V120" marker-end="url(#a)"/>
+
+  <!-- 2: open a connection -->
+  <rect class="box" x="20" y="122" width="280" height="58" rx="8"/>
+  <text class="b" x="32" y="146">Open a connection</text>
+  <text x="32" y="166">new: 2 round trips. Reused: none</text>
+  <path class="line" d="M160 180V198" marker-end="url(#a)"/>
+
+  <!-- 3: proxy -->
+  <rect class="box" x="20" y="200" width="280" height="58" rx="8"/>
+  <text class="b" x="32" y="224">Proxy or load balancer</text>
+  <text x="32" y="244">passes it on, on its own connection</text>
+  <path class="line" d="M160 258V276" marker-end="url(#a)"/>
+
+  <!-- 4: application -->
+  <rect class="box" x="20" y="278" width="280" height="58" rx="8"/>
+  <text class="b" x="32" y="302">Your application</text>
+  <text x="32" y="322">computes, then waits</text>
+  <path class="line" d="M160 336V354" marker-end="url(#a)"/>
+
+  <!-- 5: dependencies -->
+  <rect class="box" x="20" y="356" width="280" height="58" rx="8"/>
+  <text class="b" x="32" y="380">Database, other services</text>
+  <text x="32" y="400">each call: one more wait</text>
+
+  <!-- the answer returns: up the right-hand side -->
+  <path class="back" d="M300 385H330V14H206" marker-end="url(#r)"/>
+
+  <!-- note -->
+  <text x="20" y="446">The blue line: the answer returns to</text>
+  <text x="20" y="465">the client through the same hops.</text>
+  <text class="m" x="20" y="488">Every hop is also a place to fail.</text>
+</svg>

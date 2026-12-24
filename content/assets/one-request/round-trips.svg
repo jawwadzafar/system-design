@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 546" role="img" aria-labelledby="t d">
+  <title id="t">Connection set-up counted in round trips</title>
+  <desc id="d">On a new connection the first request takes three round trips: one for the TCP handshake, one for the TLS 1.3 handshake, and one for the request and its answer. At 85 milliseconds a round trip the answer arrives after 255 milliseconds. On a reused connection the request and its answer take one round trip, 85 milliseconds.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .life { stroke: #5B6268; stroke-width: 1; }
+    .msg { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .req { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .reqhead { fill: #1F6FB2; }
+    .rule { stroke: #DAD5CB; stroke-width: 1; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .life { stroke: #A3A8AD; }
+      .msg { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+      .req { stroke: #5AA5E6; }
+      .reqhead { fill: #5AA5E6; }
+      .rule { stroke: #343A40; }
+      .m { fill: #A3A8AD; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+    <marker id="r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path class="reqhead" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- part one: a new connection -->
+  <text class="b" x="12" y="18">A new connection</text>
+  <text class="b" x="12" y="42">Client</text>
+  <text class="b" x="196" y="42" text-anchor="end">Server</text>
+  <line class="life" x1="30" y1="50" x2="30" y2="368"/>
+  <line class="life" x1="180" y1="50" x2="180" y2="368"/>
+
+  <!-- round trip 1: TCP -->
+  <text x="176" y="66" text-anchor="end">ask to connect</text>
+  <path class="msg" d="M30 64L177 104" marker-end="url(#a)"/>
+  <text x="34" y="110">agree</text>
+  <path class="msg" d="M180 108L33 148" marker-end="url(#a)"/>
+  <text class="b" x="196" y="100">Round trip 1</text>
+  <text x="196" y="118">TCP handshake</text>
+  <text class="m" x="196" y="152">at 85 ms</text>
+  <line class="rule" x1="30" y1="156" x2="348" y2="156"/>
+
+  <!-- round trip 2: TLS -->
+  <text x="176" y="172" text-anchor="end">confirm, send keys</text>
+  <path class="msg" d="M30 170L177 210" marker-end="url(#a)"/>
+  <text x="34" y="216">keys, certificate</text>
+  <path class="msg" d="M180 214L33 254" marker-end="url(#a)"/>
+  <text class="b" x="196" y="206">Round trip 2</text>
+  <text x="196" y="224">TLS 1.3 handshake</text>
+  <text class="m" x="196" y="258">at 170 ms</text>
+  <line class="rule" x1="30" y1="262" x2="348" y2="262"/>
+
+  <!-- round trip 3: the request itself -->
+  <text x="176" y="278" text-anchor="end">the request</text>
+  <path class="req" d="M30 276L177 316" marker-end="url(#r)"/>
+  <text x="34" y="322">the answer</text>
+  <path class="req" d="M180 320L33 360" marker-end="url(#r)"/>
+  <text class="b" x="196" y="312">Round trip 3</text>
+  <text x="196" y="330">request and answer</text>
+  <text class="m" x="196" y="364">at 255 ms</text>
+  <line class="rule" x1="30" y1="368" x2="348" y2="368"/>
+
+  <!-- part two: a reused connection -->
+  <text class="b" x="12" y="398">A reused connection</text>
+  <line class="life" x1="30" y1="410" x2="30" y2="516"/>
+  <line class="life" x1="180" y1="410" x2="180" y2="516"/>
+  <text x="176" y="426" text-anchor="end">the request</text>
+  <path class="req" d="M30 424L177 464" marker-end="url(#r)"/>
+  <text x="34" y="470">the answer</text>
+  <path class="req" d="M180 468L33 508" marker-end="url(#r)"/>
+  <text class="b" x="196" y="460">1 round trip</text>
+  <text x="196" y="478">no set-up</text>
+  <text class="m" x="196" y="512">at 85 ms</text>
+  <line class="rule" x1="30" y1="516" x2="348" y2="516"/>
+
+  <!-- label -->
+  <text class="m" x="12" y="538">Times derived, at 85 ms a round trip.</text>
+</svg>
