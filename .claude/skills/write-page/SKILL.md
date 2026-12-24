@@ -50,3 +50,21 @@ Read first, in full: `docs/writing-standard.md`, `docs/audience.md`,
 - Words to avoid are listed in the standard. No hype.
 - Set `status: in-review` when the draft is ready. Never set `fact_check` or
   `comprehension` yourself.
+
+## Lessons from review rounds
+
+Each of these cost an earlier page a review round.
+
+- Define every term at first use. "Load", "read", "write", "availability" and
+  "latency" count as terms for the floor reader.
+- Introduce each named company, paper or person in a phrase the first time.
+- Show every step of any arithmetic, including unit conversions.
+- The text must stand without the pictures: do not name a step or a question
+  only inside an image.
+- A sentence about what a source says must match the source's own scope. No
+  "the first", "the only" or "at company X" unless the notes say so.
+- Label every inference of ours in "Our own reasoning".
+- A ledger access cell starts with an access label. "Used for" lists only
+  what the final page uses; update it when you cut text.
+- Check a diagram's text against its box in the phone screenshot: a label
+  that touches a border is a defect.
