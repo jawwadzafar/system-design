@@ -118,10 +118,10 @@ length works. Kleppmann's notes give the conclusion: however many messages
 are exchanged, neither general can ever be certain that the other will
 turn up.
 
-In a remote call the caller and the server are the two generals, and
-"both march" is both knowing the work was done. As the notes put it, a
-sender learns that a message arrived only by getting a reply. So no number
-of acknowledgements makes both sides certain.
+In a remote call the caller and the server are the two generals. As the
+notes put it, a sender learns that a message arrived only by getting a
+reply. So whoever sent the last message cannot know it arrived, and no
+number of acknowledgements makes both sides certain.
 
 ### A timeout is a guess, not a detection
 
@@ -226,7 +226,7 @@ the incident.
 This page gives no rate of network partitions. Our sources do quote counts,
 but each is second-hand and for one network: Peter Bailis and Kyle Kingsbury
 cite a study that found more than 500 partitions in five years on a
-California education network. We opened none of the studies behind those
+California education network. We read none of the studies behind those
 counts. Bailis and Kingsbury's 2014 survey of real network failures says of
 the evidence in general: "much of what we believe about the failure modes of
 real-world distributed systems is founded on guesswork and rumor."
@@ -255,7 +255,7 @@ times a year. Half recovered within 10 hours.
 ### Both sides decide the other is dead
 
 GitHub described this in 2012. Its file servers ran in pairs: one active,
-one standing by. During a switch upgrade, traffic was blocked for roughly
+one standing by. A switch upgrade blocked traffic between switches for roughly
 a minute and a half, and many servers stopped hearing their partner's
 heartbeat. Each decided to take over and sent a command to
 power its partner off.
@@ -399,7 +399,7 @@ not seen.
 | Fischer, Lynch and Paterson, [Impossibility of Distributed Consensus with One Faulty Process](https://groups.csail.mit.edu/tds/papers/Lynch/jacm85.pdf), 1985 | partial read: abstract and introduction; one sentence of the model section, that processes act deterministically, read by the fact checker; the rest of the model and the proof were not read | The model's assumptions and the theorem as stated in the introduction |
 | GitHub, [Downtime last Saturday](https://github.blog/2012-12-26-downtime-last-saturday/), 2012 | partial read: background, what went wrong, file server impact, start of recovery | The 2012 incident; the term split brain |
 | GitHub, [October 21 post-incident analysis](https://github.blog/2018-10-30-oct21-post-incident-analysis/), 2018 | partial read: summary, background, timeline, first parts of next steps | The 2018 incident |
-| Tom Lianza and Chris Snook, Cloudflare, [A Byzantine failure in the real world](https://blog.cloudflare.com/a-byzantine-failure-in-the-real-world/), 2020 | full text read by the fact checker, through the postscript; images not seen. The writer's notes covered all but the last paragraphs | The 2020 incident. The report calls the fault Byzantine, and its postscript says omission fault fits better; the page uses neither word |
+| Tom Lianza and Chris Snook, Cloudflare, [A Byzantine failure in the real world](https://blog.cloudflare.com/a-byzantine-failure-in-the-real-world/), 2020 | full text read by the fact checker, through the postscript; images not seen. The writer's notes covered all but the last paragraphs | The 2020 incident. The report calls the fault Byzantine, and its postscript says omission fault fits better; the page applies neither word |
 | Amazon Web Services, [Summary of the October 22, 2012 AWS Service Event in the US-East Region](https://aws.amazon.com/message/680342/), 2012 | partial read: the first section only | The retry that leaked memory |
 | Govindan and others, [Evolve or Die](https://research.google/pubs/evolve-or-die-high-availability-design-principles-drawn-from-googles-network-infrastructure/), SIGCOMM 2016 | abstract only | Nothing on the page. It is the paper behind the Google figure we do not give |
 | Waldo, Wyant, Wollrath and Kendall, *A Note on Distributed Computing*, 1994 | could not access: the author's pages and the publisher's record refused the request | Nothing on the page |
@@ -414,11 +414,11 @@ not seen.
   are ours. So is the same reading under the eight steps.
 - Folding Gabrielson's five outcomes into three, and counting two for a
   local call.
-- In the two-generals passage: that an acknowledgement needs its own; the
-  proof set out as numbered steps, including that the sender cannot know his
-  runner was lost and so marches alone; and reading the caller and the
-  server as the two generals. Gray's proof is three sentences, and
-  Kleppmann's example is a shop and a payment service.
+- In the two-generals passage: the proof set out as numbered steps,
+  including that the sender cannot know his runner was lost and so marches
+  alone; and reading the caller and the server as the two generals. Gray's
+  proof is five sentences. Kleppmann's example is a shop and a payment
+  service; the acknowledgement of an acknowledgement is his.
 - "Silence past the bound can only mean a crash", and "a timeout is a
   decision to stop waiting".
 - The list under "What follows for any design", as a summary. Its items
