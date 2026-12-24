@@ -69,7 +69,7 @@ time, and how it fails.
 
 ## How it works
 
-### Finding the address is usually a cached answer
+### Finding the address is free when it is cached
 
 The client knows a name and needs an address. The **DNS (Domain Name
 System)** turns one into the other. Your program does not do that work
@@ -82,7 +82,7 @@ answered from a cache, and a change of address takes longer to reach users.
 Cloudflare, a large DNS provider, documents a default of 300 seconds for
 records it proxies.
 
-So this hop usually costs nothing, since the answer is already cached.
+So this hop costs nothing when the answer is already cached.
 When it is not, a lookup crosses the network before anything else can
 start.
 
@@ -95,22 +95,20 @@ answer is lost, the client hears nothing and must ask again.
 A **round trip** is one message to the other machine and its reply back.
 It is the unit of time for the rest of this page.
 
-HTTPS needs two layers under it. **TCP (Transmission Control Protocol)**
+HTTPS before HTTP/3 has two layers under it. **TCP (Transmission Control Protocol)**
 gives the two machines a reliable connection. **TLS (Transport Layer
 Security)** encrypts it and proves who the server is. Each starts with an
 exchange of messages called a **handshake**.
 
 TCP's handshake has three messages: the client asks, the server agrees,
 the client confirms. The client may send data straight after its
-confirmation, so the cost is one round trip. The TCP standard gives the
-main reason for the exchange: an old, duplicated attempt to connect must
-not be mistaken for a new one.
-
-TLS runs on top, so it comes second. In TLS 1.3, the version standardised
-in 2018, a new connection costs one more round trip. The client guesses
-which method of agreeing keys the server will accept, and sends its half
-of the key exchange in its first message. The server's certificate, the
-document that proves its identity, is checked during this handshake.
+confirmation, so the cost is one round trip.
+TLS runs on top, so it comes second. The older TLS 1.2 took two round
+trips. TLS 1.3 takes one, because the client no longer waits to hear which
+method of agreeing encryption keys the server accepts. It guesses, and
+sends its half of the exchange in its first message. The server's
+certificate, the document that proves its identity, is checked during this
+handshake.
 
 Add it up. The first request on a new connection costs one round trip for
 TCP, one for TLS 1.3 and one for the request and its answer: three round
@@ -130,7 +128,7 @@ request after the first costs one round trip, not three.
 
 Reuse helps a second way. A new TCP connection starts cautiously: the
 sender begins with a small amount of data and doubles it each round trip.
-This is **slow start**. A reused connection is already past it.
+This is **slow start**. A busy reused connection is already past it.
 
 A **connection pool** is a set of open connections kept ready, so that a
 request borrows one and hands it back. Ilya Grigorik's book *High
@@ -154,15 +152,12 @@ users is a later decision, about content delivery networks.
 
 Brendan Gregg, in his guide to off-processor analysis, splits a thread's
 time in two. It is either running on a processor, or it is off it: blocked
-waiting for input or output, a lock or a timer. While a thread is blocked,
-the operating system runs another one. That is why a server can usefully
+waiting for input or output, a lock or a timer. HikariCP's guide (a connection pool library) adds: while a thread is blocked, the operating system runs another one. That is why a server can usefully
 run more threads than it has processor cores.
 
 Saranya Vedagiri, a staff engineer at eBay, gives a sizing rule in a
-conference talk: cores × (1 + waiting time ÷ working time). Her example
-has 8 cores and requests that wait 80 ms for every 20 ms of work:
-8 × (1 + 80 ÷ 20) = 8 × 5 = 40 threads. That is a speaker's example, not a
-measurement.
+conference talk: cores × (1 + waiting time ÷ working time). Her example has 8 cores, an 80 ms wait and a 20 ms figure we read as work:
+8 × (1 + 80 ÷ 20) = 8 × 5 = 40 threads. The reason, in our words: a request that works 20 ms in every 100 uses a fifth of a core, so five threads keep one core busy.
 
 Some servers serve many waiting requests from one thread, with an event
 loop. We read no primary source on that model, so we leave it out.
@@ -209,18 +204,16 @@ hop. For the last, see
 
 ## Rough numbers
 
-**Set-up, in round trips.** TCP: 1. TLS 1.3 on top: 1 more. The older
-TLS 1.2: 2 more, or 1 when resuming an earlier session. A reused
+**Set-up, in round trips.** TCP: 1. TLS 1.3 on top: 1 more. TLS 1.2: 2 more, or 1 when resuming. A reused
 connection: 0. (Grigorik, 2013; Cloudflare's account of TLS 1.3, 2018.)
 
 **One round trip between data centres.** Microsoft publishes medians for
 its own network between its cloud regions (groups of data centres in one
-area), here for the 30 days to 30 July 2026. Half of the measurements were
-slower.
+area), here for the 30 days to 30 July 2026.
 
 | Between | Median round trip |
 |---|---|
-| US east coast and west coast | 69 to 73 ms |
+| US east coast and west coast | 67 to 73 ms |
 | US east coast and western Europe | 71 to 85 ms |
 | Western Europe and Southeast Asia | 167 to 176 ms |
 | Western Europe and eastern Australia | 261 to 265 ms |
@@ -232,37 +225,29 @@ table (2013) gives 56 ms as the least possible round trip between New York
 and London. The measured 71 to 85 ms has other end points, but is close.
 
 **What it implies (our arithmetic).** At 85 ms, a first request costs
-3 × 85 = 255 ms before the server does anything. A reused connection
+3 × 85 = 255 ms not counting the server's work. A reused connection
 costs 85 ms.
 
-**Inside a data centre.** No cloud provider we read publishes a figure.
+**Inside a data centre.** The Amazon Web Services page we read gives no figure.
 Jeff Dean's 2009 slides say 0.5 ms, with no conditions. The napkin-math
-project measured 250 microseconds in late 2026, with 99 in 100 faster.
+project measured 250 microseconds in one zone, late 2026, with 99 in 100 faster.
 
-**Connections.** PostgreSQL allows typically 100 by default (manual, 2026).
-
-**No trustworthy number.** We found none for an uncached DNS lookup, or
-for the share of a request spent waiting and not computing.
+**No trustworthy number.** We found none for an uncached DNS lookup, or for the share of a request spent waiting.
 
 ## How it fails
 
 ### The name does not resolve, or resolves to an old answer
 
 A lost query shows as a delay, not an error. The 1987 standard recommends
-waiting at least 2 to 5 seconds before asking again. We did not check
-today's resolvers.
+waiting at least 2 to 5 seconds before asking again.
 
-A wrong answer lasts as long as its TTL. Slack published an account of a
-day in 2021. While turning on signed DNS answers it hit failures and
-rolled back, removing a record the team believed was never cached. It was
-cached for 24 hours, by a setting Slack could not change. Resolvers that
-still held it expected signed answers, received unsigned ones and failed
-every lookup. Slack says under 1% of its online users were affected, for
+A wrong answer lasts as long as its TTL. Slack's own account, from 2021: while turning on signed DNS answers it hit failures and rolled back. It removed the record at its registrar that leads resolvers to expect signed answers, believing that record was never cached.
+
+It was cached for 24 hours, by a setting Slack could not change. Resolvers that had cached it still expected signatures, received unsigned answers and failed every lookup. Slack says under 1% of its online users were affected, for
 24 hours.
 
-Amazon Web Services reported that in October 2025 a race in its own DNS
-automation left an empty record for a database service in one region.
-Engineers restored it by 2:25 AM. Customers recovered over the next 15
+Amazon Web Services reported that in October 2025 a race in its DNS automation left an empty record for a database service in one region.
+Engineers restored it by 2:25 AM Pacific. That service's customers recovered over the next 15
 minutes, as cached records expired.
 
 ### The connection never opens
@@ -292,24 +277,21 @@ request on it. Whether repeating that request is safe is settled in
 
 ### The proxy answers for a server that cannot
 
-HTTP has three status codes for this. 502 means the proxy got an invalid
+502 means the proxy got an invalid
 response from the server behind it. 504 means it got none in time. 503
 means the server is overloaded or down for maintenance.
 
 ### The application or the database runs out
 
 If every thread is waiting on one slow dependency, none is left to serve
-anything else. Vedagiri calls this thread pool starvation. A database
-refuses connections beyond its limit. And past a certain point, the
-PostgreSQL project's wiki says, more active connections make the database
-slower, not faster.
+anything else. Vedagiri calls this thread pool starvation, when one pool serves the whole request. A database refuses connections beyond its limit, typically 100 by default in PostgreSQL (manual, 2026). Past a certain point, says the PostgreSQL wiki, more active connections make it slower.
 
 ## Going deeper
 
 **Zero round trips, at a price.** TLS 1.3 lets a returning client send
 data in its very first message. The standard says this gives up some
 security: an attacker who copies that first message can send it again.
-Cloudflare's rule is to put only requests that change nothing on the
+Cloudflare's advice is to put only requests that change nothing on the
 server into it.
 
 **Latency, not bandwidth.** Grigorik quotes a study by Mike Belshe. Above
@@ -326,11 +308,8 @@ onward. The study separates transport from application. It does not
 separate computing from waiting.
 
 **Pool size is argued.** The PostgreSQL wiki's starting point for active
-connections is twice the core count plus the number of disks. It dates
-from before solid-state drives and says it needs tuning. The page of
-HikariCP, a connection pool library, argues for a small pool with
-threads waiting for a connection. Its evidence is a video we could not
-watch.
+connections is twice the core count plus the number of disks. It was not analysed for solid-state drives and needs tuning. That HikariCP guide argues for a small pool with
+threads waiting for a connection. Its evidence: a video and a chart, neither seen.
 
 ## Check yourself
 
@@ -345,7 +324,7 @@ trip that no code removes. Every hop is a place to fail, in its own way.
 <details>
 <summary>2. A client in Southeast Asia calls a server in western Europe, about 170 ms a round trip. It opens a new TLS 1.3 connection for every call. What does each call cost on the wire, and what would change that?</summary>
 
-Three round trips: 3 × 170 = 510 ms before the server does any work.
+Three round trips: 3 × 170 = 510 ms, not counting the server's work.
 Reusing the connection makes every later call one round trip, 170 ms.
 Faster server code changes neither figure. Only fewer round trips or a
 shorter distance do.
@@ -397,27 +376,28 @@ video. Pictures and charts inside the sources were not seen.
 | Grigorik, same book, [ch. 2, Building Blocks of TCP](https://hpbn.co/building-blocks-of-tcp/) | partial read: handshake, slow start, head-of-line blocking and tuning sections | One round trip for TCP; bandwidth plays no part; slow start |
 | Grigorik, same book, [ch. 4, Transport Layer Security](https://hpbn.co/transport-layer-security-tls/) | partial read: handshake and optimisation sections | TLS on top of TCP; TLS 1.2 round trips; certificate checked in the handshake; a nearby proxy with a pool of open connections |
 | Grigorik, same book, [ch. 11, HTTP/1.X](https://hpbn.co/http1x/) and [ch. 10, Primer on Web Performance](https://hpbn.co/primer-on-web-performance/) | partial read: the keep-alive and connection reuse sections; the bandwidth and latency sections | Reuse saves round trips and slow start; libraries that do not reuse by default; the Belshe study |
-| IETF, [RFC 9293, Transmission Control Protocol](https://www.rfc-editor.org/rfc/rfc9293.txt), 2022 | partial read: the handshake passage and the retransmission thresholds | The three messages and their reason; retrying for at least three minutes |
+| IETF, [RFC 9293, Transmission Control Protocol](https://www.rfc-editor.org/rfc/rfc9293.txt), 2022 | partial read: the handshake passage and the retransmission thresholds | The three messages; retrying for at least three minutes |
 | IETF, [RFC 8446, TLS 1.3](https://www.rfc-editor.org/rfc/rfc8446.txt), 2018 | partial read: differences from TLS 1.2, protocol overview, the retry passage, early data | Zero round trip data and what it gives up |
 | Nick Sullivan, Cloudflare, [A Detailed Look at RFC 8446](https://blog.cloudflare.com/rfc-8446-aka-tls-1-3/), 2018 | partial read: opening and the performance sections | One round trip for TLS 1.3 and why; two for TLS 1.2, one when resuming; the rule for zero round trip data |
 | P. Mockapetris, [RFC 1034](https://www.rfc-editor.org/rfc/rfc1034.txt) and [RFC 1035](https://www.rfc-editor.org/rfc/rfc1035.txt), 1987 | partial read: the TTL paragraph and stub resolvers; UDP and TCP usage | Resolvers and their shared cache; TTL and who sets it; queries over UDP; the 2 to 5 second wait |
 | Cloudflare, [Time to Live (TTL)](https://developers.cloudflare.com/dns/manage-dns-records/reference/ttl/), DNS documentation, read December 2026 | full text read | The 300 second default; the trade a TTL makes |
 | IETF, [RFC 9110, HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.txt), 2022 | partial read: intermediaries; status codes 502, 503, 504 | Gateway and reverse proxy; load balancing as a use; the three status codes |
 | IETF, [RFC 9112, HTTP/1.1](https://www.rfc-editor.org/rfc/rfc9112.txt), 2022 | partial read: parts of connection management | Connections stay open by default; either side may close at any time |
-| Google, *Site Reliability Engineering*, [ch. 2, The Production Environment at Google](https://sre.google/sre-book/production-environment/), 2016 | partial read: "Life of a Request" and the lines above it | The order of hops; "a few hundred milliseconds"; many points of failure; the proxy ends the client's connection |
-| Microsoft, [Azure network round-trip latency statistics](https://learn.microsoft.com/en-us/azure/networking/azure-network-latency), data to 30 July 2026 | partial read: the method and selected region pairs | The table of medians |
+| Google, *Site Reliability Engineering*, [ch. 2, The Production Environment at Google](https://sre.google/sre-book/production-environment/), 2016 (the online edition says 2017) | partial read: "Life of a Request" and the lines above it | The order of hops; "a few hundred milliseconds"; many points of failure; the proxy ends the client's connection |
+| Microsoft, [Azure network round-trip latency statistics](https://learn.microsoft.com/en-us/azure/networking/azure-network-latency), data to 30 July 2026 | partial read: the method and selected region pairs | The table of medians, both directions, for East US; West US and West US 2; West Europe, North Europe and UK South; Southeast Asia; Australia East |
 | PostgreSQL, [How Connections Are Established](https://www.postgresql.org/docs/current/connect-estab.html), manual, 2026 | full text read | A process for every connection |
 | PostgreSQL, [Connections and Authentication](https://www.postgresql.org/docs/current/runtime-config-connection.html), manual, 2026 | partial read: the `max_connections` entry | The default of typically 100; a hard limit |
-| PostgreSQL wiki, [Number Of Database Connections](https://wiki.postgresql.org/wiki/Number_Of_Database_Connections), undated | full text read | More connections make queries slower; the starting formula and its age |
-| Brett Wooldridge, HikariCP wiki, [About Pool Sizing](https://github.com/brettwooldridge/HikariCP/wiki/About-Pool-Sizing), undated | full text read; chart and linked video not seen | A blocked thread lets another run; a small pool with threads waiting |
+| PostgreSQL wiki, [Number Of Database Connections](https://wiki.postgresql.org/wiki/Number_Of_Database_Connections), last edited March 2014 | full text read | More connections make queries slower; the starting formula and its limits |
+| HikariCP wiki (repository of Brett Wooldridge), [About Pool Sizing](https://github.com/brettwooldridge/HikariCP/wiki/About-Pool-Sizing), undated | full text read; chart and linked video not seen | A blocked thread lets another run; a small pool with threads waiting |
 | Seemakhupt and others, [A Cloud-Scale Characterization of Remote Procedure Calls](https://foci.uw.edu/papers/sosp23-rpc.pdf), SOSP 2023 | partial read: abstract, latency components, fleet-wide variation; charts not seen | Where time goes in one call; 2.0% and 38%; application time includes calls onward |
-| Brendan Gregg, [Off-CPU Analysis](https://www.brendangregg.com/offcpuanalysis.html), undated | partial read: the definition and one worked example | On-processor and off-processor time |
+| Brendan Gregg, [Off-CPU Analysis](https://www.brendangregg.com/offcpuanalysis.html), last updated December 2017 | partial read: the definition and one worked example | On-processor and off-processor time |
 | Saranya Vedagiri, [From Fan-Out to Fast](https://www.infoq.com/presentations/sub-100ms-latency-distributed-systems/), QCon London, page dated November 2026 | partial read: parts of the official transcript; video not watched | The thread sizing rule and example; encoding the response; removing a hop; thread pool starvation |
 | Slack Engineering, [The Case of the Recursive Resolvers](https://slack.engineering/what-happened-during-slacks-dnssec-rollout/), 2021 | partial read: summary, rollout, rollback and recovery | The Slack incident |
 | Raphaël Beamonte, Shopify Engineering, [That Old Certificate Expired and Started an Outage](https://shopify.engineering/that-old-certificate-expired-and-started-an-outage-this-is-what-happened-next), 2022 | full text read | The Shopify near miss; the check happens only at set-up |
 | Amazon Web Services, [Summary of the Amazon DynamoDB Service Disruption](https://aws.amazon.com/message/101925/), 2025 | partial read: the summary and the DynamoDB section | The empty record and recovery as caches expired |
-| Jeff Dean, [Designs, Lessons and Advice from Building Large Distributed Systems](https://www.cs.cornell.edu/projects/ladis2009/talks/dean-keynote-ladis2009.pdf), slides, 2009 | slides read, for the earlier page on estimating load; not opened again for this one | 0.5 ms within a data centre |
-| Simon Eskildsen, [napkin-math](https://github.com/sirupsen/napkin-math), README, measured late 2026 | full text read, for the earlier page on estimating load; not opened again for this one | 250 microseconds within one zone |
+| Jeff Dean, [Designs, Lessons and Advice from Building Large Distributed Systems](https://www.cs.cornell.edu/projects/ladis2009/talks/dean-keynote-ladis2009.pdf), slides, 2009 | slides read; re-read by the fact checker on 2026-12-24 | 0.5 ms within a data centre |
+| Simon Eskildsen, [napkin-math](https://github.com/sirupsen/napkin-math), README, measured late 2026 | partial read by the fact checker on 2026-12-24: the numbers table and its notes; full text read for the earlier page | 250 microseconds within one zone |
+| Amazon Web Services, [Regions and Availability Zones](https://aws.amazon.com/about-aws/global-infrastructure/regions_az/), undated | partial read: the Availability Zones paragraph | No published figure inside a region |
 | Suriar and Nolan, [Keeping the Balance: Load Balancing Demystified](https://www.usenix.org/conference/lisa18/presentation/suriar), LISA18, 2018 | abstract only | Nothing on the page. A lead for the later step on load balancing |
 
 **Our own reasoning, not taken from a source:**
@@ -440,7 +420,12 @@ video. Pictures and charts inside the sources were not seen.
   network.
 - The list in "What it costs" as a summary. Its items come from the
   sources named beside them or in "How it fails".
-- The fix suggested in the third self-check answer.
+- The third self-check question. Its answer follows what Shopify did.
+- That the order in Google's book is the usual one.
+- The reading of Vedagiri's 20 ms as working time, the names of the two
+  terms in her rule, and the one-clause reason given for it.
+- That TLS 1.2 waited to hear the server's choice of method. Cloudflare
+  says only that the TLS 1.3 client guesses.
 
 We tried and could not open Cloudflare's learning pages on DNS and TLS, or
 the certificate incident reports from Epic Games and Ericsson. Nothing on
