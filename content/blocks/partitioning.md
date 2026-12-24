@@ -9,9 +9,9 @@ learned:
   - "Recognise a hot key and an ever-growing partition from their symptoms, and say why more machines do not cure a hot key."
 summary: "Data is cut into partitions by ranges of a key or by its hash; the key decides which requests reach one machine and which reach all, and how much moves when a machine is added."
 minutes: 13
-status: in-review
-fact_check: pending
-comprehension: pending
+status: published
+fact_check: pass          # round 3, 2026-12-24, reviews/partitioning/fact-check-3.md
+comprehension: pass       # round 1, 2026-12-24, reviews/partitioning/comprehension-1.md
 last_reviewed: 2026-12-24
 ---
 
