@@ -106,7 +106,9 @@ source is logged as `could not access`, and a fact checker marks the claims
 that rest on it `could not verify`. Those claims are then cut, or kept only
 with a plain label on the page saying who read the source and that the fact
 check could not reach it. An archive copy is used when the archive itself is
-the evidence (what a page said on a past date), not as a side door.
+the evidence (what a page said on a past date), or when the publisher has
+removed or moved the page so that its address no longer serves it. It is not
+a side door past a refusal. The ledger says an archive copy was read.
 
 Two published pages were researched before this rule and say so in their
 ledgers: `estimate-load` cites an archived copy of one post.
