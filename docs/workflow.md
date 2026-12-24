@@ -14,7 +14,7 @@ reviews their own work.
 | Writer | `writer` | `write-page` | research notes, the standards | `content/decisions/<slug>.md` |
 | Diagrammer | `diagrammer` | `make-diagram` | the page, the visual standard | Mermaid in the page, `content/assets/<slug>/*.svg` |
 | Fact checker | `fact-checker` | `fact-check` | the page, research notes, the web | `reviews/<slug>/fact-check-N.md` |
-| Comprehension reviewer | `comprehension-reviewer` | `comprehension-review` | **only the page and its images** | a report the orchestrator saves to `reviews/<slug>/comprehension-N.md` |
+| Comprehension reviewer | `comprehension-reviewer` | `comprehension-review` | **only the page and its images** | `reviews/<slug>/comprehension-N.md` |
 | Release checker | `release-checker` | `release-check` | the whole repo and its history | `reviews/release/<date>.md` |
 
 Agent definitions are in `.claude/agents/`. The procedures they follow are in

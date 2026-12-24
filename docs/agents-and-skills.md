@@ -24,7 +24,7 @@ permissions are visible in one short file.
 | Writing | `writer` | `write-page` | read, write. No web | `content/decisions/<slug>.md` |
 | Diagrams | `diagrammer` | `make-diagram` | read, write, shell for rendering | Mermaid in the page, SVG in `content/assets/<slug>/` |
 | Fact check | `fact-checker` | `fact-check` | read, write, web, shell for downloads | `reviews/<slug>/fact-check-N.md` |
-| Comprehension review | `comprehension-reviewer` | `comprehension-review` | read only | A report in its reply, saved by the orchestrator |
+| Comprehension review | `comprehension-reviewer` | `comprehension-review` | read, and write of its own report | `reviews/<slug>/comprehension-N.md` | |
 | Release | `release-checker` | `release-check` | read, write, shell | `reviews/release/<date>.md` |
 
 ## Why the tools differ

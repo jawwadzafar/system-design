@@ -6,7 +6,8 @@ description: Review a Loadbearing page as a reader with only basic knowledge, se
 # Comprehension review
 
 Input: the path of one page.
-You may read: that page and the images it links to. Nothing else. Not the
+You may read: that page, the images it links to, and the phone screenshots
+you are pointed to. Nothing else. Not the
 research notes, not the standards, not other pages, not the web. The point is
 to know what a reader gets from the page alone; anything else you read would
 hide the gaps.
@@ -54,12 +55,16 @@ it fails". Confusion in "Going deeper" does not fail the page but is reported.
 
 ## Report format
 
-Reply with the report as Markdown. You do not write files; the orchestrator
-saves your reply as `reviews/<slug>/comprehension-N.md`.
+Write the report as Markdown to `reviews/<slug>/comprehension-N.md`, where N
+is the round you were given. That is the only file you write. Then reply with
+the verdict line and the three changes that would help most, nothing more.
 
 Verdict line first. Then: short answer restated; confusions table; undefined
 terms; self-check answers; pictures; where you would stop; the three changes
 that would help most.
+
+You are also given phone screenshots of the page. A picture that is blank or
+unreadable in them is a finding.
 
 ## Rules
 
