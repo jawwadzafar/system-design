@@ -5,9 +5,9 @@ type: decision
 area: consistency
 summary: "Decide freshness per read: let most reads be slightly old, make sure people see their own changes, and pay for the guaranteed latest value only where someone acts on it in a way you cannot undo."
 minutes: 11
-status: in-review
-fact_check: pending
-comprehension: pending
+status: published
+fact_check: pass          # round 2, 2026-12-24, reviews/how-consistent/fact-check-2.md
+comprehension: pass       # round 2, 2026-12-24, reviews/how-consistent/comprehension-2.md
 last_reviewed: 2026-12-24
 ---
 
