@@ -64,7 +64,7 @@ numbers are those of that version.
 | W29 | Bigtable: A Distributed Storage System for Structured Data (OSDI '06) | Chang, Dean, Ghemawat, Hsieh, Wallach, Burrows, Chandra, Fikes, Gruber | 2006 | Copy read: Google's own hosting, https://static.googleusercontent.com/media/research.google.com/en//archive/bigtable-osdi06.pdf (landing page https://research.google/pubs/bigtable-a-distributed-storage-system-for-structured-data/) | 1 | partial read | The SSTable description in section 4, section 5.3 "Tablet Serving", section 5.4 "Compactions", and in section 6 "Bloom filters" plus the first lines of "Commit-log implementation". Figure 5 is an image. Data model, API, evaluation and the rest not read. |
 | W30 | The Log-Structured Merge-Tree (LSM-Tree) (Acta Informatica) | Patrick O'Neil, Edward Cheng, Dieter Gawlick, Elizabeth O'Neil | The copy says "To be published: Acta Informatica" and refers to "now in 1995"; the journal year 1996 is model memory | Copy read: the first author's own page at cs.umb.edu, file `lsmtree.pdf` under his user directory (address not written out: its path trips this repository's home-path rule) | 1 | partial read | Abstract, the first page and a half of the introduction, and the opening of section 2 "The Two Component LSM-Tree Algorithm" (about 35 lines). The cost analysis, multi-component section, recovery and conclusions were not read. |
 | W31 | Architecture of a Database System (Foundations and Trends in Databases 1(2), pp. 141 to 259) | Joseph M. Hellerstein, Michael Stonebraker, James Hamilton | 2007 | Copy read: co-author James Hamilton's own site, https://perspectives.mvdirona.com/content/binary/ArchitectureOfDatabaseSystem.pdf | 1 | partial read | Title page and abstract opening; in section 4.3 the "Selectivity estimation" bullet; in section 4 the paragraph on column stores; in section 6.4 "Log Manager" the three write-ahead logging rules and the paragraphs around them (about 40 lines). The rest of the 119 pages was not read. |
-| W32 | Use The Index, Luke: "Anatomy of an SQL Index", "The Leaf Nodes", "The Search Tree (B-Tree)", "Slow Indexes, Part I", and "Insert" | Markus Winand | site as served 2026 (described on the page as still actively maintained) | https://use-the-index-luke.com/sql/anatomy , /sql/anatomy/the-leaf-nodes , /sql/anatomy/the-tree , /sql/anatomy/slow-indexes , /sql/dml/insert | 2 | partial read | The prose paragraphs of all five pages. Short lines, captions and side boxes were filtered out by line length, and all figures (including the insert-performance chart) are images that were not seen. |
+| W32 | Use The Index, Luke | Markus Winand | site as served 2026 | https://use-the-index-luke.com/ | 2 | could not access | The site's robots file disallows named AI clients; pages were fetched before this was noticed; the text and everything drawn from it were removed from these notes on 2026-12-24; it supports no claim. |
 | B1 | Database Internals | Alex Petrov | 2019 (memory) | https://www.databass.dev/ | 2 | model memory | Not opened. Supports no claim. (The author's free QCon talk is in the talks file.) |
 | B2 | Designing Data-Intensive Applications | Martin Kleppmann | 2017 (memory) | https://dataintensive.net/ | 2 | model memory | Not opened. Supports no claim. |
 
@@ -81,8 +81,8 @@ numbers are those of that version.
   `could not access`.
 - **PostgreSQL source, `src/backend/access/nbtree/README`** (raw file on GitHub): downloaded, not
   read. Not cited.
-- **MySQL manual, "Optimization and Indexes"**; **PG docs, "Row Estimation Examples"**;
-  **Use The Index, Luke, "Testing and Scalability"**: downloaded; only a few lines glanced at.
+- **MySQL manual, "Optimization and Indexes"**; **PG docs, "Row Estimation Examples"**:
+  downloaded; only a few lines glanced at.
   Not cited.
 - **Dan Luu, "Files are hard"** (`danluu.com/file-consistency/`) and **Martin Kleppmann's talk
   write-up "Using logs to build a solid data infrastructure"**: downloaded, not read. Not cited.
@@ -107,9 +107,8 @@ fails, going deeper.
   table scan and gives the example that with 7 million rows it "might read megabytes of content in
   order to find a single 8-byte number". (W5, W17) `[verified: read in source]`
 - An index is a separate, redundant structure: it takes its own disk space and holds a copy of the
-  indexed column values, with a reference to the row. Both PostgreSQL and Winand use the analogy
-  of the index at the back of a book. (W5, W32) `[verified: read in source]`
-  For checking (W32): "an index is pure redundancy".
+  indexed column values, with a reference to the row. PostgreSQL uses the analogy of the index
+  at the back of a book. (W5) `[verified: read in source]`
 
 ### 2.2 How it works: pages
 
@@ -196,16 +195,6 @@ fails, going deeper.
 - SQLite states the node rule exactly: an interior page holds K keys and K+1 child pointers (a
   pointer is a 32-bit page number); the upper bound on K is as many keys as fit on the page. All
   leaves are at the same depth in a well-formed database. (W14) `[verified: read in source]`
-- Why it is shallow. Winand: the tree is balanced (every leaf is the same distance from the root)
-  and depth grows logarithmically, with the number of entries per node as the base. Databases put
-  "as many entries as possible into each node—often hundreds", so "every new index level supports
-  a hundred times more entries". He states: "Real world indexes with millions of records have a
-  tree depth of four or five. A tree depth of six is hardly ever seen." (W32)
-  `[verified: read in source]`
-- What a lookup costs. Winand: an index lookup is three steps: the tree traversal, following the
-  leaf node chain, and fetching the table data. Only the traversal has an upper bound (the index
-  depth). The other two are what make an indexed query slow: one table access per matching entry,
-  scattered across many table blocks. (W32) `[verified: read in source]`
 - SQLite's cost model in one line: with an ordinary index a single-row lookup is two binary
   searches (the index, then the table by rowid); for K result rows the cost is proportional to
   (K+1) times log N. (W17) `[verified: read in source]`
@@ -213,11 +202,11 @@ fails, going deeper.
   descent the scan walks to the next entry. SQLite: advancing to the next row is "much less
   costly than doing a binary search since the next row is often located on the same database
   page". PostgreSQL: B-trees handle equality and range comparisons and can return rows in sorted
-  order; a pattern match can use one only if anchored at the start of the string. (W17, W6, W32)
+  order; a pattern match can use one only if anchored at the start of the string. (W17, W6, W7)
   `[verified: read in source]`
 - How it grows. A full leaf is split: some entries move to a new page and a new pointer goes into
   the parent, which may split in turn; splits cascade upward; only a root split adds a level.
-  (W7, W32) `[verified: read in source]`
+  (W7) `[verified: read in source]`
 - Two table layouts. PostgreSQL keeps the table as a heap separate from every index ("all indexes
   in PostgreSQL are secondary indexes"), so an index scan fetches from both. InnoDB stores the
   row data in the leaf pages of the primary key's B-tree (the clustered index); each secondary
@@ -265,11 +254,6 @@ fails, going deeper.
 - Every index must be kept in step with the table on every change. PostgreSQL: "This adds
   overhead to data manipulation operations", and seldom-used indexes "should be removed". (W5)
   `[verified: read in source]`
-- Winand: the number of indexes is "the most dominant factor for insert performance"; a heap
-  insert can go in any block with room, but an index entry "belongs to a specific leaf node",
-  which must be found, and may need a split. He states that adding a single index is enough to
-  increase insert time "by a factor of a hundred" in his test; the test setup is in a chart that
-  was not seen. (W32) `[verified: read in source]` (the wording), conditions not verified.
 - Bulk loading shows the same cost from the other side: PostgreSQL recommends loading the data
   first and creating indexes afterwards, because building an index on existing data is quicker
   than updating it row by row. (W11) `[verified: read in source]`
@@ -316,8 +300,6 @@ fails, going deeper.
   (W5, W17) `[verified: read in source]` Incidents are in the talks file.
 - Stale statistics flip a plan from index to scan with no code change. (W10, W13 for the
   mechanism) `[verified: read in source]` Incidents are in the talks file.
-- An indexed query can still be slow: a range scan that matches many entries does one table
-  access per entry. Rebuilding the index does not fix this. (W32) `[verified: read in source]`
 - Checkpoints cause I/O bursts; PostgreSQL spreads them over 0.9 of the checkpoint interval by
   default. (W4) `[verified: read in source]`
 - LSM: when flush or compaction cannot keep up with writes, RocksDB deliberately slows or stops
@@ -360,8 +342,6 @@ Only numbers read in a source. Each is a default or a stated example, not a meas
 | Default index page size 16KB | W20 | MySQL 8.4 manual | InnoDB, `innodb_page_size` default |
 | Disk sectors "commonly 512 bytes"; a PostgreSQL write is 8192 bytes, 16 sectors | W2 | PG 19 docs, 2026 | The torn-page explanation |
 | "over 99% of all pages are leaf pages" | W7 | PG 19 docs, 2026 | "Typically", PostgreSQL B-tree |
-| Entries per node "often hundreds"; depth "four or five" for "millions of records"; six "hardly ever seen" | W32 | site as served 2026 | Winand's general statement; no engine or key size given |
-| Winand's toy tree: 4 entries per node, depth 3, holds up to 64 entries; a million records would need ten levels at that fan-out | W32 | site as served 2026 | Illustration only |
 | Checkpoint every 5 minutes or at 1 GB of log; completion target 0.9 | W4 | PG 19 docs, 2026 | PostgreSQL defaults |
 | Asynchronous commit risk window: at most 3 × `wal_writer_delay` | W3 | PG 19 docs, 2026 | PostgreSQL; the default value of the delay was not read |
 | Up to about one second of transactions lost with settings 0 or 2 | W24 | MySQL 8.4 manual | InnoDB `innodb_flush_log_at_trx_commit`; "not 100% guaranteed" |
@@ -377,15 +357,13 @@ Only numbers read in a source. Each is a default or a stated example, not a meas
 | Sustained write rate up to 10 times higher with multi-threaded compaction on SSD | W26 | wiki as served 2026 | "It is observed"; no setup given. Treat as weak |
 | B-tree index on a history table doubles transaction I/O cost, raising system cost up to fifty percent | W30 | written 1995 | The paper's TPC-A example on 1995 disks; historical |
 | Pages one sixteenth free on sequential insert; half to fifteen sixteenths full on random insert; merge threshold 50% | W20 | MySQL 8.4 manual | InnoDB clustered index |
-| Insert time up by "a factor of a hundred" with one index | W32 | site as served 2026 | Conditions are in a chart that was not seen. Do not use as a general figure |
 
 ### Derived arithmetic (mine, labelled `[derived]`)
 
 - With 100 entries per node, four levels can address 100^4 = 100 million entries and five levels
-  10 billion. This is consistent with Winand's "four or five" for millions of records but is my
-  arithmetic, not his. `[derived]`
+  10 billion. `[derived]`
 - A lookup in a depth-4 index on a heap table reads 4 index pages plus 1 table page, so 5 page
-  reads, before any caching. `[derived]` from W32's three steps and W12.
+  reads, before any caching. `[derived]` from W12.
 - 8 kB page ÷ 512-byte sector = 16 sectors (the docs state this too). `[derived]`, agrees with W2.
 - PostgreSQL does not state a fan-out for its B-tree in the passages read. Any entries-per-page
   figure for PostgreSQL would be my estimate and is not offered.
@@ -400,8 +378,7 @@ Only numbers read in a source. Each is a default or a stated example, not a meas
   first); PostgreSQL's log and SQLite's WAL mode are redo logs. InnoDB's manual text read here
   covers only redo. The page should say which it is describing. Undo in PostgreSQL and InnoDB was
   not researched: it belongs to the transactions step.
-- **Depth figures.** Winand's "four or five" is a general statement with no engine, page size or
-  key size. No primary documentation read here gives depth for a row count. The O(log N) binary
+- **Depth figures.** No primary documentation read here gives depth for a row count. The O(log N) binary
   search framing in SQLite's planner page is a logical model, not a page-read count.
 - **Is LSM "faster for writes"?** O'Neil's claim is about disk-arm cost in 1995. RocksDB's own
   example shows about 33 bytes written per byte stored under level compaction. Whether an LSM
@@ -419,18 +396,15 @@ Only numbers read in a source. Each is a default or a stated example, not a meas
 
 ## 5. Further reading picks
 
-1. **Markus Winand, "Anatomy of an SQL Index"** (Use The Index, Luke), three short web pages,
-   perhaps 15 minutes. Free, author-published. The clearest account of leaf chain plus tree and
-   of why an indexed query can still be slow. Read here in part (figures not seen).
-2. **SQLite, "Query Planning"**, one long web page. Free, first-party. Builds from full scan to
+1. **SQLite, "Query Planning"**, one long web page. Free, first-party. Builds from full scan to
    covering index with one running example. Read here in part.
-3. **SQLite, "Atomic Commit In SQLite"**, one long web page. Free, first-party. Step-by-step
+2. **SQLite, "Atomic Commit In SQLite"**, one long web page. Free, first-party. Step-by-step
    account of what must be flushed and when, and what hardware can do wrong. Read here in part.
-4. **PostgreSQL documentation, chapter 28 "Reliability and the Write-Ahead Log"**, sections 1 and
+3. **PostgreSQL documentation, chapter 28 "Reliability and the Write-Ahead Log"**, sections 1 and
    3, about ten minutes. Free, first-party. Read here in full for those two sections.
-5. **Chang and others, "Bigtable"** (OSDI 2006), sections 5.3 and 5.4, about one page of a
+4. **Chang and others, "Bigtable"** (OSDI 2006), sections 5.3 and 5.4, about one page of a
    14-page paper. Free on Google's site. The log-structured design as built, in a few paragraphs.
-6. **Hellerstein, Stonebraker and Hamilton, "Architecture of a Database System"** (2007), 119
+5. **Hellerstein, Stonebraker and Hamilton, "Architecture of a Database System"** (2007), 119
    pages, senior. Free on a co-author's site. The whole engine in one document. Read here only in
    three short passages, so the recommendation rests on those and on its standing.
 
@@ -441,11 +415,11 @@ Only numbers read in a source. Each is a default or a stated example, not a meas
 - Comer, "The Ubiquitous B-Tree" (1979): the publisher refused the request (HTTP 403).
 - Petrov, *Database Internals*, and Kleppmann, *Designing Data-Intensive Applications*: paid
   books, `model memory`, supporting nothing.
-- A primary-source statement of B-tree depth for a given row count in a named engine (only
-  Winand's general statement was found).
+- A primary-source statement of B-tree depth for a given row count in a named engine.
 - A measured, dated comparison of B-tree and LSM write or read cost on current hardware.
 - PostgreSQL's B-tree fan-out or entries per page.
-- The conditions behind Winand's "factor of a hundred" insert figure (they are in a chart).
+- Markus Winand, "Use The Index, Luke" (W32): the site's robots file disallows named AI clients,
+  which `docs/sources.md` treats as a refusal. Text fetched before this was noticed was removed.
 - CMU 15-445 course notes (timed out).
 - The final journal year of the LSM-tree paper (1996 is model memory; the copy read says "to be
   published").

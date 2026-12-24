@@ -9,9 +9,9 @@ learned:
   - "Diagnose a query that turned slow with no code change, and say what one more index costs on every write."
 summary: "A database is a log that makes writes safe plus structures, most often B-trees, that make reads fast; every structure that speeds a read is paid for on each write."
 minutes: 13
-status: in-review
-fact_check: pending
-comprehension: pending
+status: published
+fact_check: pass          # round 2, 2026-12-24, reviews/how-databases-work/fact-check-2.md
+comprehension: pass       # round 1, 2026-12-24, reviews/how-databases-work/comprehension-1.md
 last_reviewed: 2026-12-24
 ---
 
@@ -207,8 +207,7 @@ does that. These are the costs built into the mechanism.
 - **Every index must be kept in step with the table.** PostgreSQL's manual
   says this adds overhead to changes of the table, and that seldom-used
   ones should be removed. The manual also says a table row can be stored in
-  any page, while an index entry that does not fit its leaf forces the page
-  to split. Petrov: the write must first find that leaf.
+  any page, while an index entry that does not fit its leaf can split the page. Petrov: the write must first find that leaf.
 - **An index takes space.** Its pages are also kept partly empty: the MySQL
   manual says pages of InnoDB, MySQL's default storage engine, are between
   half and fifteen sixteenths full when rows arrive in random order.
@@ -224,7 +223,7 @@ Each is a default or a documented example, not a measurement of ours.
 
 - **Page size.** PostgreSQL: usually 8 kB. SQLite: 4,096 bytes by default.
   InnoDB: 16 KB by default.
-- **Depth.** No source we could check gives one. Our four levels rest on
+- **Depth.** No passage we read gives one. Our four levels rest on
   the supposed 100 entries a page.
 - **Index or scan.** In the PostgreSQL manual's example, scanning a table
   of 345 pages and 10,000 rows is costed at 1.0 for each page and 0.01 for
@@ -386,7 +385,7 @@ manual" means the documentation served at the `current` address in December
 | MySQL 8.4 manual, [Clustered and Secondary Indexes](https://dev.mysql.com/doc/refman/8.4/en/innodb-index-types.html) | full text read | Rows in the leaves of the primary key's tree; the second lookup |
 | MySQL 8.4 manual, [InnoDB Startup Options and System Variables](https://dev.mysql.com/doc/refman/8.4/en/innodb-parameters.html) | partial read: the one entry on flushing the log at commit | About a second of transactions lost with the two relaxed settings |
 | Markus Winand, Use The Index, Luke (a web guide to SQL indexes) | could not access: the site's robots file refuses AI clients; text fetched before that was noticed supports nothing | Nothing |
-| Hellerstein, Stonebraker and Hamilton, [Architecture of a Database System](https://perspectives.mvdirona.com/content/binary/ArchitectureOfDatabaseSystem.pdf), 2007, the copy on a co-author's site | partial read: about 40 lines on the log manager and the paragraph on column stores, of 119 pages | The commit rule; the log's part in undoing unfinished work; column layout |
+| Hellerstein, Stonebraker and Hamilton, [Architecture of a Database System](https://perspectives.mvdirona.com/content/binary/ArchitectureOfDatabaseSystem.pdf), 2007, the copy on a co-author's site | partial read: about 40 lines on the log manager and the paragraph on column stores, of 119 pages; three sentences on the buffer pool in sections 2.1.4, 4.4.2 and 4.5 (fact checker, round 2) | The commit rule; the log's part in undoing unfinished work; column layout; reads served from pages in memory |
 | Chang and others, [Bigtable: A Distributed Storage System for Structured Data](https://static.googleusercontent.com/media/research.google.com/en//archive/bigtable-osdi06.pdf), 2006, Google's copy | partial read: the file format in section 4, sections 5.3 and 5.4, and part of section 6 | The log-structured write and read path; files never changed; delete markers; compaction |
 | O'Neil, Cheng, Gawlick and O'Neil, "The Log-Structured Merge-Tree", written 1995, the first author's own copy | partial read: the abstract, the start of the introduction and the opening of section 2 | Deferring and batching index changes; the argument from disk cost; lookups losing efficiency in some cases |
 | RocksDB wiki, [RocksDB Tuning Guide](https://github.com/facebook/rocksdb/wiki/RocksDB-Tuning-Guide), read 2026 | partial read: amplification factors and the worked example | The three amplification factors; compaction as the control; the figure of about 33 |
@@ -407,9 +406,6 @@ manual" means the documentation served at the `current` address in December
 - The plain definitions of write, read, commit and flush, and setting the
   flush problem out as two bad options. The facts in it are the manuals'.
 - Tying the log's sequential writes to the one-machine page.
-- That reads are answered from the copy of a page in memory. Petrov says
-  changes are held in memory before they reach disk; the rest is our
-  inference, since the data files are behind until a checkpoint.
 - The supposed 100 entries a page, the arithmetic from it, the rule for
   sizes between two levels, the five and six page reads, and the second
   self-check answer.
