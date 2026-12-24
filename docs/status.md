@@ -26,9 +26,12 @@ sit at their new step numbers; the gaps before them are the next work.
 
 | # | Page | State |
 |---|---|---|
+| 1 | what-is-system-design | written, awaiting review |
 | 2 | requirements-first | **published** |
+| 3 | choose-slos | written, awaiting review |
 | 4 | estimate-load | **published** |
-| | Foundations: how to approach a design: 1 what-is-system-design, 3 choose-slos, 5 reversible-or-not, 6 design-method, 7 write-it-down, 8 draw-a-system | planned |
+| 5 | reversible-or-not | researched, not written |
+| | Foundations: how to approach a design: 6 design-method, 7 write-it-down, 8 draw-a-system | planned |
 | | Building blocks, from first principles: 9 one-request, 10 one-machine, 11 unreliable-networks, 12 how-databases-work, 13 transactions, 14 replication, 15 partitioning, 16 how-caches-work, 17 load-balancing, 18 queues-and-logs, 19 time-and-order, 20 agreement | planned |
 | 21 | which-database | **published** |
 | 27 | add-a-cache | **published** |

@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 470" role="img" aria-labelledby="t d">
+  <title id="t">Three checks on a target before you publish it</title>
+  <desc id="d">Start from the level that barely keeps users content, then ask three questions in order. If what the service depends on cannot deliver about one nine more than the target, lower it or find a way to work without that part. If the error budget is shorter than a repair takes you, lower it or automate recovery. If nobody has agreed in writing what happens when the budget is spent, agree that first. Only then publish the target, and promise less than it in any contract.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .q { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .exit { fill: none; stroke: #5B6268; stroke-width: 1.5; }
+    .go { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .yn { font-size: 13.5px; font-weight: 700; fill: #1B1F23; }
+    .b { font-weight: 700; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .q { fill: #1C2024; stroke: #ECE9E3; }
+      .exit { stroke: #A3A8AD; }
+      .go { stroke: #5AA5E6; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+      .yn { fill: #ECE9E3; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- where to start -->
+  <text class="b" x="8" y="18">Start from the level that barely keeps</text>
+  <text class="b" x="8" y="37">users content. Then ask:</text>
+
+  <!-- question 1: dependencies -->
+  <rect class="q" x="6" y="50" width="226" height="70" rx="8"/>
+  <text x="18" y="72"><tspan class="b">1.</tspan> Can what it depends on</text>
+  <text x="18" y="91">deliver about one nine more</text>
+  <text x="18" y="110">than this?</text>
+  <path class="line" d="M232 85H254" marker-end="url(#a)"/>
+  <text class="yn" x="234" y="78">no</text>
+  <rect class="exit" x="256" y="50" width="98" height="70" rx="8"/>
+  <text x="305" y="73" text-anchor="middle">Lower it, or</text>
+  <text x="305" y="91" text-anchor="middle">work without</text>
+  <text x="305" y="109" text-anchor="middle">that part</text>
+
+  <!-- yes, down to question 2 -->
+  <path class="line" d="M84 120V164" marker-end="url(#a)"/>
+  <text class="yn" x="94" y="147">yes</text>
+
+  <!-- question 2: repair time -->
+  <rect class="q" x="6" y="166" width="226" height="70" rx="8"/>
+  <text x="18" y="197"><tspan class="b">2.</tspan> Is the error budget longer</text>
+  <text x="18" y="216">than a repair takes you?</text>
+  <path class="line" d="M232 201H254" marker-end="url(#a)"/>
+  <text class="yn" x="234" y="194">no</text>
+  <rect class="exit" x="256" y="166" width="98" height="70" rx="8"/>
+  <text x="305" y="189" text-anchor="middle">Lower it, or</text>
+  <text x="305" y="207" text-anchor="middle">automate</text>
+  <text x="305" y="225" text-anchor="middle">recovery</text>
+
+  <!-- yes, down to question 3 -->
+  <path class="line" d="M84 236V280" marker-end="url(#a)"/>
+  <text class="yn" x="94" y="263">yes</text>
+
+  <!-- question 3: the policy -->
+  <rect class="q" x="6" y="282" width="226" height="70" rx="8"/>
+  <text x="18" y="304"><tspan class="b">3.</tspan> Is it agreed, in writing,</text>
+  <text x="18" y="323">what happens when the</text>
+  <text x="18" y="342">budget is spent?</text>
+  <path class="line" d="M232 317H254" marker-end="url(#a)"/>
+  <text class="yn" x="234" y="310">no</text>
+  <rect class="exit" x="256" y="282" width="98" height="70" rx="8"/>
+  <text x="305" y="313" text-anchor="middle">Agree that</text>
+  <text x="305" y="331" text-anchor="middle">first</text>
+
+  <!-- yes, down to the outcome -->
+  <path class="line" d="M84 352V394" marker-end="url(#a)"/>
+  <text class="yn" x="94" y="378">yes</text>
+
+  <!-- outcome -->
+  <rect class="go" x="6" y="398" width="348" height="64" rx="8"/>
+  <text class="b" x="18" y="424">Publish the target</text>
+  <text x="18" y="445">In a contract, promise less than this.</text>
+</svg>

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 318" role="img" aria-labelledby="t d">
+  <title id="t">What you measured, what you aim for and what you signed, on one scale</title>
+  <desc id="d">A vertical scale of the share of requests that succeed, not drawn to scale, with illustrative numbers. At the top is 100%, which is never the target. Below it the indicator, what you measured, at 99.95%. Below that the objective, what you aim for, at 99.9%. Lowest is the agreement, what you signed, at 99.5%. The stretch between 100% and the objective is the error budget, the failure you have accepted. The stretch between the objective and the agreement is a safety margin.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .b { font-weight: 700; }
+    .note { font-size: 13px; fill: #5B6268; }
+    .scale { stroke: #1B1F23; stroke-width: 1.5; fill: none; }
+    .budget { stroke: #B5411A; stroke-width: 6; fill: none; }
+    .brace { stroke: #5B6268; stroke-width: 1.5; fill: none; }
+    .dot { fill: #1F6FB2; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .scale { stroke: #ECE9E3; }
+      .budget { stroke: #F0834F; }
+      .brace { stroke: #A3A8AD; }
+      .dot { fill: #5AA5E6; }
+    }
+  </style>
+
+  <!-- the scale, with the error budget stretch highlighted -->
+  <path class="scale" d="M150 30V270"/>
+  <path class="budget" d="M150 30V150"/>
+
+  <!-- 100% -->
+  <path class="scale" d="M141 30H159"/>
+  <text x="170" y="35"><tspan class="b">100%</tspan></text>
+  <text x="170" y="53">never the target</text>
+
+  <!-- the indicator: what you measured -->
+  <circle class="dot" cx="150" cy="92" r="7"/>
+  <text class="b" x="170" y="88">99.95%: indicator</text>
+  <text x="170" y="106">what you measured</text>
+
+  <!-- the objective: what you aim for -->
+  <path class="scale" d="M141 150H159"/>
+  <text class="b" x="170" y="146">99.9%: objective</text>
+  <text x="170" y="164">what you aim for</text>
+
+  <!-- the agreement: what you signed -->
+  <path class="scale" d="M141 270H159"/>
+  <text class="b" x="170" y="266">99.5%: agreement</text>
+  <text x="170" y="284">what you signed</text>
+
+  <!-- left brace: the error budget -->
+  <path class="brace" d="M132 32H124V148H132"/>
+  <text class="b" x="114" y="78" text-anchor="end">Error budget</text>
+  <text x="114" y="96" text-anchor="end">the failure you</text>
+  <text x="114" y="114" text-anchor="end">have accepted</text>
+
+  <!-- left brace: the safety margin -->
+  <path class="brace" d="M132 154H124V268H132"/>
+  <text class="b" x="114" y="198" text-anchor="end">Safety margin</text>
+  <text x="114" y="216" text-anchor="end">users complain</text>
+  <text x="114" y="234" text-anchor="end">before this breaks</text>
+
+  <!-- what kind of data this is -->
+  <text class="note" x="8" y="308">Illustrative numbers. Not drawn to scale.</text>
+</svg>
