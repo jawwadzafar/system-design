@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 374" role="img" aria-labelledby="t d">
+  <title id="t">When an estimate can decide, and when to measure</title>
+  <desc id="d">Compare the estimate with the limit of one machine. If it is more than ten times under the limit, it fits, and you stop estimating. If it is more than ten times over, it cannot fit, so you change the design and estimate again. Anywhere in between, the estimate is too close to call and you measure with a test or real traffic.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .q { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .go { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .stop { fill: none; stroke: #5B6268; stroke-width: 1.5; }
+    .care { fill: none; stroke: #9A5B00; stroke-width: 2.5; stroke-dasharray: 6 4; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .yn { font-weight: 700; }
+    .b { font-weight: 700; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .q { fill: #1C2024; stroke: #ECE9E3; }
+      .go { stroke: #5AA5E6; }
+      .stop { stroke: #A3A8AD; }
+      .care { stroke: #E0A030; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- question 1 -->
+  <rect class="q" x="6" y="6" width="178" height="78" rx="8"/>
+  <text x="18" y="30"><tspan class="b">1.</tspan> Is the estimate</text>
+  <text x="18" y="49">more than ten times</text>
+  <text x="18" y="68">under the limit?</text>
+  <path class="line" d="M184 45H222" marker-end="url(#a)"/>
+  <text class="yn" x="190" y="38">yes</text>
+  <!-- outcome: it fits (solid blue, the normal path) -->
+  <rect class="go" x="225" y="12" width="129" height="66" rx="8"/>
+  <text class="b" x="236" y="40">It fits</text>
+  <text x="236" y="60">Stop estimating</text>
+
+  <!-- no, down to question 2 -->
+  <path class="line" d="M95 84V130" marker-end="url(#a)"/>
+  <text class="yn" x="103" y="112">no</text>
+
+  <!-- question 2 -->
+  <rect class="q" x="6" y="132" width="178" height="78" rx="8"/>
+  <text x="18" y="156"><tspan class="b">2.</tspan> Is it more than</text>
+  <text x="18" y="175">ten times over</text>
+  <text x="18" y="194">the limit?</text>
+  <path class="line" d="M184 171H222" marker-end="url(#a)"/>
+  <text class="yn" x="190" y="164">yes</text>
+  <!-- outcome: it cannot fit -->
+  <rect class="stop" x="225" y="128" width="129" height="86" rx="8"/>
+  <text class="b" x="236" y="152">It cannot fit</text>
+  <text x="236" y="172">Redesign, then</text>
+  <text x="236" y="191">estimate again</text>
+
+  <!-- no, down to the third outcome -->
+  <path class="line" d="M95 210V256" marker-end="url(#a)"/>
+  <text class="yn" x="103" y="238">no</text>
+
+  <!-- outcome: too close to call (dashed amber: a risk to manage) -->
+  <rect class="care" x="6" y="259" width="348" height="108" rx="8"/>
+  <text class="b" x="18" y="284">Too close to call</text>
+  <text x="18" y="305">The gap is smaller than the error of the</text>
+  <text x="18" y="324">estimate. Measure: run a test, or look at</text>
+  <text x="18" y="343">real traffic.</text>
+</svg>

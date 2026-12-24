@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 214" role="img" aria-labelledby="t d">
+  <title id="t">Twitter in 2013: average tweets a second against the busiest second</title>
+  <desc id="d">Two horizontal bars. The average over a day was about 5,700 tweets a second. The busiest second had 143,199, about 25 times the average. A system sized from the daily total is sized for the short bar.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .title { font-size: 15px; font-weight: 700; fill: #1B1F23; }
+    .label { font-size: 13.5px; fill: #1B1F23; }
+    .value { font-size: 14px; font-weight: 700; fill: #1B1F23; }
+    .note { font-size: 13px; fill: #5B6268; }
+    .bar { fill: #1F6FB2; }
+    .axis { stroke: #DAD5CB; stroke-width: 1; }
+    @media (prefers-color-scheme: dark) {
+      .title, .label, .value { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .bar { fill: #4C97DB; }
+      .axis { stroke: #343A40; }
+    }
+  </style>
+
+  <!-- title -->
+  <text class="title" x="8" y="22">Twitter, 2013: tweets a second</text>
+
+  <!-- baseline -->
+  <line class="axis" x1="8" y1="38" x2="8" y2="166"/>
+
+  <!-- bars: width = value ÷ 143,199 × 300 -->
+  <text class="label" x="14" y="56">Average over a day</text>
+  <path class="bar" d="M8 64h8a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4h-8z"/>
+  <text class="value" x="28" y="79">about 5,700</text>
+
+  <text class="label" x="14" y="118">Busiest second</text>
+  <path class="bar" d="M8 126h296a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4h-296z"/>
+  <text class="value" x="14" y="164">143,199, about 25 times the average</text>
+
+  <!-- source -->
+  <text class="note" x="8" y="188">Reported by Twitter. The peak came during</text>
+  <text class="note" x="8" y="205">a television broadcast in Japan.</text>
+</svg>
