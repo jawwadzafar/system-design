@@ -45,6 +45,14 @@ if (!res.ok()) { console.error(`page not found: ${target}`); process.exit(1); }
 // Open the self-check answers only when asked: reviewers answer first.
 if (args.includes('--open')) await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
 await page.addStyleTag({ content: '.jump{display:none}' });
+// Images load lazily on the site; a screenshot does not scroll, so load them all first.
+await page.evaluate(async () => {
+  const imgs = [...document.images];
+  imgs.forEach((img) => (img.loading = 'eager'));
+  await Promise.all(imgs.map((img) => img.decode().catch(() => {})));
+});
+const missing = await page.evaluate(() => [...document.images].filter((i) => !i.naturalWidth).length);
+if (missing) { console.error(`${missing} image(s) failed to load`); process.exit(3); }
 const height = await page.evaluate(() => document.documentElement.scrollHeight);
 const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
 const slice = 1300;

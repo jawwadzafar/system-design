@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 286" role="img" aria-labelledby="t d">
+  <title id="t">A wish becomes a requirement</title>
+  <desc id="d">"It should be fast" decides nothing. It becomes a requirement when it has three parts: a measure (answer within 300 milliseconds), how often the measure must be met (for 99.9% of requests), and the load it must be met under (at 500 requests a second). A design can pass or fail that.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .wish { fill: none; stroke: #5B6268; stroke-width: 1.5; }
+    .req { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 2.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .rule { fill: none; stroke: #DAD5CB; stroke-width: 1; }
+    .head { fill: #1B1F23; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .wish { stroke: #A3A8AD; }
+      .req { fill: #1C2024; stroke: #5AA5E6; }
+      .line { stroke: #ECE9E3; }
+      .rule { stroke: #343A40; }
+      .head { fill: #ECE9E3; }
+      .m { fill: #A3A8AD; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- the wish: a quality word with nothing to test -->
+  <rect class="wish" x="6" y="6" width="348" height="58" rx="8"/>
+  <text class="b" x="18" y="30">A wish</text>
+  <text x="18" y="49">"It should be fast."</text>
+  <text class="m" x="342" y="49" text-anchor="end">nothing to test</text>
+
+  <!-- arrow down -->
+  <path class="line" d="M84 64V112" marker-end="url(#a)"/>
+  <text x="94" y="93">give it three parts</text>
+
+  <!-- the requirement: three parts, each named -->
+  <rect class="req" x="6" y="115" width="348" height="164" rx="8"/>
+  <text class="b" x="18" y="140">A requirement</text>
+
+  <text class="b" x="18" y="170">Answer within 300 ms</text>
+  <text class="m" x="342" y="170" text-anchor="end">the measure</text>
+  <path class="rule" d="M18 181H342"/>
+
+  <text class="b" x="18" y="202">for 99.9% of requests</text>
+  <text class="m" x="342" y="202" text-anchor="end">how often</text>
+  <path class="rule" d="M18 213H342"/>
+
+  <text class="b" x="18" y="234">at 500 requests a second</text>
+  <text class="m" x="342" y="234" text-anchor="end">under what load</text>
+  <path class="rule" d="M18 245H342"/>
+
+  <text x="18" y="266">A design can now pass or fail it.</text>
+</svg>

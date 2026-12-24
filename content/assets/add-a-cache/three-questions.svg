@@ -75,7 +75,7 @@
 
   <!-- dashed amber: a risk to manage, not a stop -->
   <rect class="care" x="176" y="331" width="178" height="106" rx="8"/>
-  <text class="b" x="188" y="356">The system depends on it</text>
+  <text class="b" x="188" y="356">The system needs it</text>
   <text x="188" y="377">The same, and also</text>
   <text x="188" y="396">protect the database:</text>
   <text x="188" y="415">see "How it fails"</text>

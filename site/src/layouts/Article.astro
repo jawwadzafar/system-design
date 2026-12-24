@@ -16,7 +16,7 @@ const i = all.findIndex((p) => p.data.slug === d.slug);
 const prev = i > 0 ? all[i - 1] : null;
 const next = i >= 0 && i < all.length - 1 ? all[i + 1] : null;
 const reviewed = d.last_reviewed.toISOString().slice(0, 10);
-const passed = d.fact_check === 'pass' && d.comprehension === 'pass';
+const passed = d.status === 'published' && d.fact_check === 'pass' && d.comprehension === 'pass';
 ---
 <Base title={d.title} description={d.summary}>
   <p class="eyebrow">

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 420" role="img" aria-labelledby="t d">
+  <title id="t">How to get each fact cheaply</title>
+  <desc id="d">For each fact, try the cheapest source first. If a system like it is already running, measure it. If not, and someone owns the decision for the product, ask them. If neither, assume a number, round up, and mark it as an assumption. Whichever way you got it, write the fact with its conditions and check the design against it.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .q { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .exit { fill: none; stroke: #5B6268; stroke-width: 1.5; }
+    .go { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .yn { font-size: 13.5px; font-weight: 700; fill: #1B1F23; }
+    .b { font-weight: 700; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .q { fill: #1C2024; stroke: #ECE9E3; }
+      .exit { stroke: #A3A8AD; }
+      .go { stroke: #5AA5E6; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+      .yn { fill: #ECE9E3; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- question 1: is there something to measure -->
+  <rect class="q" x="6" y="6" width="226" height="58" rx="8"/>
+  <text x="18" y="30"><tspan class="b">1.</tspan> Is a system like it already</text>
+  <text x="18" y="49">running, where you can look?</text>
+  <path class="line" d="M232 35H266" marker-end="url(#a)"/>
+  <text class="yn" x="236" y="28">yes</text>
+  <rect class="exit" x="268" y="10" width="86" height="50" rx="8"/>
+  <text x="311" y="31" text-anchor="middle">Measure</text>
+  <text x="311" y="49" text-anchor="middle">it</text>
+
+  <!-- no, down to question 2 -->
+  <path class="line" d="M84 64V112" marker-end="url(#a)"/>
+  <text class="yn" x="94" y="93">no</text>
+
+  <!-- question 2: is there someone to ask -->
+  <rect class="q" x="6" y="114" width="226" height="58" rx="8"/>
+  <text x="18" y="138"><tspan class="b">2.</tspan> Does someone own this</text>
+  <text x="18" y="157">decision for the product?</text>
+  <path class="line" d="M232 143H266" marker-end="url(#a)"/>
+  <text class="yn" x="236" y="136">yes</text>
+  <rect class="exit" x="268" y="118" width="86" height="50" rx="8"/>
+  <text x="311" y="139" text-anchor="middle">Ask</text>
+  <text x="311" y="157" text-anchor="middle">them</text>
+
+  <!-- no, down to the default -->
+  <path class="line" d="M84 172V220" marker-end="url(#a)"/>
+  <text class="yn" x="94" y="201">no</text>
+
+  <!-- the default: assume and mark it -->
+  <rect class="go" x="6" y="223" width="348" height="78" rx="8"/>
+  <text class="b" x="18" y="248">3. Assume a number</text>
+  <text x="18" y="268">Round up. Mark it as an assumption,</text>
+  <text x="18" y="287">and say who could correct it.</text>
+
+  <!-- every route ends the same way -->
+  <path class="line" d="M84 302V348" marker-end="url(#a)"/>
+  <text x="94" y="330">whichever way you got it</text>
+
+  <rect class="q" x="6" y="350" width="348" height="63" rx="8"/>
+  <text class="b" x="18" y="375">Write it with its conditions</text>
+  <text x="18" y="396">Then check the design against it.</text>
+</svg>
