@@ -9,9 +9,9 @@ learned:
   - "Check whether a write quorum and a read quorum overlap, and say what the overlap does not guarantee."
 summary: "A leader sends its log to followers that replay it; a copy is either a little behind or the write waited for it, and replacing a dead leader is where copies lose data."
 minutes: 14
-status: in-review
-fact_check: pending
-comprehension: pending
+status: published
+fact_check: pass          # round 3, 2026-12-24, reviews/replication/fact-check-3.md
+comprehension: pass       # round 2, 2026-12-24, reviews/replication/comprehension-2.md
 last_reviewed: 2026-12-24
 ---
 
@@ -389,7 +389,7 @@ the sites served in December 2026.
 | Apache Cassandra documentation, [Dynamo](https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html), undated | partial read: the overview, data versioning, replica synchronization and tunable consistency | Writes sent to all replicas; the overlap rule; the later timestamp winning |
 | Riak KV documentation, [Replication Properties](https://docs.riak.com/riak/kv/latest/developing/app-guide/replication-properties/index.html), version 2.2.3 | partial read: the introduction, the parameter table, and the parts on R, W, primary reads and writes | A write under the strict setting that is reported failed and still kept |
 | Bailis and others, [Probabilistically Bounded Staleness for Practical Partial Quorums](http://www.bailis.org/papers/pbs-vldb2012.pdf), 2012, an author's own copy | partial read: the abstract and sections 1, 2.2, 2.3 and 5.6 | "Normal operation"; Cassandra's 2012 default; the term Dynamo-style. None of its staleness figures is used |
-| Kyle Kingsbury, Jepsen, [MongoDB 3.4.0-rc3](https://jepsen.io/analyses/mongodb-3-4-0-rc3), 2017 | partial read: the abstract, sections 1 to 3 and the start of section 4; the fact checker (round 1) and the fact checker of round 2 read the rest of section 4. The analysis was funded by MongoDB | Why the longest log and the latest timestamp fail; the term compared first; in Raft, secondaries ignoring older terms; MongoDB builds that did not |
+| Kyle Kingsbury, Jepsen, [MongoDB 3.4.0-rc3](https://jepsen.io/analyses/mongodb-3-4-0-rc3), 2017 | partial read: the abstract, sections 1 to 3 and the start of section 4; fact checker 1 read part of section 4; those of rounds 2 and 3 read it all. The analysis was funded by MongoDB | Why the longest log and the latest timestamp fail; the term compared first; in Raft, secondaries ignoring older terms; MongoDB builds that did not |
 | Google, *Site Reliability Engineering*, [Managing Critical State](https://sre.google/sre-book/managing-critical-state/), 2016 | partial read: the three case studies and the paragraphs around them; the body of the chapter not read | Two servers shutting each other down; a human being no better placed |
 | Martin Kleppmann, [How to do distributed locking](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html), 2016 | partial read: the passage on a paused lock holder and the section on fencing | The fencing token; a paused holder. The description of the fencing token rests on this post alone |
 | Warner, GitHub, [October 21 post-incident analysis](https://github.blog/news-insights/company-news/oct21-post-incident-analysis/), 2018 | partial read for this page: the summary, the background, the first 21 minutes of the timeline, the section on data inconsistencies and two follow-up items. Read in full for the page on read replicas | The 2018 incident; the 954 writes; the failover tool behaving as configured |
@@ -414,7 +414,7 @@ the sites served in December 2026.
   the term's. His post is about locks; his lecture notes and Jepsen's
   analysis describe nodes refusing an older term.
 - That neither term check covers what an old leader answers alone.
-  MongoDB's manual states what those clients can see; it does not mention
+  MongoDB's manual states what its clients can see; it does not mention
   the term there.
 - That a later read may not ask the stand-ins that took a write. The Dynamo
   paper says only that reads and writes use the first N healthy machines.

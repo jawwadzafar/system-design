@@ -33,7 +33,7 @@ positions; three of them ended up early in the path, six later.
 ## The path
 
 <!-- progress:start -->
-20 of 72 pages published.
+21 of 72 pages published.
 
 ### Foundations: how to approach a design
 
@@ -61,7 +61,7 @@ The parts every system is made from, and why each behaves as it does.
 | 11 | What can go wrong between two machines? `unreliable-networks` (published) | building-block |
 | 12 | How does a database store and find data? `how-databases-work` (published) | building-block |
 | 13 | What does a transaction promise? `transactions` (published) | building-block |
-| 14 | How do copies of data stay in step? `replication` | building-block |
+| 14 | How do copies of data stay in step? `replication` (published) | building-block |
 | 15 | How is data split across machines? `partitioning` | building-block |
 | 16 | How does a cache work? `how-caches-work` | building-block |
 | 17 | How is traffic spread across machines? `load-balancing` | building-block |
