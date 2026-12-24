@@ -9,9 +9,9 @@ learned:
   - "Record each decision with its reason, the alternatives rejected, and when its limit is due."
 summary: "Start from the simplest design that could work, compare your estimates with its limits to find what breaks first, change one thing, and repeat; then examine failure, operation and cost, and record what you decided and rejected."
 minutes: 13
-status: in-review
-fact_check: pending
-comprehension: pending
+status: published
+fact_check: pass          # round 1, 2026-12-24, reviews/design-method/fact-check-1.md
+comprehension: pass       # round 2, 2026-12-24, reviews/design-method/comprehension-2.md
 last_reviewed: 2026-12-24
 ---
 

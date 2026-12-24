@@ -22,7 +22,7 @@ Each finished page is its own commit. Pages written before the path existed
 sit at their new step numbers; the gaps before them are the next work.
 
 <!-- progress:start -->
-12 of 72 pages published.
+13 of 72 pages published.
 
 | # | Page | State |
 |---|---|---|
@@ -31,8 +31,9 @@ sit at their new step numbers; the gaps before them are the next work.
 | 3 | choose-slos | **published** |
 | 4 | estimate-load | **published** |
 | 5 | reversible-or-not | **published** |
-| 6 | design-method | written, awaiting review |
-| | Foundations: how to approach a design: 7 write-it-down, 8 draw-a-system | planned |
+| 6 | design-method | **published** |
+| 7 | write-it-down | researched, not written |
+| 8 | draw-a-system | researched, not written |
 | | Building blocks, from first principles: 9 one-request, 10 one-machine, 11 unreliable-networks, 12 how-databases-work, 13 transactions, 14 replication, 15 partitioning, 16 how-caches-work, 17 load-balancing, 18 queues-and-logs, 19 time-and-order, 20 agreement | planned |
 | 21 | which-database | **published** |
 | 27 | add-a-cache | **published** |
