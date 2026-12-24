@@ -100,7 +100,8 @@ from memory without marking it `not confirmed (model memory)`.
 ## When a site refuses the request
 
 From 2026-12-24: if a site refuses an agent's request (an error such as 403,
-a login wall, a block page), the agent does not route around the refusal. The
+a login wall, a block page), the agent does not route around the refusal: no
+browser-like headers, no alternative fetch tool, no archive side door. The
 source is logged as `could not access`, and a fact checker marks the claims
 that rest on it `could not verify`. Those claims are then cut, or kept only
 with a plain label on the page saying who read the source and that the fact
