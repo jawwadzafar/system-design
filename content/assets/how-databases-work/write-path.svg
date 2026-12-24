@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 374" role="img" aria-labelledby="t d">
   <title id="t">The write path: log first, pages later</title>
-  <desc id="d">A change is recorded at the end of the log. The log is flushed to disk, and only then does the database reply that the change is committed. The changed page reaches the data files later, at a checkpoint. After a crash the log is replayed from the last checkpoint.</desc>
+  <desc id="d">A change is recorded at the end of the log. The log is flushed to disk, and only then does the database reply that the change is committed. The changed page is written from memory to the data files later, at a checkpoint. After a crash the log is replayed from the last checkpoint.</desc>
   <style>
     text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
     .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
@@ -63,7 +63,7 @@
   <!-- 3 -->
   <rect class="box" x="20" y="224" width="280" height="58" rx="8"/>
   <text class="b" x="32" y="248">3. Write the changed page</text>
-  <text x="32" y="268">to the data files</text>
+  <text x="32" y="268">from memory to the data files</text>
 
   <!-- note -->
   <text x="20" y="314">After a crash: replay the log from the</text>

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 472" role="img" aria-labelledby="t d">
   <title id="t">A B-tree lookup, root to leaf</title>
-  <desc id="d">To find key 62 the lookup reads the root page, one page on the middle level, one leaf page and then one table page: four page reads. At each level it follows the entry whose range covers 62. Every other page is left unread.</desc>
+  <desc id="d">To find key 14 the lookup reads the root page, one page on the middle level, one leaf page and then one table page: four page reads. At each level it follows the entry whose range covers 14. Every other page is left unread.</desc>
   <style>
     text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
     .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
@@ -41,14 +41,14 @@
     </marker>
   </defs>
 
-  <text class="b" x="20" y="20">Find the row with key 62</text>
+  <text class="b" x="20" y="20">Find the row with key 14</text>
   <!-- root -->
   <rect class="box" x="46" y="62" width="268" height="40" rx="4"/>
   <path class="cell" d="M135 62V102"/>
   <path class="cell" d="M225 62V102"/>
-  <text x="91" y="87" text-anchor="middle">1 to 40</text>
-  <text class="b" x="180" y="87" text-anchor="middle">41 to 80</text>
-  <text x="269" y="87" text-anchor="middle">81 to 120</text>
+  <text x="91" y="87" text-anchor="middle">1 to 9</text>
+  <text class="b" x="180" y="87" text-anchor="middle">10 to 18</text>
+  <text x="269" y="87" text-anchor="middle">19 to 27</text>
   <rect class="steel" x="138" y="65" width="83" height="34" rx="3"/>
   <circle class="dot" cx="22" cy="82" r="11"/>
   <text class="dott" x="22" y="87" text-anchor="middle">1</text>
@@ -59,9 +59,9 @@
   <rect class="box" x="46" y="152" width="268" height="40" rx="4"/>
   <path class="cell" d="M135 152V192"/>
   <path class="cell" d="M225 152V192"/>
-  <text x="91" y="177" text-anchor="middle">41 to 53</text>
-  <text class="b" x="180" y="177" text-anchor="middle">54 to 66</text>
-  <text x="269" y="177" text-anchor="middle">67 to 80</text>
+  <text x="91" y="177" text-anchor="middle">10 to 12</text>
+  <text class="b" x="180" y="177" text-anchor="middle">13 to 15</text>
+  <text x="269" y="177" text-anchor="middle">16 to 18</text>
   <rect class="steel" x="138" y="155" width="83" height="34" rx="3"/>
   <circle class="dot" cx="22" cy="172" r="11"/>
   <text class="dott" x="22" y="177" text-anchor="middle">2</text>
@@ -73,23 +73,24 @@
   <rect class="box" x="46" y="242" width="268" height="40" rx="4"/>
   <path class="cell" d="M135 242V282"/>
   <path class="cell" d="M225 242V282"/>
-  <text x="91" y="267" text-anchor="middle">54 … 61</text>
-  <text class="b" x="180" y="267" text-anchor="middle">62</text>
-  <text x="269" y="267" text-anchor="middle">63 … 66</text>
+  <text x="91" y="267" text-anchor="middle">13</text>
+  <text class="b" x="180" y="267" text-anchor="middle">14</text>
+  <text x="269" y="267" text-anchor="middle">15</text>
   <rect class="steel" x="138" y="245" width="83" height="34" rx="3"/>
   <circle class="dot" cx="22" cy="262" r="11"/>
   <text class="dott" x="22" y="267" text-anchor="middle">3</text>
   <text class="m" x="46" y="228"></text>
   <text class="m" x="192" y="222">one leaf page of nine</text>
-  <text class="m" x="192" y="318">leaves are linked</text>
+  <text class="m" x="46" y="302">leaves are linked</text>
+  <text class="m" x="192" y="326">points to the row</text>
   <path class="steel" d="M180 282V342" marker-end="url(#s)"/>
   <!-- table page -->
   <rect class="box" x="46" y="344" width="268" height="40" rx="4"/>
-  <text x="58" y="369">Table page: the row for 62</text>
+  <text x="58" y="369">Table page: the row for 14</text>
   <circle class="dot" cx="22" cy="364" r="11"/>
   <text class="dott" x="22" y="369" text-anchor="middle">4</text>
   <!-- note -->
   <text x="20" y="416">Four pages read, of thirteen index</text>
   <text x="20" y="435">pages and the whole table.</text>
-  <text class="m" x="20" y="460">Illustrative: 3 entries a page, not hundreds.</text>
+  <text class="m" x="20" y="460">Illustrative: 3 entries a page, so 27 keys.</text>
 </svg>

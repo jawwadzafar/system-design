@@ -46,9 +46,10 @@ finds it again.
 **Keeping.** A **write** is any change: an insert, an update, a delete. A
 **commit** is the moment the database tells you a change is permanent. The
 manual of PostgreSQL, a widely used open-source relational database, states
-the promise: data recorded by a committed transaction must be stored
-somewhere that survives a power cut, a crash of the operating system and
-hardware failure, short of losing the storage itself.
+the promise: data recorded by a committed transaction (a group of changes
+committed together) should be stored somewhere that survives a power cut, a
+crash of the operating system and hardware failure, short of losing the
+storage itself.
 
 **Finding.** A **read** is a query that fetches rows. With no preparation,
 finding one row means reading every row of the table, a **full table
@@ -58,8 +59,7 @@ might read megabytes to find a single 8-byte number.
 
 An index avoids the scan. It is a separate structure that holds a sorted
 copy of the indexed values, each with a reference to its row. PostgreSQL's
-manual and Markus Winand, who wrote the free web guide "Use The Index,
-Luke", both compare it to the index at the back of a book.
+manual compares it to the index at the back of a book.
 
 ![A database as three parts on disk. The log holds every change in order and is forced to disk first. The table pages hold the rows. The index pages hold sorted keys that point to rows. One write goes to all three. A read goes through the index to the table.](../assets/how-databases-work/three-parts.svg)
 
@@ -90,9 +90,11 @@ architecture by Joseph Hellerstein, Michael Stonebraker and James Hamilton
 adds the rule for commit: the commit's own log record is flushed before the
 commit returns.
 
-So at commit only the log is flushed. The changed data reaches the data
-files later. If the machine crashes first, the database reads the log when
-it restarts and redoes the changes the data files missed.
+So at commit only the log is flushed. The change itself is made to a copy
+of the page that the database holds in memory, and reads are answered from
+that copy. The data files on disk catch up later. If the machine crashes
+first, the database reads the log when it restarts and redoes the changes
+the data files missed.
 
 PostgreSQL's manual says why this is cheaper. The log is written in order,
 the cheap case from the one-machine page, and one flush can commit many
@@ -102,7 +104,7 @@ From time to time PostgreSQL does a **checkpoint**: it flushes every
 changed page to the data files and marks the point in the log. Recovery
 starts from the latest checkpoint, and older log can be reused.
 
-![The write path in three steps. One: a record of the change is added to the end of the log. Two: the log is flushed to disk, and only then does the database reply that the change is committed. Three, later: a checkpoint writes the changed page to the data files. After a crash, the log is replayed from the last checkpoint.](../assets/how-databases-work/write-path.svg)
+![The write path in three steps. One: a record of the change is added to the end of the log. Two: the log is flushed to disk, and only then does the database reply that the change is committed. Three, later: a checkpoint writes the changed page from memory to the data files. After a crash, the log is replayed from the last checkpoint.](../assets/how-databases-work/write-path.svg)
 
 *The write path. The reply waits for step 2 and not for step 3.*
 
@@ -111,7 +113,7 @@ step on the path, on transactions, takes that up.
 
 ### Data is kept in fixed-size pages
 
-Tables and indexes are stored as **pages**: blocks of one fixed size. A
+Tables and indexes are stored as **pages**: pieces of one fixed size. A
 PostgreSQL page is usually 8 kB.
 
 PostgreSQL's manual says disk sectors are commonly 512 bytes, so its page
@@ -125,22 +127,22 @@ after a checkpoint.
 The usual index is a **B-tree**. PostgreSQL's manual describes its shape.
 The bottom level is **leaf pages**: index entries in sorted order, each
 pointing to a table row. Each page above holds entries that point to pages
-one level down. The single page at the top is the **root**. Winand adds
-that the tree is balanced: every leaf is the same distance from the root.
+one level down. The single page at the top is the **root**. Alex Petrov, a
+committer on the Cassandra database, said in a 2018 talk that the tree
+balances itself: every leaf is the same distance from the root.
 
 A lookup starts at the root, picks the entry whose range covers the value
 wanted, follows it down, and repeats until it reaches a leaf. Then it
 fetches the row from the table.
 
-![A B-tree lookup for the key 62. The root page holds the ranges 1 to 40, 41 to 80 and 81 to 120; the lookup follows 41 to 80. The middle page holds 41 to 53, 54 to 66 and 67 to 80; the lookup follows 54 to 66. The leaf page holds the sorted keys 54 to 66 and the entry for 62 points to a row in a table page. Four pages are read and numbered: root, one middle page of three, one leaf page of nine, and the table page. Leaf pages are linked to their neighbours.](../assets/how-databases-work/btree-lookup.svg)
+![A B-tree lookup for the key 14, in a tree of 27 keys with three entries on every page. The root page holds the ranges 1 to 9, 10 to 18 and 19 to 27; the lookup follows 10 to 18. The middle page holds 10 to 12, 13 to 15 and 16 to 18; the lookup follows 13 to 15. The leaf page holds the keys 13, 14 and 15, and the entry for 14 points to a row in a table page. Four pages are read and numbered: root, one middle page of three, one leaf page of nine, and the table page. Leaf pages are linked to their neighbours.](../assets/how-databases-work/btree-lookup.svg)
 
 *One page read per level, then the table page. Illustrative keys.*
 
-The number of pages read is the depth of the tree, and the depth is small
-because each page points to many pages below it. We call that number the
-**fan-out**. Winand says databases put as many entries as they can in each
-page, often hundreds, and that each new level multiplies the entries an
-index can hold.
+The number of index pages read is the depth of the tree, and the depth is
+small because each page points to many pages below it. That number is the
+**fan-out**. Petrov says the tree's height is a logarithm of the number of
+keys, and is the number of disk transfers a lookup needs.
 
 Suppose each page holds 100 entries. One level reaches 100 rows. Two reach
 100 × 100 = 10,000. Three reach 10,000 × 100 = 1,000,000. Four reach
@@ -149,6 +151,10 @@ levels deep. In PostgreSQL, where the table is stored apart from its
 indexes, a lookup reads four index pages and one table page: five page
 reads, against a scan of the whole table.
 
+For any other size, keep multiplying until the reach is at least the row
+count. Five million rows are more than three levels reach, so they also
+need four.
+
 A **range scan** (all orders from last week, say) is cheap as well. The
 entries are sorted and each leaf is linked to its neighbours, so after one
 trip down the tree the scan walks along the leaves. SQLite's documentation
@@ -156,23 +162,25 @@ notes that the next entry is often on the same page.
 
 ### The other design defers the sorting
 
-A B-tree changes pages in place: each write must find its leaf. The
-**log-structured merge tree** (LSM tree) defers that work and does it in
-batches. Bigtable, Google's storage system, described one in a 2006 paper.
+A B-tree changes pages in place: each write must find its leaf. The other
+main design for keeping data sorted by key, the **log-structured merge
+tree** (LSM tree), defers that work and does it in batches. Bigtable,
+Google's storage system, described one in a 2006 paper.
 
-A write goes to a log, then into a sorted table in memory. When that table
+A write goes to a log, then into a sorted buffer in memory. When the buffer
 reaches a set size it is written out as one sorted file, which is never
 changed again. So the same key can have versions in several files, and a
 delete is written as a marker. A read must look in memory and in the files
-and merge what it finds. In the background, **compaction** merges files
-into fewer, larger ones and drops the versions that newer ones replaced.
+and merge what it finds, newer versions hiding older ones. In the
+background, **compaction** merges files into fewer, larger ones and drops
+the versions that newer ones replaced.
 
-![A log-structured merge tree. A write goes to the log and into a sorted table in memory. When the table is full it is flushed as a new sorted file on disk, which is never changed. Compaction merges several files into one larger file in the background. A read checks memory and then the files, and merges what it finds.](../assets/how-databases-work/lsm-tree.svg)
+![A log-structured merge tree. A write goes to the log and into a sorted buffer in memory. When the buffer is full it is written out as a new sorted file on disk, which is never changed. Compaction merges several files into fewer, larger ones in the background. A read checks memory and then the files, and merges what it finds.](../assets/how-databases-work/lsm-tree.svg)
 
 *Sort in memory, write whole files, merge later.*
 
-Alex Petrov, a committer on the Cassandra database, said in a 2018 talk
-what this buys: the LSM tree's writes need no random disk access.
+Petrov says what this buys: the LSM tree's writes need no random disk
+access.
 
 ### The planner chooses between the index and the table
 
@@ -186,9 +194,9 @@ example table of 10,000 rows, a query matching 7,000 rows scans the table;
 one matching 100 rows, or one row, uses the index.
 
 The planner estimates how many rows will match from statistics that
-PostgreSQL gathers by sampling the table. The manual calls them "always
-approximate even when freshly updated". A wrong estimate gives a wrong
-plan, with no change to your query.
+PostgreSQL's `ANALYZE` command gathers by sampling the table. The manual
+calls them "always approximate even when freshly updated". A wrong estimate
+gives a wrong plan, with no change to your query.
 
 ## What it costs
 
@@ -196,15 +204,14 @@ This page makes no choice of database.
 [Relational, document or key-value: which database?](../decisions/which-database.md)
 does that. These are the costs built into the mechanism.
 
-- **Every index is updated on every write.** PostgreSQL's manual says
-  indexes add overhead to every change of the table, and that seldom-used
-  ones should be removed. Winand calls the number of indexes the most
-  dominant factor in insert performance. A new table row can go in any
-  block with room; an index entry belongs in one specific leaf, which must
-  be found and may have to split.
+- **Every index must be kept in step with the table.** PostgreSQL's manual
+  says this adds overhead to changes of the table, and that seldom-used
+  ones should be removed. The manual also says a table row can be stored in
+  any page, while an index entry that does not fit its leaf forces the page
+  to split. Petrov: the write must first find that leaf.
 - **An index takes space.** Its pages are also kept partly empty: the MySQL
-  manual says InnoDB's are between half and fifteen sixteenths full when
-  rows arrive in random order.
+  manual says pages of InnoDB, MySQL's default storage engine, are between
+  half and fifteen sixteenths full when rows arrive in random order.
 - **Safety costs a flush.** PostgreSQL and InnoDB both let you commit
   without waiting for it. With InnoDB's two relaxed settings, a crash can
   lose up to about a second of transactions.
@@ -217,36 +224,34 @@ Each is a default or a documented example, not a measurement of ours.
 
 - **Page size.** PostgreSQL: usually 8 kB. SQLite: 4,096 bytes by default.
   InnoDB: 16 KB by default.
-- **Depth.** Winand: real indexes with millions of records have a depth of
-  four or five, and six is hardly ever seen. He names no engine or page
-  size. Our four levels rest on the supposed 100 entries a page.
+- **Depth.** No source we could check gives one. Our four levels rest on
+  the supposed 100 entries a page.
 - **Index or scan.** In the PostgreSQL manual's example, scanning a table
-  of 345 pages and 10,000 rows is costed at (345 × 1.0) + (10,000 × 0.01)
-  = 345 + 100 = 445 units. Fetching one row through the index is costed at
-  8.30. The units are estimated page fetches, not time.
+  of 345 pages and 10,000 rows is costed at 1.0 for each page and 0.01 for
+  each row: (345 × 1.0) + (10,000 × 0.01) = 345 + 100 = 445 units. Fetching
+  one row through the index is costed at 8.30. The units are arbitrary, set
+  so that one page read in order costs 1.0; they are not time.
 - **Compaction.** The tuning guide of RocksDB, an LSM storage engine from
   Meta, works one example and arrives at about 33 bytes written to storage
-  for each byte written to the database: 1 + 2 + 10 + 10 + 10 = 33. It
-  illustrates one configuration.
+  for each byte written to the database. It illustrates one configuration.
 
-**No trustworthy number.** No engine's documentation that we read gives a
-B-tree depth for a row count, and the parts of PostgreSQL's that we read
+**No trustworthy number.** The parts of PostgreSQL's manual that we read
 do not say how many entries a page holds. We found no measured, dated
 comparison of B-tree and LSM write cost on current hardware.
 
 ## How it fails
 
-**The plan changes and nothing else does.** On 24 October 2020 GitLab.com,
-a code hosting service, was degraded for 69 minutes for most of its
-services. Its own incident report says an automatic job rebuilt an index
-and swapped it in, which left statistics missing for that index and made
-every query that used it very inefficient. Running the statistics again on
-the table changed the query plan.
+**The plan changes and the query does not.** On 24 October 2020
+GitLab.com, a code hosting service, was degraded for 69 minutes for most of
+its services. Its own incident report says an automatic job rebuilt an
+index on an expression and swapped it in, which left statistics missing for
+that index and made every query that used it very inefficient. Running the
+statistics again on the table changed the query plan.
 
-Neon, a cloud database service, describes the same mechanism in its own
-post-mortem of 16 May 2025. A scheduled query against a table of tens of
-millions of rows changed plan in one region, and began scanning millions
-of pages to return a couple of thousand rows. The database's processors
+Neon, a cloud database service, describes a like failure in its
+post-mortem of an outage on 16 May 2025. A scheduled query against a table
+of tens of millions of rows changed plan in one region, and began scanning
+millions of pages for a few thousand rows. The database's processors
 saturated. Running `ANALYZE`, the command that refreshes the statistics,
 restored the plan.
 
@@ -259,30 +264,33 @@ PostgreSQL's manual warns that the planner will hardly use an index to pick
 1 row of 100. We read no first-party account of an outage from an index
 that was never created.
 
-**The index is used and the query is still slow.** Winand's account: a
-range scan that matches many entries makes one visit to the table for each,
-scattered across many blocks. Rebuilding the index does not help.
+**The index is used and the query is still slow.** PostgreSQL's manual:
+matching index entries sit close together, but the rows they point to can
+be anywhere in the table, so fetching many of them is a lot of random
+access.
 
 **Compaction falls behind.** RocksDB's documentation says that when
 flushing or compaction cannot keep up with writes, the engine deliberately
 slows or stops them, because otherwise space and read cost would grow
 without limit. Discord, a chat service, wrote in 2023 that its Cassandra
-database was prone to falling behind on compactions: reads cost more, and
-it took nodes out of service in turn to let them catch up. We found no
+database often fell behind on compaction: reads cost more, and it took
+servers out of service in turn to let them catch up. We found no
 post-mortem of a single dated stall.
 
 **The disk says "flushed" and has not.** PostgreSQL's manual warns that
 many solid-state drives do not honour a flush command by default. Around
 2018 the PostgreSQL project found that `fsync` errors on Linux and other
-systems were not reported the way it had assumed. PostgreSQL now panics,
-stopping the server, when an `fsync` fails. We found no incident report in
+systems were not reported the way it had assumed. By default PostgreSQL
+now crashes on purpose when a flush of a data file fails, and recovers from
+its log. We found no incident report in
 which the log itself was the cause.
 
 ## Going deeper
 
 **You cannot have all three.** Petrov passes on a conjecture from database
 researchers: a store can be tuned for cheap reads, cheap updates or low
-space overhead, and bounding two sets a floor on the third. RocksDB's guide names the same
+memory overhead, and setting a limit on two of them sets a floor under the
+third. RocksDB's guide names the same
 three as read, write and space **amplification**, and calls compaction the
 control that trades among them.
 
@@ -317,11 +325,11 @@ fast. Each one must be kept up to date on every write.
 </details>
 
 <details>
-<summary>2. A table will hold 10 billion rows. Suppose 100 index entries fit on a page and the table is stored apart from the index. How many page reads does one lookup by an indexed key cost?</summary>
+<summary>2. A table will hold 3 billion rows. Suppose 100 index entries fit on a page and the table is stored apart from the index. How many page reads does one lookup by an indexed key cost?</summary>
 
-Four levels reach 100,000,000 rows. Five reach 100,000,000 × 100 =
-10,000,000,000. So a lookup reads five index pages and one table page:
-six.
+Four levels reach 100,000,000 rows, which is too few. Five reach
+100,000,000 × 100 = 10,000,000,000, which is enough. So a lookup reads
+five index pages and one table page: six.
 
 </details>
 
@@ -329,18 +337,14 @@ six.
 <summary>3. On a Sunday with no deploy, a database's processors go to 100% and one query that took milliseconds starts timing out. What do you suspect and check?</summary>
 
 The planner has changed that query's plan, because its statistics are
-stale or missing. Look at the plan the query now gets. Refresh the
-statistics, in PostgreSQL with `ANALYZE`, and see whether the plan
-returns.
+stale or missing. Look at the plan the query now gets, which PostgreSQL's
+`EXPLAIN` command shows. Refresh the statistics with `ANALYZE`, and see
+whether the plan returns.
 
 </details>
 
 ## Read or watch next
 
-- **Markus Winand, "Anatomy of an SQL Index"** (three short pages). The
-  leaf chain, the tree, and why an indexed query can still be slow. We
-  read the prose; its figures were not seen.
-  [Read](https://use-the-index-luke.com/sql/anatomy)
 - **SQLite, "Query Planning"** (one long page). From full scan to index,
   with one running example. We read part.
   [Read](https://www.sqlite.org/queryplanner.html)
@@ -369,47 +373,56 @@ manual" means the documentation served at the `current` address in December
 | PostgreSQL manual, [Asynchronous Commit](https://www.postgresql.org/docs/current/wal-async-commit.html), version 19, 2026 | partial read: from the start to the comparison with turning `fsync` off | Committing without waiting for the flush |
 | PostgreSQL manual, [WAL Configuration](https://www.postgresql.org/docs/current/wal-configuration.html), version 19, 2026 | partial read: the first six paragraphs | Checkpoints; recovery from the latest one; the full page copy after a checkpoint |
 | PostgreSQL manual, [Indexes: Introduction](https://www.postgresql.org/docs/current/indexes-intro.html), version 19, 2026 | full text read | The scan without an index; the book comparison; overhead on every change; removing seldom-used indexes |
-| PostgreSQL manual, [B-Tree Indexes](https://www.postgresql.org/docs/current/btree.html), version 19, 2026 | partial read: "B-Tree Structure" in full, most of the two sections after it | Leaf and internal pages; pages linked to neighbours |
-| PostgreSQL manual, [Database Page Layout](https://www.postgresql.org/docs/current/storage-page-layout.html), version 19, 2026 | partial read: the overall layout, not the row layout | Fixed-size pages, usually 8 kB |
-| PostgreSQL manual, [Using EXPLAIN](https://www.postgresql.org/docs/current/using-explain.html), version 19, 2026 | partial read: the introduction and the basics, through the single-row index scan | Estimated cost and the cheapest plan; the 445 and 8.30 figures; 7,000, 100 and one row; index fetches costing more than reading in order |
-| PostgreSQL manual, [Statistics Used by the Planner](https://www.postgresql.org/docs/current/planner-stats.html), version 19, 2026 | partial read: single-column statistics up to the first example | Statistics from a sample; the quotation |
-| PostgreSQL manual, [Index-Only Scans and Covering Indexes](https://www.postgresql.org/docs/current/indexes-index-only-scans.html), version 19, 2026 | partial read: the first two paragraphs and the two restrictions | The table kept apart from every index |
+| PostgreSQL manual, [B-Tree Indexes](https://www.postgresql.org/docs/current/btree.html), version 19, 2026 | partial read: "B-Tree Structure" in full, most of the two sections after it | Leaf and internal pages; pages linked to neighbours; a full leaf splitting |
+| PostgreSQL manual, [Database Page Layout](https://www.postgresql.org/docs/current/storage-page-layout.html), version 19, 2026 | partial read: the overall layout, not the row layout | Fixed-size pages, usually 8 kB; a row stored in any page |
+| PostgreSQL manual, [Using EXPLAIN](https://www.postgresql.org/docs/current/using-explain.html), version 19, 2026 | partial read: the introduction and the basics, through the single-row index scan | What `EXPLAIN` shows; estimated cost and the cheapest plan; statistics from a sample; the 445 and 8.30 figures and their units; 7,000, 100 and one row; index fetches costing more than reading in order |
+| PostgreSQL manual, [Statistics Used by the Planner](https://www.postgresql.org/docs/current/planner-stats.html), version 19, 2026 | partial read: single-column statistics up to the first example | `ANALYZE` gathering the statistics; the quotation |
+| PostgreSQL manual, [Index-Only Scans and Covering Indexes](https://www.postgresql.org/docs/current/indexes-index-only-scans.html), version 19, 2026 | partial read: the first two paragraphs and the two restrictions | The table kept apart from every index; index entries close together and their rows anywhere in the table |
 | PostgreSQL manual, [Examining Index Usage](https://www.postgresql.org/docs/current/indexes-examine.html), version 19, 2026 | partial read: bullets matched by keyword | Small test data: 1 row of 100 |
-| SQLite, [Database File Format](https://www.sqlite.org/fileformat2.html), read 2026 | partial read: the opening of the section on pages, and the start of the section on b-tree pages | The 4,096 byte default page |
+| SQLite, [Architecture of SQLite](https://www.sqlite.org/arch.html), read 2026 | partial read: the overview and the B-tree and page cache sections | The 4,096 byte default page |
 | SQLite, [Atomic Commit In SQLite](https://www.sqlite.org/atomiccommit.html), read 2026 | partial read: hardware assumptions, six sections of the single-file commit, and incomplete disk flushes | A flush taking a lot of time (the quotation) |
 | SQLite, [Query Planning](https://www.sqlite.org/queryplanner.html), updated March 2026 | partial read: the overview, four sections on lookups, covering indexes and section 4 | The full table scan and its 7 million row example; SQL saying what and not how; the next entry on the same page |
 | MySQL 8.4 manual, [The Physical Structure of an InnoDB Index](https://dev.mysql.com/doc/refman/8.4/en/innodb-physical-structure.html) | full text read | The 16 KB default page; how full pages are kept |
 | MySQL 8.4 manual, [Clustered and Secondary Indexes](https://dev.mysql.com/doc/refman/8.4/en/innodb-index-types.html) | full text read | Rows in the leaves of the primary key's tree; the second lookup |
 | MySQL 8.4 manual, [InnoDB Startup Options and System Variables](https://dev.mysql.com/doc/refman/8.4/en/innodb-parameters.html) | partial read: the one entry on flushing the log at commit | About a second of transactions lost with the two relaxed settings |
-| Markus Winand, [Use The Index, Luke](https://use-the-index-luke.com/sql/anatomy), read 2026 | partial read: the prose of five pages (anatomy, leaf nodes, the tree, slow indexes, insert); figures not seen | An index as a redundant structure; the book comparison; the balanced tree; entries per page and what a level adds; depth of four or five; the slow indexed range scan; indexes and insert cost |
+| Markus Winand, Use The Index, Luke (a web guide to SQL indexes) | could not access: the site's robots file refuses AI clients; text fetched before that was noticed supports nothing | Nothing |
 | Hellerstein, Stonebraker and Hamilton, [Architecture of a Database System](https://perspectives.mvdirona.com/content/binary/ArchitectureOfDatabaseSystem.pdf), 2007, the copy on a co-author's site | partial read: about 40 lines on the log manager and the paragraph on column stores, of 119 pages | The commit rule; the log's part in undoing unfinished work; column layout |
 | Chang and others, [Bigtable: A Distributed Storage System for Structured Data](https://static.googleusercontent.com/media/research.google.com/en//archive/bigtable-osdi06.pdf), 2006, Google's copy | partial read: the file format in section 4, sections 5.3 and 5.4, and part of section 6 | The log-structured write and read path; files never changed; delete markers; compaction |
 | O'Neil, Cheng, Gawlick and O'Neil, "The Log-Structured Merge-Tree", written 1995, the first author's own copy | partial read: the abstract, the start of the introduction and the opening of section 2 | Deferring and batching index changes; the argument from disk cost; lookups losing efficiency in some cases |
 | RocksDB wiki, [RocksDB Tuning Guide](https://github.com/facebook/rocksdb/wiki/RocksDB-Tuning-Guide), read 2026 | partial read: amplification factors and the worked example | The three amplification factors; compaction as the control; the figure of about 33 |
 | RocksDB wiki, [Write Stalls](https://github.com/facebook/rocksdb/wiki/Write-Stalls), read 2026 | partial read: the introduction, causes, and non-blocking writes | Writes slowed or stopped when compaction falls behind, and why |
-| Alex Petrov, [Algorithms Behind Modern Storage Systems](https://www.infoq.com/presentations/storage-algorithms/), QCon San Francisco, 2018 | partial read: parts of the official transcript; video not watched | A write must find its page in a B-tree; no random disk access on an LSM write; versions of a key in several files and merging on read; the three-way trade |
-| GitLab, [2020-10-24: Increased backend errors](https://gitlab.com/gitlab-com/gl-infra/production/-/work_items/2885), 2020 | partial read: the summary, the timeline and the review summary | The GitLab.com incident |
+| Alex Petrov, [Algorithms Behind Modern Storage Systems](https://www.infoq.com/presentations/storage-algorithms/), QCon San Francisco, 2018 | partial read: the official transcript's sections on on-disk structures, LSM trees, B-trees and the closing trade-off (fact checker, round 1); video not watched | The self-balancing tree; fan-out; height as a logarithm and as disk transfers; changed pages held in memory before they reach disk; a write must find its leaf; no random disk access on an LSM write; versions of a key in several files, and merging on read; the conjecture about reads, updates and memory |
+| GitLab, [2020-10-24: Increased backend errors](https://gitlab.com/gitlab-com/gl-infra/production/-/work_items/2885), 2020 | full text read of the issue body; comments not read (fact checker, round 1) | The GitLab.com incident |
 | Bojin and Sherman, Neon, [Delayed Start Compute Operations: Triggering Event](https://neon.com/blog/delayed-start-compute-operations-triggering-event), 2025 | partial read: the summary, architecture, chain of events and the first two remedies | The Neon incident |
-| Bo Ingram, Discord, [How Discord Stores Trillions of Messages](https://discord.com/blog/how-discord-stores-trillions-of-messages), 2023 | full text read for the earlier page on choosing a database; the passage on compactions reread for this page | Falling behind on compactions |
-| PostgreSQL wiki, [Fsync Errors](https://wiki.postgresql.org/wiki/Fsync_Errors), undated | partial read: the introduction, current status and closing history | The 2018 finding; the server now panics on a failed `fsync` |
+| Bo Ingram, Discord, [How Discord Stores Trillions of Messages](https://discord.com/blog/how-discord-stores-trillions-of-messages), 2023 | partial read: the passage on compactions (read in full for the earlier page on choosing a database) | Falling behind on compactions |
+| PostgreSQL wiki, [Fsync Errors](https://wiki.postgresql.org/wiki/Fsync_Errors), last edited 2023 | partial read: the introduction, current status and closing history | The 2018 finding |
+| PostgreSQL manual, [Error Handling](https://www.postgresql.org/docs/current/runtime-config-error-handling.html), version 19, 2026 | partial read: the entry on `data_sync_retry` (fact checker, round 1) | The server crashing on a failed flush, and recovering from its log |
 
 **Our own reasoning, not taken from a source:**
 
 - The sentence that a database is a log plus structures for reading, and
   the general form "every structure that speeds a read is paid for on each
-  write". The sources say it of indexes and of compaction separately.
+  write". The sources say it of indexes and of compaction; Petrov's
+  conjecture, under Going deeper, is the nearest general statement.
 - The plain definitions of write, read, commit and flush, and setting the
   flush problem out as two bad options. The facts in it are the manuals'.
 - Tying the log's sequential writes to the one-machine page.
-- The word "fan-out". Petrov's word is branching factor.
-- The supposed 100 entries a page, the arithmetic from it, the five and
-  six page reads, and the second self-check answer.
-- The picture of the lookup for key 62, and its keys.
+- That reads are answered from the copy of a page in memory. Petrov says
+  changes are held in memory before they reach disk; the rest is our
+  inference, since the data files are behind until a checkpoint.
+- The supposed 100 entries a page, the arithmetic from it, the rule for
+  sizes between two levels, the five and six page reads, and the second
+  self-check answer.
+- The name "torn page" for what the manual calls a partial page write.
+- That a wrong estimate gives a wrong plan with no change to the query.
+- The picture of the lookup for key 14, and its keys.
 - The summary of how a plan change shows, and the third self-check answer,
   drawn from the two incidents.
 - "Take the mechanism, and measure before believing a ranking."
 
-We could not open Douglas Comer's 1979 survey of B-trees. Two books often
+We could not open Douglas Comer's 1979 survey of B-trees, or Markus
+Winand's web guide "Use The Index, Luke", whose robots file refuses AI
+clients. Two books often
 recommended on this subject, by Alex Petrov and by Martin Kleppmann, were
 not opened, and nothing here rests on them. The research notes for this
 page are kept in the project repository.
