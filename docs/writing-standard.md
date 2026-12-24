@@ -9,20 +9,90 @@ reviewers check against it.
 the rest of the page giving the reader what they need to trust it, change it
 when their situation differs, and notice when it is going wrong.
 
-## Page types
+## The reader and the path
 
-| Type | Purpose | Length |
-|---|---|---|
-| **Decision** | Settles one design question | About 10 minutes: 1,700 to 2,300 words |
-| **Drill** | The reader designs something, then compares with a worked answer | 15 to 25 minutes |
-| **Reference** | Numbers and definitions other pages link to | As short as possible |
+The reader is an experienced engineer who has built and run real systems and
+now wants to learn system design properly, from the foundation to the end.
+They know how to program, what a client, a server, a request and a database
+are, and how to deploy something. They have not studied system design: do not
+assume replication, consistency models, queues, any product or any acronym
+until the path has taught it.
+
+Loadbearing is one ordered path (see [topic-map.md](topic-map.md)). A page may
+assume every page before it on the path and nothing after it. A term taught
+earlier is used freely, with a link the first time. A term from a later page
+is explained in a sentence where it is used.
+
+## Page formats
+
+Each stage of the path has a format. The format fixes the headings, so a
+reader always knows where things are.
+
+| Format | Stage | Purpose | Words |
+|---|---|---|---|
+| **Foundation** | 1 | Teaches an idea and a way of working: what design is, a method, how to write and draw | 1,700 to 2,600 |
+| **Building block** | 2 | Explains how one part works, from first principles | 1,900 to 2,800 |
+| **Decision** | 3 and 4 | Settles one design question or strategy | 1,700 to 2,300 |
+| **Case study** | 5 | The reader designs a system, then compares with a worked answer | 2,400 to 4,200 |
 
 Word counts are of the prose a reader reads above "Sources": they exclude the
-source ledger, code blocks, diagram source, image alt text and link addresses. Reading time is counted at 200 words a
-minute, because the material is technical and read on a phone. The `minutes`
-field is the word count divided by 200, rounded; it is not chosen by the writer.
-The exemplar came out at about 2,290 words and 11 minutes. The budgets below
-were adjusted to what it needed, and no further.
+source ledger, code blocks, diagram source, image alt text and link addresses.
+Reading time is counted at 200 words a minute. The `minutes` field is the word
+count divided by 200, rounded; it is not chosen by the writer.
+
+### What every page has, whatever its format
+
+- **A first section you can stop at**, of at most 100 words: the answer, the
+  idea or the brief.
+- **Check yourself**: three questions with hidden answers, which test use of
+  the page and not recall.
+- **`learned`** in the front matter: exactly three things the reader can now
+  do, each starting with a verb and at most 22 words. The site shows them at
+  the end of the page as "What you can do now". Each must be testable by one
+  of the self-check questions or by doing it on paper. This is how a reader
+  knows what they learned.
+- **What comes next** is not written on the page. The site adds the next step
+  on the path from `content/topic-map.json`, and names any step in between
+  that is not written yet. "Read or watch next" is for outside sources only.
+- **Sources**: the ledger, as below.
+- Exactly three `<details>` blocks (the self-check answers).
+
+### Anatomy of a foundation page
+
+| # | Section | Job | Budget |
+|---|---|---|---|
+| 1 | **The short version** | The idea in a few sentences | At most 100 words |
+| 2 | **Why this matters** | What goes wrong without it, with a real case if one is sourced | 150 to 350 words |
+| 3 | **The idea** | The concept, built up from what the reader already does as an engineer. One picture | 300 to 600 words |
+| 4 | **How to do it** | The method as steps a reader can follow tomorrow, with the artefact it produces | 400 to 700 words |
+| 5 | **A worked example** | One small system carried through the steps, with real numbers | 300 to 600 words |
+| 6 | **Where it goes wrong** | The usual mistakes, and how to notice each | 150 to 350 words |
+| 7 | **Check yourself** | Three questions | Under 200 words |
+| 8 | **Read or watch next** | Three to five outside picks | Under 150 words |
+| 9 | **Sources** | The ledger | No limit |
+
+The foundation pages share one running example, a small system introduced on
+page one, so the reader sees the same design captured, estimated, written and
+drawn.
+
+### Anatomy of a building block page
+
+| # | Section | Job | Budget |
+|---|---|---|---|
+| 1 | **The short version** | What the part is and the one property to remember | At most 100 words |
+| 2 | **Before you read** | Up to three earlier steps, each with the one fact needed | Under 60 words |
+| 3 | **In plain words** | What it is and the problem it exists to solve. One small picture | 150 to 300 words |
+| 4 | **How it works** | The mechanism from first principles, step by step, with pictures. Why it behaves as it does | 600 to 1,000 words |
+| 5 | **What it costs** | What you give up by using it | 150 to 250 words |
+| 6 | **Rough numbers** | Orders of magnitude, each sourced and dated, and what they imply | 150 to 250 words |
+| 7 | **How it fails** | Failure modes and how each shows itself. A real incident if one is sourced | 250 to 450 words |
+| 8 | **Going deeper** | The subtleties and the open arguments | 200 to 400 words |
+| 9 | **Check yourself** | Three questions | Under 200 words |
+| 10 | **Read or watch next** | Three to five outside picks | Under 150 words |
+| 11 | **Sources** | The ledger | No limit |
+
+A building block page explains; it does not decide. Where a choice appears, it
+names the later decision page in words and moves on.
 
 ## Anatomy of a decision page
 
@@ -44,18 +114,18 @@ things are, and can jump.
 | 10 | **Read or watch next** | Three to five picks, each with time cost and what you get | Under 150 words |
 | 11 | **Sources** | The ledger: every source and how it was accessed | No limit |
 
-Sections 1 to 7 are the page for the reader with basics. Section 8 is for
-seniors. A page may leave out section 6 only if the decision has no meaningful
+"Before you read" names earlier steps on the path. Section 8 may go further
+than the path has reached. A page may leave out section 6 only if the decision has no meaningful
 numbers, and must say so.
 
-### Anatomy of a drill
+### Anatomy of a case study
 
-A drill has these fixed headings, in this order. It is 2,400 to 4,200 words.
+A case study (also called a drill) has these fixed headings, in this order.
 
 | # | Section | Job |
 |---|---|---|
 | 1 | **The brief** | What to design, with the numbers given. At most 100 words |
-| 2 | **Before you start** | The decision pages the drill leans on, as links |
+| 2 | **Before you start** | The earlier steps the case leans on, as links |
 | 3 | **Your turn** | The questions to answer on paper before reading on, and how long to spend |
 | 4 | **A worked answer** | One reasonable design, step by step: requirements, estimates, the design, each choice linked to its decision page |
 | 5 | **Where designs go wrong** | Common mistakes in this exercise, and how the design fails in production |
@@ -68,8 +138,10 @@ A worked answer is one good design, not the only one, and says so.
 
 ### Links to other pages
 
-Link to another Loadbearing page with a relative file link, `other-slug.md`
-(or `../drills/slug.md`), and only if that file exists. Mention an unwritten
+Pages live in `content/foundations`, `content/blocks`, `content/decisions`
+and `content/cases`, by format. Link to a page in the same folder as
+`other-slug.md` and to one in another folder as `../blocks/slug.md`, and only
+if that file exists. Mention an unwritten
 page in words, without a link. `python3 scripts/check-content.py` enforces
 this, the anatomy and the budgets; run it before handing a page over.
 
@@ -82,8 +154,12 @@ read it.
 ---
 title: "Should you add a cache?"
 slug: add-a-cache
-type: decision            # decision | drill | reference
-area: scaling             # an area id from content/topic-map.json
+type: decision            # foundation | building-block | decision | case-study
+stage: decisions          # the stage id from content/topic-map.json
+learned:                  # exactly three, each starts with a verb
+  - "Say when a cache is worth adding, and what to try first."
+  - "Write cache-aside with an expiry on every entry."
+  - "Work out the load on the database if the cache empties."
 summary: "One sentence for search results and link previews."
 minutes: 10
 status: draft             # draft | in-review | published

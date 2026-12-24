@@ -4,20 +4,17 @@
 
 **The decisions that hold a system up.**
 
-System design judgment for engineers short on time. One decision per page,
-about ten minutes each, written to be read on a phone: the answer first, then
-when it changes, what it costs, the numbers, how it fails, and the one or two
-sources worth your own evening.
+System design as one ordered path, for an experienced engineer who wants to
+learn it properly: how to approach and capture a design, the building blocks
+from first principles, the decisions and trade-offs, the strategies, then
+full case studies. Each step is about ten minutes, written to be read on a
+phone, and states what it rests on and how much of each source was read.
 
-Status: private and in design. One exemplar page exists:
-[Should you add a cache?](content/decisions/add-a-cache.md)
+Status: private, being written in path order.
 
-- How the project is run: [docs/](docs/README.md)
+- The path, in order: [docs/topic-map.md](docs/topic-map.md)
 - Where things stand: [docs/status.md](docs/status.md)
-- What is planned: [docs/topic-map.md](docs/topic-map.md)
-
-For the basics, see the sibling handbook
-[Zero to Prod](https://jawwadzafar.github.io/zero-to-prod/).
+- How the project is run: [docs/](docs/README.md)
 
 ## Working in this repository
 

@@ -2,12 +2,16 @@
 title: "Call it now or queue it for later?"
 slug: sync-or-async
 type: decision
-area: communication
+stage: decisions
+learned:
+  - "Decide whether a piece of work should be called directly or queued."
+  - "Say what a queue protects you from, and what it does not speed up."
+  - "Work out how long a backlog takes to clear."
 summary: "Call another part directly unless the caller can carry on without the result; queue the work when a quick 'accepted' is enough and a late result is still useful, and keep spare capacity to work off the backlog a queue builds."
 minutes: 11
-status: in-review
-fact_check: pending
-comprehension: pending
+status: published
+fact_check: pass          # round 2, 2026-12-24, reviews/sync-or-async/fact-check-2.md
+comprehension: pass       # round 1, 2026-12-24, reviews/sync-or-async/comprehension-1.md
 last_reviewed: 2026-12-24
 ---
 
@@ -228,8 +232,7 @@ overloads them next.
 GitHub, the code hosting site, described a day-long incident in 2018. It
 paused its queued jobs on purpose to protect its data. When work resumed,
 over five million notifications to other systems were waiting. About 200,000
-had outlived a time limit inside GitHub and were dropped. GitHub then raised
-the limit. GitHub says it also had to avoid overloading the systems
+had outlived a time limit inside GitHub and were dropped. GitHub raised it for a time. GitHub says it also had to avoid overloading the systems
 receiving them.
 
 *Defence:* decide in advance how old is too old for each kind of work. Then
@@ -330,14 +333,14 @@ read the transcript. We did not watch any video.
 
 | Source | Access | Used for |
 |---|---|---|
-| Amazon Builders' Library, [Avoiding insurmountable queue backlogs](https://aws.amazon.com/builders-library/avoiding-insurmountable-queue-backlogs/), 2019 | full text read | The caller is as available and fast as the queue; what the caller's errors show; double capacity to catch up in an hour; the 100 a second example; message age; dead-letter alarms; fast and backlogged modes and "can backfire"; newest first and the second queue |
+| Amazon Builders' Library, [Avoiding insurmountable queue backlogs](https://aws.amazon.com/builders-library/avoiding-insurmountable-queue-backlogs/), 2019 | full text read | The caller is as available and fast as the queue; what the caller's errors show; double capacity to catch up in an hour; the 100 a second example; message age; dead-letter alarms; fast and backlogged modes and "can backfire"; newest first and the second queue; a message is offered again until it is done |
 | Google, *Site Reliability Engineering*, [Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/), 2016 | partial read: the sections on queue management, load shedding, missing deadlines and deadline propagation, and the list item on in-flight requests | A slow call means more requests in progress; deadlines passed down the chain; newest first |
 | Microsoft, [Queue-Based Load Leveling pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling), Azure Architecture Center | full text read; diagrams not seen | Bursts; a queue that grows without limit; low and steady load; one-way channel; repeats; order; loss without saving to disk; messages that can never be processed; limiting the drain rate; sizing for average load |
 | Microsoft, [Asynchronous Request-Reply pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/async-request-reply), Azure Architecture Center | partial read: context, solution, considerations and when to use; not the example code | The 100 millisecond figure; 202, the status address and the 303 redirect; checking before accepting; polling or being told |
-| AWS Well-Architected, [Implement loosely coupled dependencies](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_prevent_interaction_failure_loosely_coupled_system.html), Reliability Pillar | full text read; one figure not seen; page marked by AWS as historical reference | A queue fits when a confirmation is enough; failures kept apart; old requests should not be processed |
+| AWS Well-Architected, [Implement loosely coupled dependencies](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_prevent_interaction_failure_loosely_coupled_system.html), Reliability Pillar | full text read; one figure not seen; page marked by AWS as historical reference | A queue fits when a confirmation is enough; failures kept apart; real-time systems drop old requests |
 | AWS Well-Architected, [Availability](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/availability.html), Reliability Pillar | full text read; formulas are images, the worked numbers were read; page marked by AWS as historical reference | Hard dependency; the 99.99% and 99.97% example |
 | AWS, [Using dead-letter queues in Amazon SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html), SQS Developer Guide | full text read | Moving a message after a set number of failed tries; allowing more than one try |
-| Microsoft, "Poison Message Handling", .NET Framework documentation (previous versions) on learn.microsoft.com | partial read by the fact checker in round 1: the opening definition only | The name "poison message" |
+| Microsoft, [Poison Message Handling](https://learn.microsoft.com/en-us/dotnet/framework/wcf/feature-details/poison-message-handling), .NET Framework documentation (WCF) | partial read by the fact checkers in rounds 1 and 2: the opening definition and the passage on causes | The name "poison message" |
 | IETF, [RFC 9110, HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.txt), 2022 | partial read: the section on 202 Accepted only | What 202 means; the work can still fail later |
 | Fred Hebert, [Queues Don't Fix Overload](https://ferd.ca/queues-don-t-fix-overload.html), 2014 | full text read; sketches not seen | Back-pressure; a queue adds no capacity; rarer and larger failures; new ways to notice failure and tell the user |
 | Marc Brooker, [Latency Sneaks Up On You](https://brooker.co.za/blog/2021/08/05/utilization.html), 2021 | full text read; graph not seen | A queue grows without limit when arrivals exceed completions |

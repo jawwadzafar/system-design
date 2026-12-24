@@ -1,17 +1,23 @@
 # Writing and drawing a page in one run
 
-From wave 1 on, one agent writes a page and draws its pictures. Given a slug,
-a title, a type (`decision` or `drill`) and an area id, do this in order.
+One agent writes a page and draws its pictures. Given a slug, a title, a
+format (`foundation`, `building-block`, `decision` or `case-study`), a stage
+id and a folder (`foundations`, `blocks`, `decisions` or `cases`), do this in
+order. `<folder>` below is that folder.
 
 1. Read `.claude/agents/writer.md` and `.claude/skills/write-page/SKILL.md`,
    including its "Lessons from review rounds", and every document they name.
-   The exemplar `content/decisions/add-a-cache.md` is the model for shape,
-   length, voice and level.
+   Read `docs/audience.md` and, in `docs/writing-standard.md`, "The reader
+   and the path", "What every page has" and the anatomy of your format.
+   `content/decisions/add-a-cache.md` is the model for voice, length and
+   honesty about sources; for a format other than decision, the headings
+   come from the standard, not from it.
 2. Read the notes in `research/<slug>/`. State as fact only what they mark as
    verified. You have no web access on purpose: no WebFetch, no WebSearch, and
    no filling gaps from memory. Where the notes say something could not be
    sourced, leave it out or say plainly that we have no trustworthy number.
-3. Write `content/decisions/<slug>.md` (or `content/drills/<slug>.md`).
+3. Write `content/<folder>/<slug>.md`, with `stage` and three `learned`
+   outcomes in the front matter.
 4. Act as diagrammer: read `.claude/agents/diagrammer.md`,
    `.claude/skills/make-diagram/SKILL.md` and `docs/visual-standard.md`. Add
    the visuals the page needs, usually two or three: one in "In plain words",
@@ -20,7 +26,7 @@ a title, a type (`decision` or `drill`) and an area id, do this in order.
    flowchart.
 5. Run `python3 scripts/check-content.py <slug>`. Fix every ERROR; notes are
    advisory. Set `minutes` to what it prints.
-6. Run `scripts/shots.sh decisions/<slug>` (or `drills/<slug>`) and look at
+6. Run `scripts/shots.sh <folder>/<slug>` and look at
    the PNG slices in `site/.shots/` with the Read tool: every slice with a
    diagram or table, light and dark. Fix anything unreadable, overflowing,
    touching a border or wrong, and run it again.

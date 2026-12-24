@@ -17,9 +17,9 @@ ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content"
 MAP = json.loads((CONTENT / "topic-map.json").read_text())
 
-FIELDS = ["title", "slug", "type", "area", "summary", "minutes", "status",
+FIELDS = ["title", "slug", "type", "stage", "learned", "summary", "minutes", "status",
           "fact_check", "comprehension", "last_reviewed"]
-STATUS = {"draft", "in-review", "approved", "published"}
+STATUS = {"draft", "in-review", "published"}
 GATE = {"pending", "pass", "fail"}
 ACCESS = ["full text read", "partial read", "transcript read", "slides read",
           "abstract only", "secondary summary", "model memory",
@@ -28,10 +28,21 @@ DECISION_SECTIONS = [
     "The short answer", "Before you read", "In plain words",
     "When to choose what", "What it costs", "Rough numbers", "How it fails",
     "Going deeper", "Check yourself", "Read or watch next", "Sources"]
-DRILL_SECTIONS = [
+FOUNDATION_SECTIONS = [
+    "The short version", "Why this matters", "The idea", "How to do it",
+    "A worked example", "Where it goes wrong", "Check yourself",
+    "Read or watch next", "Sources"]
+BLOCK_SECTIONS = [
+    "The short version", "Before you read", "In plain words", "How it works",
+    "What it costs", "Rough numbers", "How it fails", "Going deeper",
+    "Check yourself", "Read or watch next", "Sources"]
+CASE_SECTIONS = [
     "The brief", "Before you start", "Your turn", "A worked answer",
     "Where designs go wrong", "Going deeper", "Check yourself",
     "Read or watch next", "Sources"]
+SECTIONS = {"decision": DECISION_SECTIONS, "foundation": FOUNDATION_SECTIONS,
+            "building-block": BLOCK_SECTIONS, "case-study": CASE_SECTIONS}
+FOLDERS = "decisions|foundations|blocks|cases"
 # section: (minimum, maximum) words. None means no limit on that side.
 BUDGET = {
     "The short answer": (None, 100),
@@ -45,7 +56,8 @@ BUDGET = {
     "Check yourself": (None, 200),
     "Read or watch next": (None, 150),
 }
-TOTAL = {"decision": (1700, 2300), "drill": (2400, 4200)}
+TOTAL = {"decision": (1700, 2300), "foundation": (1700, 2600),
+         "building-block": (1900, 2800), "case-study": (2400, 4200)}
 AVOID = ["simply", "obviously", "of course", "basically", "leverage",
          "robust", "seamless", "blazing"]
 
@@ -55,11 +67,17 @@ def front_matter(text):
     if not m:
         return None, text
     data = {}
+    last = None
     for line in m.group(1).splitlines():
-        if ":" in line:
+        if line.startswith("  - ") and last:
+            if not isinstance(data[last], list):
+                data[last] = []
+            data[last].append(line[4:].strip().strip('"'))
+        elif ":" in line:
             key, value = line.split(":", 1)
             value = re.sub(r"\s+#.*$", "", value).strip().strip('"')
-            data[key.strip()] = value
+            last = key.strip()
+            data[last] = value
     return data, text[m.end():]
 
 
@@ -80,12 +98,12 @@ def sections(body):
 
 
 def known_slugs():
-    out = {}
-    for area in MAP["areas"]:
-        for page in area["pages"]:
-            out[page["slug"]] = ("decision", area["id"])
-    for drill in MAP["drills"]:
-        out[drill["slug"]] = ("drill", "drills")
+    """slug -> (format, stage id, folder, position on the path)."""
+    out, n = {}, 0
+    for stage in MAP["stages"]:
+        for page in stage["pages"]:
+            n += 1
+            out[page["slug"]] = (page["format"], stage["id"], page["folder"], n)
     return out
 
 
@@ -125,8 +143,14 @@ def check_page(path, verbose=False):
         errors.append("slug does not match the file name")
     if slug not in known:
         errors.append("slug is not in content/topic-map.json")
-    elif known[slug] != (kind, data["area"]):
-        errors.append(f"type and area should be {known[slug]}")
+    elif known[slug][:3] != (kind, data["stage"], path.parent.name):
+        errors.append(f"type, stage and folder should be {known[slug][:3]}")
+    learned = data["learned"] if isinstance(data["learned"], list) else []
+    if len(learned) != 3:
+        errors.append("learned needs exactly three outcomes")
+    for item in learned:
+        if len(item.split()) > 22:
+            errors.append(f"learned outcome over 22 words: {item[:40]}")
     if data["status"] not in STATUS:
         errors.append(f"unknown status {data['status']}")
     for gate in ("fact_check", "comprehension"):
@@ -146,7 +170,7 @@ def check_page(path, verbose=False):
 
     secs = sections(body)
     names = [name for name, _ in secs]
-    wanted = DECISION_SECTIONS if kind == "decision" else DRILL_SECTIONS
+    wanted = SECTIONS.get(kind, DECISION_SECTIONS)
     if names != wanted:
         errors.append(f"sections are {names}; the standard asks for {wanted}")
     total = 0
@@ -156,7 +180,7 @@ def check_page(path, verbose=False):
         words = count_words(content)
         total += words
         low, high = BUDGET.get(name, (None, None)) if kind == "decision" else (None, None)
-        if name in ("The short answer", "The brief") and words > 100:
+        if name in ("The short answer", "The short version", "The brief") and words > 100:
             errors.append(f"{name}: {words} words, over 100")
         elif high and words > high * 1.1:
             errors.append(f"{name}: {words} words, budget {low or 0} to {high}")
@@ -209,7 +233,7 @@ def check_page(path, verbose=False):
     for target in re.findall(r"(?<!!)\[[^\]]*\]\(([^)\s]+)\)", body):
         if re.match(r"https?://", target) or target.startswith("#"):
             continue
-        m = re.match(r"^(?:\./|\.\./(decisions|drills)/)?([a-z0-9-]+)\.md(#.*)?$", target)
+        m = re.match(rf"^(?:\./|\.\./({FOLDERS})/)?([a-z0-9-]+)\.md(#.*)?$", target)
         if not m:
             errors.append(f"link is neither a web address nor a page: {target}")
             continue
@@ -236,7 +260,7 @@ def check_page(path, verbose=False):
             strong += 1
     if rows and strong < 3:
         errors.append("ledger: fewer than three sources read in full or in part")
-    if kind == "decision" and len(re.findall(r"<details>", body)) != 3:
+    if len(re.findall(r"<details>", body)) != 3:
         errors.append("Check yourself needs exactly three <details> questions")
     return errors, notes
 
@@ -244,7 +268,7 @@ def check_page(path, verbose=False):
 def main():
     only = sys.argv[1] if len(sys.argv) > 1 else None
     failed = 0
-    pages = sorted(CONTENT.glob("decisions/*.md")) + sorted(CONTENT.glob("drills/*.md"))
+    pages = sorted(p for p in CONTENT.glob("*/*.md") if p.parent.name in FOLDERS.split("|"))
     if only:
         pages = [p for p in pages if p.stem == only]
         if not pages:

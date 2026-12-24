@@ -59,3 +59,19 @@ changed. Later choices are appended at the bottom, dated.
 | 2026-12-24 | The deploy workflow has only a manual trigger with a typed confirmation | Release is a single step that only the owner takes |
 | 2026-12-24 | Area ids live in `content/topic-map.json`, which the site and the checks read | One machine-readable map; `docs/topic-map.md` stays the readable plan |
 | 2026-12-24 | An official inquiry or audit counts as a source for an incident, if named as such | Raised by the fact checker on `requirements-first` (a government auditor's report on a government system). Such reports are primary, public and accountable; press reports still do not count |
+
+## Change of direction, 2026-12-24
+
+The owner gave new direction after six pages were published.
+
+| Decision | Why |
+|---|---|
+| The primary reader is the owner: an experienced engineer learning system design from the foundation to the end | Owner's instruction. Replaces "a reader with only the basics" as the level every page is written for |
+| One ordered path of 72 steps in five stages, replacing 48 separate decision pages in three waves plus drills | Owner's instruction: approach and capture first, then building blocks, then decisions, then strategies, then case studies. Caching and similar come after the blocks they rest on |
+| Foundations are taught here, not by linking to Zero to Prod | Owner's instruction: this repository is the single source of guidance |
+| Four page formats (foundation, building block, decision, case study), each with fixed headings | A method and a mechanism do not fit the decision anatomy. Strategy pages keep the decision format |
+| Every page states three things the reader can now do (`learned`), shown at the end with the next step | So a reader knows what they learned and what comes next. The next step is generated from the map, so it cannot go stale |
+| 16 new pages: 4 foundations and 12 building blocks. No page was dropped | The old map assumed the blocks were known. All 48 decisions and 8 drills keep a place |
+| Existing pages stay in `content/decisions/` and keep their text; three sit in stage 1 with the decision format | Reuse, as instructed. Their "Before you read" sections are revisited when the steps before them are written |
+| One fact check and one comprehension review per page; a second round only on a failed gate | Owner's instruction, for speed. No rounds on wording polish |
+| Pages are written strictly in path order from step 1 | Owner's instruction. The three pages already in review are finished first |

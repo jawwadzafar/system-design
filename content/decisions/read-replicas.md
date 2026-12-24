@@ -2,7 +2,11 @@
 title: "Should you add read replicas?"
 slug: read-replicas
 type: decision
-area: scaling
+stage: decisions
+learned:
+  - "Say which problem read replicas solve, and which they do not."
+  - "Choose which requests may go to a replica, given that it is always slightly behind."
+  - "Explain why a replica is not a backup."
 summary: "Add read replicas only when a tuned database still cannot answer all its reads, send them only the reads that can be slightly old, and know whether the main database could cope with the replicas gone."
 minutes: 11
 status: published

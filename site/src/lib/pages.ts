@@ -1,42 +1,50 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import map from '../../../content/topic-map.json';
 
-export type Page = CollectionEntry<'decisions'> | CollectionEntry<'drills'>;
+export type Page = CollectionEntry<'pages'>;
 
 // A page is shown only when it is published, which the content check allows
 // only with both reviews passing. LB_SHOW_DRAFTS=1 also shows pages still in
 // review, for local previews and review screenshots. Never set it in a deploy.
 const showDrafts = process.env.LB_SHOW_DRAFTS === '1';
 
-export function visible(p: Page): boolean {
-  if (p.data.status === 'published') return true;
-  return showDrafts && p.data.status !== 'draft';
+export interface Step {
+  n: number;
+  slug: string;
+  title: string;
+  format: string;
+  folder: string;
+  stage: string;
+  stageTitle: string;
+  page: Page | null; // null while the page is not written or not shown
 }
 
-export async function decisions(): Promise<Page[]> {
-  return (await getCollection('decisions')).filter(visible);
+export const stages = map.stages;
+export const total = map.stages.reduce((n, s) => n + s.pages.length, 0);
+
+// The whole path in order, each step joined to its page if one is shown.
+export async function path(): Promise<Step[]> {
+  const shown = new Map(
+    (await getCollection('pages'))
+      .filter((p) => p.data.status === 'published' || (showDrafts && p.data.status !== 'draft'))
+      .map((p) => [p.data.slug, p]),
+  );
+  let n = 0;
+  return map.stages.flatMap((stage) =>
+    stage.pages.map((p) => ({
+      n: ++n,
+      slug: p.slug,
+      title: p.title,
+      format: p.format,
+      folder: p.folder,
+      stage: stage.id,
+      stageTitle: stage.title,
+      page: shown.get(p.slug) ?? null,
+    })),
+  );
 }
 
-export async function drills(): Promise<Page[]> {
-  return (await getCollection('drills')).filter(visible);
-}
-
-export const topicMap = map;
-
-export function areaTitle(id: string): string {
-  return map.areas.find((a) => a.id === id)?.title ?? 'Drill';
-}
-
-// Published decision pages in topic-map order, for previous and next.
-export async function ordered(): Promise<Page[]> {
-  const live = new Map((await decisions()).map((p) => [p.data.slug, p]));
-  return map.areas
-    .flatMap((a) => a.pages)
-    .map((p) => live.get(p.slug))
-    .filter((p): p is Page => Boolean(p));
-}
-
-export function url(base: string, kind: string, slug: string): string {
+export function url(base: string, folder: string, slug: string): string {
   const root = base.endsWith('/') ? base : `${base}/`;
-  return `${root}${kind}/${slug}/`;
+  return `${root}${folder}/${slug}/`;
 }

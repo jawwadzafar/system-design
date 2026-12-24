@@ -2,50 +2,43 @@
 
 ## The primary reader
 
-A capable engineer with little time. They ship software for a living, or are
-about to. They can read code, have used a database and an HTTP API, and have
-heard most of the vocabulary (cache, queue, replica, shard) without having had
-to choose between the options under pressure.
+The owner of this project, and engineers like them: an experienced engineer
+who has built and run many projects and systems, and now wants to learn system
+design properly, from the foundation to the very end. This repository is meant
+to be their single source of guidance, so it teaches the foundations itself
+and does not send the reader elsewhere for them.
 
-They have twenty minutes on a train, a phone in one hand, and no patience for
-filler. They want the conclusion, the reasoning that lets them defend it, and a
-pointer to the one source worth a full evening.
+We assume the reader:
 
-## The floor: the reader with only the basics
+- programs for a living and reads code and pseudocode easily;
+- knows clients, servers, requests, HTTP, a relational database, deploys;
+- has used caches, queues and replicas without having studied how they work
+  or when to choose them.
 
-Every page must also work for someone who knows only the basics. Concretely,
-we assume the reader knows:
+We do not assume: replication, consistency models, consensus, any specific
+product, any acronym, or any term of art, until the path has taught it.
 
-- what a client, a server and a request are;
-- that a database stores data and can be queried;
-- that programs run on machines that have limited memory, CPU and disk;
-- how to read a short piece of pseudocode.
+## One path, read in order
 
-We do not assume they know: replication, consistency models, any specific
-product, any acronym, or anything about operating systems at scale.
+The pages form one ordered path ([topic-map.md](topic-map.md)). A page may
+rely on every earlier page and on nothing later. This replaces the earlier
+idea that every page must stand alone for a beginner.
 
-Anything above the floor is either explained in a sentence where it first
-appears, or linked to the Zero to Prod chapter that teaches it. A page lists at
-most three such links under "Before you read".
+The reader wants depth, not reassurance: the mechanism, why it behaves that
+way, what it costs, how it fails, and what experienced people still argue
+about. They do not want filler, or to be told a thing is complicated.
 
-## The ceiling: the senior reader
+## How one page serves a reader with five minutes or thirty
 
-A staff engineer should not feel talked down to and should leave with
-something: a failure mode they had not named, a number, a sharper way to state
-a trade-off, or a source they had missed. The lower half of each page
-("Going deeper") is written for them.
+| Layer | Where | Time |
+|---|---|---|
+| The first section | First screen | 30 seconds. Enough to act on |
+| The page | To "How it fails" or "Where it goes wrong" | About 8 minutes |
+| Going deeper | Lower sections | About 3 minutes |
+| Read or watch next | End | The reader's choice: the original sources |
 
-## How one page serves all three
-
-| Layer | Where | Time | Who it is for |
-|---|---|---|---|
-| The short answer | First screen | 30 seconds | Everyone. Enough to act on. |
-| The page | Plain-words explanation through "How it fails" | About 8 minutes | Reader with basics and up |
-| Going deeper | Lower sections | About 3 minutes | Mid-level and senior |
-| Read or watch next | End | Their choice | Whoever wants the original |
-
-The rule: a reader who stops at the end of any layer has learned something
-true and complete at that level. No layer depends on a lower one.
+A reader who stops at the end of any layer has learned something true and
+complete at that level.
 
 ## Reading conditions we design for
 
@@ -60,8 +53,8 @@ true and complete at that level. No layer depends on a lower one.
 - Someone who wants a product comparison (which queue to buy this year).
 - Someone who wants interview answers to memorise.
 
-## The comprehension reviewer stands in for the floor reader
+## The comprehension reviewer stands in for this reader
 
-The beginner-comprehension reviewer in [workflow.md](workflow.md) is given this
-floor and nothing else: only the page, no research notes. If that reviewer
-cannot restate the short answer and answer the self-check, the page fails.
+The comprehension reviewer in [workflow.md](workflow.md) plays this reader and
+is given only the page. If it cannot restate the first section and answer the
+self-check, or meets a step it could not follow, the page fails.

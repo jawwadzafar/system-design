@@ -2,7 +2,11 @@
 title: "How big is it? Estimating load"
 slug: estimate-load
 type: decision
-area: method
+stage: foundations
+learned:
+  - "Turn a product description into requests a second, bytes stored and bytes sent."
+  - "Compare each number with what one machine can do, and know when to stop estimating and measure."
+  - "Size for the busiest moment, not the average."
 summary: "Estimate requests, storage and network traffic to the nearest power of ten before you design, stop when the answer is clearly inside or outside what one machine can do, and measure when it is too close to call."
 minutes: 11
 status: published

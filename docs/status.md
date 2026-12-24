@@ -1,37 +1,46 @@
 # Status
 
-Last updated: 2026-12-24. **Phase 2 is under way.** The owner approved Phase 1
-and every recommendation, and removed the per-page owner gate
-([owner-decisions.md](owner-decisions.md)). Agents write and review; the owner
-releases.
+Last updated: 2026-12-24. **The handbook is now one ordered path.** The owner
+changed direction on 2026-12-24 ([decisions.md](decisions.md), "Change of
+direction"): the reader is an experienced engineer learning system design
+from the foundation to the end, the pages form one path of 72 steps in five
+stages, and each page gets one fact check and one comprehension review.
 
 ## How to resume
 
-1. Read this file, then [workflow.md](workflow.md) ("How the pipeline is run
-   from wave 1 on").
-2. Take the next page in the progress table that is not `published`. Its
-   files show how far it got: `research/<slug>/`, `content/`, `reviews/<slug>/`.
+1. Read this file, [topic-map.md](topic-map.md) and [workflow.md](workflow.md)
+   ("How the pipeline is run").
+2. Write **strictly in path order**: take the lowest-numbered step below that
+   is not `published`. Its files show how far it got: `research/<slug>/`,
+   `content/<folder>/<slug>.md`, `reviews/<slug>/`. The folder and format of
+   every step are in `content/topic-map.json`.
 3. `scripts/setup.sh` enables the hooks. `cd site && npm ci` for the site.
 
 ## Progress
 
-Order of work: wave 1, the URL shortener drill, wave 2 and its drills, wave 3
-and its drills. Two pages at a time. Each finished page is its own commit.
+Each finished page is its own commit. Pages written before the path existed
+sit at their new step numbers; the gaps before them are the next work.
 
 <!-- progress:start -->
-6 of 56 pages published.
+8 of 72 pages published.
 
-| Page | Wave | State |
+| # | Page | State |
 |---|---|---|
-| requirements-first | 1 | **published** (2 fact-check rounds) |
-| estimate-load | 1 | **published** (3 fact-check rounds) |
-| which-database | 1 | **published** (3 fact-check rounds) |
-| add-a-cache | 1 | **published** (3 fact-check rounds) |
-| read-replicas | 1 | **published** (2 fact-check rounds) |
-| how-consistent | 1 | **published** (2 fact-check rounds) |
-| idempotency, sync-or-async, timeouts-and-retries, monolith-or-services, drill: url-shortener | 1 | planned |
-| reversible-or-not, choose-slos, shared-or-separate-database, denormalise, shard-a-database, scale-up-or-out, cross-service-transactions, queue-or-log, delivery-guarantees, overload, rate-limiting, redundancy, service-boundaries, where-state-lives, what-to-measure, safe-deploys, drill: rate-limiter, drill: notification-service | 2 | planned |
-| blob-storage, schema-changes, choose-ids, use-a-cdn, hot-keys, distributed-locks, ordering, consensus, api-style, push-or-poll, api-gateway, multi-region, backup-and-recovery, degrade-gracefully, batch-or-stream, multi-tenancy, event-driven, capacity-headroom, cost, fan-out, add-search, counting, drill: news-feed, drill: chat-service, drill: payment-ledger, drill: file-sharing, drill: metrics-pipeline | 3 | planned |
+| 2 | requirements-first | **published** |
+| 4 | estimate-load | **published** |
+| | Foundations: how to approach a design: 1 what-is-system-design, 3 choose-slos, 5 reversible-or-not, 6 design-method, 7 write-it-down, 8 draw-a-system | planned |
+| | Building blocks, from first principles: 9 one-request, 10 one-machine, 11 unreliable-networks, 12 how-databases-work, 13 transactions, 14 replication, 15 partitioning, 16 how-caches-work, 17 load-balancing, 18 queues-and-logs, 19 time-and-order, 20 agreement | planned |
+| 21 | which-database | **published** |
+| 27 | add-a-cache | **published** |
+| 28 | read-replicas | **published** |
+| 32 | how-consistent | **published** |
+| 33 | idempotency | **published** |
+| 38 | sync-or-async | **published** |
+| 44 | monolith-or-services | researched, not written |
+| | Trade-offs and decisions: 22 denormalise, 23 shared-or-separate-database, 24 choose-ids, 25 blob-storage, 26 schema-changes, 29 scale-up-or-out, 30 shard-a-database, 31 use-a-cdn, 34 cross-service-transactions, 35 distributed-locks, 36 ordering, 37 consensus, 39 queue-or-log, 40 delivery-guarantees, 41 api-style, 42 push-or-poll, 43 api-gateway, 45 service-boundaries, 46 where-state-lives, 47 batch-or-stream | planned |
+| 48 | timeouts-and-retries | written, in review (round 1) |
+| | Strategies: surviving, running and growing: 49 overload, 50 rate-limiting, 51 redundancy, 52 degrade-gracefully, 53 hot-keys, 54 multi-region, 55 backup-and-recovery, 56 what-to-measure, 57 safe-deploys, 58 capacity-headroom, 59 cost, 60 multi-tenancy, 61 event-driven, 62 fan-out, 63 add-search, 64 counting | planned |
+| | Case studies and drills: 65 url-shortener, 66 rate-limiter, 67 notification-service, 68 news-feed, 69 chat-service, 70 payment-ledger, 71 file-sharing, 72 metrics-pipeline | planned |
 <!-- progress:end -->
 
 This table is written by `python3 scripts/progress.py` from the files in the
@@ -44,8 +53,9 @@ marks a page published after checking that both reports open with PASS.
   skills, leak protection, and the exemplar page with its review record.
 - **Owner decisions** recorded. Licences added: `LICENSE` (MIT, code) and
   `LICENSE-CONTENT.md` (CC BY-SA 4.0, content).
-- **The site** (`site/`): Astro, mobile-first, static. Home page is the topic
-  map; unwritten pages are listed in grey with no link. Search, offline
+- **The site** (`site/`): Astro, mobile-first, static. Home page is the path in
+  order, with a start (or continue) button; unwritten steps are grey with no
+  link. Every page ends with "What you can do now" and the next step. Search, offline
   reading of visited pages, read marks on the device. Checked at 390 pixels
   wide in light and dark. See [build-plan.md](build-plan.md), "What was built".
 - **Checks**: `scripts/check-content.py` (standards as tests) and
@@ -67,10 +77,14 @@ Nothing blocks the writing. For release, only the owner's actions in
   memory` at most and support no claim.
 - **The repository is private and nothing is deployed.** The deploy workflow
   has never run.
-- **The project agents are not available by name in the session that created
-  them.** General-purpose agents are pointed at the same agent and skill files.
-- **One research agent per page** runs both research skills, to fit the usage
-  limit. The review gates are unchanged.
+- **One research agent per page** runs both research skills.
+- **Steps written before the path existed** (2, 4, 21, 27, 28, 32, 33, 38, 48)
+  were written for a reader with only the basics and to stand alone. They
+  are correct and reviewed, but explain some things the earlier steps will
+  now teach, and their "Before you read" sections do not yet point at those
+  steps. Revisit each when the steps before it exist.
+- **Step 1 is not written yet**, so the home page starts the reader at step 2
+  and says so.
 - **Build tooling has a moderate advisory** (`css-what`, through Astro's
   build-time dependencies). It does not ship to readers. Re-check with
   `npm audit` before release.

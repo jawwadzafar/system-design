@@ -1,46 +1,66 @@
 ---
 import Base from './Base.astro';
-import { areaTitle, ordered, url, type Page } from '../lib/pages';
+import { total, url, type Step } from '../lib/pages';
 
 interface Props {
-  page: Page;
+  step: Step;
+  steps: Step[];
   headings: { depth: number; slug: string; text: string }[];
-  kind: 'decisions' | 'drills';
 }
-const { page, headings, kind } = Astro.props;
-const d = page.data;
+const { step, steps, headings } = Astro.props;
+const d = step.page!.data;
 const base = import.meta.env.BASE_URL;
 const sections = headings.filter((h) => h.depth === 2);
-const all = kind === 'decisions' ? await ordered() : [];
-const i = all.findIndex((p) => p.data.slug === d.slug);
-const prev = i > 0 ? all[i - 1] : null;
-const next = i >= 0 && i < all.length - 1 ? all[i + 1] : null;
+const i = steps.findIndex((s) => s.slug === step.slug);
+const prev = steps.slice(0, i).reverse().find((s) => s.page) ?? null;
+const next = steps.slice(i + 1).find((s) => s.page) ?? null;
+// Steps between here and the next written page: named, so a gap is not hidden.
+const skipped = next ? steps.slice(i + 1, steps.indexOf(next)) : steps.slice(i + 1, i + 2);
 const reviewed = d.last_reviewed.toISOString().slice(0, 10);
 const passed = d.status === 'published' && d.fact_check === 'pass' && d.comprehension === 'pass';
+const stageName = step.stageTitle.split(':')[0];
 ---
 <Base title={d.title} description={d.summary}>
   <p class="eyebrow">
-    {kind === 'drills' ? 'Drill' : areaTitle(d.area)} · {d.minutes} min read
+    <a href={`${base}#${step.stage}`}>{stageName}</a> · step {step.n} of {total} · {d.minutes} min
     {d.status !== 'published' && <span> · in review, not published</span>}
   </p>
   <article class="prose" data-pagefind-body data-slug={d.slug}>
     <slot />
   </article>
 
+  <section class="learned" data-pagefind-ignore aria-labelledby="learned-h">
+    <h2 id="learned-h">What you can do now</h2>
+    <ul>
+      {d.learned.map((item) => <li>{item}</li>)}
+    </ul>
+    <p>If one of these is not true yet, the “Check yourself” questions above show where to re-read.</p>
+  </section>
+
+  <nav class="pager" aria-label="The path" data-pagefind-ignore>
+    {next && (
+      <a class="next" href={url(base, next.folder, next.slug)}>
+        <small>Next on the path · step {next.n}</small>{next.title}
+      </a>
+    )}
+    {skipped.length > 0 && (
+      <p class="gap">
+        {next ? 'Not written yet, between here and there: ' : 'Next on the path, not written yet: '}
+        {skipped.map((s) => s.title).join('; ')}.
+      </p>
+    )}
+    {prev && <a href={url(base, prev.folder, prev.slug)}><small>Previous · step {prev.n}</small>{prev.title}</a>}
+    <a href={base}><small>All steps</small>The whole path</a>
+  </nav>
+
   <p class="record" data-pagefind-ignore>
     {passed ? (
       <span><strong>Reviewed twice.</strong> Every claim was checked against its source, and a
-      reader with only the basics was able to follow the page. Last reviewed {reviewed}.</span>
+      reader who saw only this page was able to follow it. Last reviewed {reviewed}.</span>
     ) : (
       <span>This page is still in review. Last reviewed {reviewed}.</span>
     )}
   </p>
-
-  <nav class="pager" aria-label="More pages" data-pagefind-ignore>
-    {prev && <a href={url(base, 'decisions', prev.data.slug)}><small>Previous</small>{prev.data.title}</a>}
-    {next && <a href={url(base, 'decisions', next.data.slug)}><small>Next</small>{next.data.title}</a>}
-    <a href={base}><small>All pages</small>The topic map</a>
-  </nav>
 
   <div class="jump" data-pagefind-ignore>
     <details>
@@ -51,9 +71,9 @@ const passed = d.status === 'published' && d.fact_check === 'pass' && d.comprehe
     </details>
   </div>
   <script is:inline define:vars={{ slug: d.slug }}>
-    // Remember on this device that the page was opened to its end.
+    // Remember on this device that the page was read to its end.
     try {
-      var end = document.querySelector('.record');
+      var end = document.querySelector('.learned');
       if (end && 'IntersectionObserver' in window) {
         new IntersectionObserver(function (entries, obs) {
           if (entries[0].isIntersecting) {

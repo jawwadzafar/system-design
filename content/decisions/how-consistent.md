@@ -2,7 +2,11 @@
 title: "How fresh do reads need to be?"
 slug: how-consistent
 type: decision
-area: consistency
+stage: decisions
+learned:
+  - "Describe what a reader can see at each level of freshness."
+  - "Pick a level per read, defaulting to slightly old answers plus seeing your own changes."
+  - "Name the reads that need the latest value, and what that guarantee costs."
 summary: "Decide freshness per read: let most reads be slightly old, make sure people see their own changes, and pay for the guaranteed latest value only where someone acts on it in a way you cannot undo."
 minutes: 11
 status: published

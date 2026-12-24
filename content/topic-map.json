@@ -1,377 +1,471 @@
 {
-  "areas": [
+  "stages": [
     {
-      "id": "method",
-      "title": "Method",
+      "id": "foundations",
+      "title": "Foundations: how to approach a design",
+      "intro": "What system design is, and how to capture one: requirements, targets, estimates, a method, and how to write it down and draw it.",
       "pages": [
+        {
+          "slug": "what-is-system-design",
+          "title": "What is system design, and what is a design for?",
+          "format": "foundation",
+          "folder": "foundations"
+        },
         {
           "slug": "requirements-first",
           "title": "What must you know before you design?",
-          "wave": 1
-        },
-        {
-          "slug": "estimate-load",
-          "title": "How big is it? Estimating load",
-          "wave": 1
-        },
-        {
-          "slug": "reversible-or-not",
-          "title": "Which decisions are hard to reverse?",
-          "wave": 2
+          "format": "decision",
+          "folder": "decisions"
         },
         {
           "slug": "choose-slos",
           "title": "What should you promise? Choosing targets for speed and uptime",
-          "wave": 2
+          "format": "decision",
+          "folder": "decisions"
+        },
+        {
+          "slug": "estimate-load",
+          "title": "How big is it? Estimating load",
+          "format": "decision",
+          "folder": "decisions"
+        },
+        {
+          "slug": "reversible-or-not",
+          "title": "Which decisions are hard to reverse?",
+          "format": "decision",
+          "folder": "decisions"
+        },
+        {
+          "slug": "design-method",
+          "title": "How do you get from a blank page to a design?",
+          "format": "foundation",
+          "folder": "foundations"
+        },
+        {
+          "slug": "write-it-down",
+          "title": "How do you write a design down?",
+          "format": "foundation",
+          "folder": "foundations"
+        },
+        {
+          "slug": "draw-a-system",
+          "title": "How do you draw a system?",
+          "format": "foundation",
+          "folder": "foundations"
         }
       ]
     },
     {
-      "id": "storing-data",
-      "title": "Storing data",
+      "id": "building-blocks",
+      "title": "Building blocks, from first principles",
+      "intro": "The parts every system is made from, and why each behaves as it does.",
+      "pages": [
+        {
+          "slug": "one-request",
+          "title": "What happens to one request?",
+          "format": "building-block",
+          "folder": "blocks"
+        },
+        {
+          "slug": "one-machine",
+          "title": "What can one machine do?",
+          "format": "building-block",
+          "folder": "blocks"
+        },
+        {
+          "slug": "unreliable-networks",
+          "title": "What can go wrong between two machines?",
+          "format": "building-block",
+          "folder": "blocks"
+        },
+        {
+          "slug": "how-databases-work",
+          "title": "How does a database store and find data?",
+          "format": "building-block",
+          "folder": "blocks"
+        },
+        {
+          "slug": "transactions",
+          "title": "What does a transaction promise?",
+          "format": "building-block",
+          "folder": "blocks"
+        },
+        {
+          "slug": "replication",
+          "title": "How do copies of data stay in step?",
+          "format": "building-block",
+          "folder": "blocks"
+        },
+        {
+          "slug": "partitioning",
+          "title": "How is data split across machines?",
+          "format": "building-block",
+          "folder": "blocks"
+        },
+        {
+          "slug": "how-caches-work",
+          "title": "How does a cache work?",
+          "format": "building-block",
+          "folder": "blocks"
+        },
+        {
+          "slug": "load-balancing",
+          "title": "How is traffic spread across machines?",
+          "format": "building-block",
+          "folder": "blocks"
+        },
+        {
+          "slug": "queues-and-logs",
+          "title": "How do queues and logs work?",
+          "format": "building-block",
+          "folder": "blocks"
+        },
+        {
+          "slug": "time-and-order",
+          "title": "Why can machines not agree on the time?",
+          "format": "building-block",
+          "folder": "blocks"
+        },
+        {
+          "slug": "agreement",
+          "title": "How do machines agree on one answer?",
+          "format": "building-block",
+          "folder": "blocks"
+        }
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Trade-offs and decisions",
+      "intro": "The choices you make with those parts: storing data, scaling it, keeping it correct, connecting services, and shaping the system.",
       "pages": [
         {
           "slug": "which-database",
           "title": "Relational, document or key-value: which database?",
-          "wave": 1
-        },
-        {
-          "slug": "shared-or-separate-database",
-          "title": "One database or one per service?",
-          "wave": 2
+          "format": "decision",
+          "folder": "decisions"
         },
         {
           "slug": "denormalise",
           "title": "Should you copy data to make reads fast? (normalise or denormalise)",
-          "wave": 2
+          "format": "decision",
+          "folder": "decisions"
         },
         {
-          "slug": "blob-storage",
-          "title": "Where do large files go?",
-          "wave": 3
-        },
-        {
-          "slug": "schema-changes",
-          "title": "How do you change a schema without downtime?",
-          "wave": 3
+          "slug": "shared-or-separate-database",
+          "title": "One database or one per service?",
+          "format": "decision",
+          "folder": "decisions"
         },
         {
           "slug": "choose-ids",
           "title": "What makes a good identifier?",
-          "wave": 3
-        }
-      ]
-    },
-    {
-      "id": "scaling",
-      "title": "Scaling reads and writes",
-      "pages": [
+          "format": "decision",
+          "folder": "decisions"
+        },
+        {
+          "slug": "blob-storage",
+          "title": "Where do large files go?",
+          "format": "decision",
+          "folder": "decisions"
+        },
+        {
+          "slug": "schema-changes",
+          "title": "How do you change a schema without downtime?",
+          "format": "decision",
+          "folder": "decisions"
+        },
         {
           "slug": "add-a-cache",
           "title": "Should you add a cache?",
-          "wave": 1
+          "format": "decision",
+          "folder": "decisions"
         },
         {
           "slug": "read-replicas",
           "title": "Should you add read replicas?",
-          "wave": 1
-        },
-        {
-          "slug": "shard-a-database",
-          "title": "When do you split a database into shards, and by what key?",
-          "wave": 2
+          "format": "decision",
+          "folder": "decisions"
         },
         {
           "slug": "scale-up-or-out",
           "title": "Bigger machine or more machines?",
-          "wave": 2
+          "format": "decision",
+          "folder": "decisions"
+        },
+        {
+          "slug": "shard-a-database",
+          "title": "When do you split a database into shards, and by what key?",
+          "format": "decision",
+          "folder": "decisions"
         },
         {
           "slug": "use-a-cdn",
           "title": "What belongs at the edge? Using a CDN",
-          "wave": 3
+          "format": "decision",
+          "folder": "decisions"
         },
-        {
-          "slug": "hot-keys",
-          "title": "What do you do about one very hot key or tenant?",
-          "wave": 3
-        }
-      ]
-    },
-    {
-      "id": "consistency",
-      "title": "Consistency and correctness",
-      "pages": [
         {
           "slug": "how-consistent",
           "title": "How fresh do reads need to be?",
-          "wave": 1
+          "format": "decision",
+          "folder": "decisions"
         },
         {
           "slug": "idempotency",
           "title": "How do you make a retry safe?",
-          "wave": 1
+          "format": "decision",
+          "folder": "decisions"
         },
         {
           "slug": "cross-service-transactions",
           "title": "How do you change two systems at once?",
-          "wave": 2
+          "format": "decision",
+          "folder": "decisions"
         },
         {
           "slug": "distributed-locks",
           "title": "Do you need a lock, and can you trust it?",
-          "wave": 3
+          "format": "decision",
+          "folder": "decisions"
         },
         {
           "slug": "ordering",
           "title": "Does order matter, and how do you keep it?",
-          "wave": 3
+          "format": "decision",
+          "folder": "decisions"
         },
         {
           "slug": "consensus",
           "title": "When do you need consensus, and what do you use for it?",
-          "wave": 3
-        }
-      ]
-    },
-    {
-      "id": "communication",
-      "title": "How parts talk",
-      "pages": [
+          "format": "decision",
+          "folder": "decisions"
+        },
         {
           "slug": "sync-or-async",
           "title": "Call it now or queue it for later?",
-          "wave": 1
+          "format": "decision",
+          "folder": "decisions"
         },
         {
           "slug": "queue-or-log",
           "title": "A queue or a log?",
-          "wave": 2
+          "format": "decision",
+          "folder": "decisions"
         },
         {
           "slug": "delivery-guarantees",
           "title": "What does \"delivered\" mean? Choosing delivery guarantees",
-          "wave": 2
+          "format": "decision",
+          "folder": "decisions"
         },
         {
           "slug": "api-style",
           "title": "REST, gRPC or GraphQL?",
-          "wave": 3
+          "format": "decision",
+          "folder": "decisions"
         },
         {
           "slug": "push-or-poll",
           "title": "How does the server tell the client something changed?",
-          "wave": 3
+          "format": "decision",
+          "folder": "decisions"
         },
         {
           "slug": "api-gateway",
           "title": "Do you need an API gateway?",
-          "wave": 3
-        }
-      ]
-    },
-    {
-      "id": "failure",
-      "title": "Surviving failure",
-      "pages": [
-        {
-          "slug": "timeouts-and-retries",
-          "title": "How should a call fail? Timeouts, retries and backoff",
-          "wave": 1
+          "format": "decision",
+          "folder": "decisions"
         },
-        {
-          "slug": "overload",
-          "title": "What do you do when you are overloaded?",
-          "wave": 2
-        },
-        {
-          "slug": "rate-limiting",
-          "title": "How do you limit what one caller can do?",
-          "wave": 2
-        },
-        {
-          "slug": "redundancy",
-          "title": "How many copies, and where?",
-          "wave": 2
-        },
-        {
-          "slug": "multi-region",
-          "title": "When is a second region worth it?",
-          "wave": 3
-        },
-        {
-          "slug": "backup-and-recovery",
-          "title": "What can you lose, and for how long? Backups and recovery targets",
-          "wave": 3
-        },
-        {
-          "slug": "degrade-gracefully",
-          "title": "What still works when a dependency is down?",
-          "wave": 3
-        }
-      ]
-    },
-    {
-      "id": "shape",
-      "title": "The shape of the system",
-      "pages": [
         {
           "slug": "monolith-or-services",
           "title": "One service or many?",
-          "wave": 1
+          "format": "decision",
+          "folder": "decisions"
         },
         {
           "slug": "service-boundaries",
           "title": "Where do you draw a service boundary?",
-          "wave": 2
+          "format": "decision",
+          "folder": "decisions"
         },
         {
           "slug": "where-state-lives",
           "title": "Where does state live?",
-          "wave": 2
+          "format": "decision",
+          "folder": "decisions"
         },
         {
           "slug": "batch-or-stream",
           "title": "Process it as it arrives or in batches?",
-          "wave": 3
-        },
-        {
-          "slug": "multi-tenancy",
-          "title": "How do you keep tenants apart?",
-          "wave": 3
-        },
-        {
-          "slug": "event-driven",
-          "title": "Should the system be built around events?",
-          "wave": 3
+          "format": "decision",
+          "folder": "decisions"
         }
       ]
     },
     {
-      "id": "running",
-      "title": "Running it",
+      "id": "strategies",
+      "title": "Strategies: surviving, running and growing",
+      "intro": "How systems stay up under failure and load, how they are run, and the designs that recur.",
       "pages": [
+        {
+          "slug": "timeouts-and-retries",
+          "title": "How should a call fail? Timeouts, retries and backoff",
+          "format": "decision",
+          "folder": "decisions"
+        },
+        {
+          "slug": "overload",
+          "title": "What do you do when you are overloaded?",
+          "format": "decision",
+          "folder": "decisions"
+        },
+        {
+          "slug": "rate-limiting",
+          "title": "How do you limit what one caller can do?",
+          "format": "decision",
+          "folder": "decisions"
+        },
+        {
+          "slug": "redundancy",
+          "title": "How many copies, and where?",
+          "format": "decision",
+          "folder": "decisions"
+        },
+        {
+          "slug": "degrade-gracefully",
+          "title": "What still works when a dependency is down?",
+          "format": "decision",
+          "folder": "decisions"
+        },
+        {
+          "slug": "hot-keys",
+          "title": "What do you do about one very hot key or tenant?",
+          "format": "decision",
+          "folder": "decisions"
+        },
+        {
+          "slug": "multi-region",
+          "title": "When is a second region worth it?",
+          "format": "decision",
+          "folder": "decisions"
+        },
+        {
+          "slug": "backup-and-recovery",
+          "title": "What can you lose, and for how long? Backups and recovery targets",
+          "format": "decision",
+          "folder": "decisions"
+        },
         {
           "slug": "what-to-measure",
           "title": "What do you measure to know it works?",
-          "wave": 2
+          "format": "decision",
+          "folder": "decisions"
         },
         {
           "slug": "safe-deploys",
           "title": "How do you ship a change without betting the system?",
-          "wave": 2
+          "format": "decision",
+          "folder": "decisions"
         },
         {
           "slug": "capacity-headroom",
           "title": "How much headroom do you keep?",
-          "wave": 3
+          "format": "decision",
+          "folder": "decisions"
         },
         {
           "slug": "cost",
           "title": "What is it costing, and what would cut it?",
-          "wave": 3
-        }
-      ]
-    },
-    {
-      "id": "recurring",
-      "title": "Recurring designs",
-      "pages": [
+          "format": "decision",
+          "folder": "decisions"
+        },
+        {
+          "slug": "multi-tenancy",
+          "title": "How do you keep tenants apart?",
+          "format": "decision",
+          "folder": "decisions"
+        },
+        {
+          "slug": "event-driven",
+          "title": "Should the system be built around events?",
+          "format": "decision",
+          "folder": "decisions"
+        },
         {
           "slug": "fan-out",
           "title": "Build the feed when you write or when you read?",
-          "wave": 3
+          "format": "decision",
+          "folder": "decisions"
         },
         {
           "slug": "add-search",
           "title": "How do you add search?",
-          "wave": 3
+          "format": "decision",
+          "folder": "decisions"
         },
         {
           "slug": "counting",
           "title": "How do you count things at scale?",
-          "wave": 3
+          "format": "decision",
+          "folder": "decisions"
         }
       ]
-    }
-  ],
-  "drills": [
-    {
-      "slug": "url-shortener",
-      "title": "A URL shortener",
-      "leans_on": [
-        "which-database",
-        "add-a-cache",
-        "estimate-load"
-      ],
-      "wave": 1
     },
     {
-      "slug": "rate-limiter",
-      "title": "A rate limiter",
-      "leans_on": [
-        "rate-limiting",
-        "where-state-lives"
-      ],
-      "wave": 2
-    },
-    {
-      "slug": "notification-service",
-      "title": "A notification service",
-      "leans_on": [
-        "sync-or-async",
-        "delivery-guarantees",
-        "idempotency"
-      ],
-      "wave": 2
-    },
-    {
-      "slug": "news-feed",
-      "title": "A news feed",
-      "leans_on": [
-        "fan-out",
-        "add-a-cache",
-        "shard-a-database"
-      ],
-      "wave": 3
-    },
-    {
-      "slug": "chat-service",
-      "title": "A chat service",
-      "leans_on": [
-        "push-or-poll",
-        "ordering"
-      ],
-      "wave": 3
-    },
-    {
-      "slug": "payment-ledger",
-      "title": "A payment ledger",
-      "leans_on": [
-        "idempotency",
-        "cross-service-transactions",
-        "how-consistent"
-      ],
-      "wave": 3
-    },
-    {
-      "slug": "file-sharing",
-      "title": "A file upload and sharing service",
-      "leans_on": [
-        "blob-storage",
-        "use-a-cdn"
-      ],
-      "wave": 3
-    },
-    {
-      "slug": "metrics-pipeline",
-      "title": "A metrics pipeline",
-      "leans_on": [
-        "batch-or-stream",
-        "queue-or-log",
-        "counting"
-      ],
-      "wave": 3
+      "id": "case-studies",
+      "title": "Case studies and drills",
+      "intro": "Design a whole system yourself, then compare with a worked answer that uses everything before it.",
+      "pages": [
+        {
+          "slug": "url-shortener",
+          "title": "A URL shortener",
+          "format": "case-study",
+          "folder": "cases"
+        },
+        {
+          "slug": "rate-limiter",
+          "title": "A rate limiter",
+          "format": "case-study",
+          "folder": "cases"
+        },
+        {
+          "slug": "notification-service",
+          "title": "A notification service",
+          "format": "case-study",
+          "folder": "cases"
+        },
+        {
+          "slug": "news-feed",
+          "title": "A news feed",
+          "format": "case-study",
+          "folder": "cases"
+        },
+        {
+          "slug": "chat-service",
+          "title": "A chat service",
+          "format": "case-study",
+          "folder": "cases"
+        },
+        {
+          "slug": "payment-ledger",
+          "title": "A payment ledger",
+          "format": "case-study",
+          "folder": "cases"
+        },
+        {
+          "slug": "file-sharing",
+          "title": "A file upload and sharing service",
+          "format": "case-study",
+          "folder": "cases"
+        },
+        {
+          "slug": "metrics-pipeline",
+          "title": "A metrics pipeline",
+          "format": "case-study",
+          "folder": "cases"
+        }
+      ]
     }
   ]
 }

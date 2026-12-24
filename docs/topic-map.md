@@ -1,165 +1,172 @@
-# Topic map and roadmap
+# The path
 
-The decisions Loadbearing will cover, grouped by area, and the order they are
-written in. This is a plan, not a promise: titles change as research shows
-where the real decision lies.
+Loadbearing is one ordered path through system design, from what a design is
+to full case studies. It is read from the top. Each page assumes the pages
+before it and nothing else.
 
-## How to read the map
+The order and the titles live in `content/topic-map.json`, which the site, the
+checks and this page all read. The tables below are written from it by
+`python3 scripts/progress.py`; change the JSON, not the tables.
 
-- Each row is one **decision page**, titled as the question it answers.
-- **Wave** is the writing order. Wave 1 is the first release.
-- **Status**: `planned`, `researching`, `drafting`, `in review`,
-  `published`.
-- Slugs are the file names under `content/decisions/`.
+## Why this order
 
-## Areas
+1. **Foundations.** What system design is, and how to capture a design:
+   requirements, targets, estimates, which choices are hard to undo, a method,
+   and how to write a design down and draw it. Nothing here needs a
+   technology.
+2. **Building blocks.** The parts every system is made from, explained from
+   first principles: what one request does, what one machine can do, what a
+   network does to you, how a database stores and finds data, and how copies,
+   partitions, caches, load balancers, queues, clocks and agreement work.
+3. **Trade-offs and decisions.** The choices you make with those parts. Each
+   page settles one question. Caching, replicas and the like are here, after
+   the blocks they rest on.
+4. **Strategies.** How a system stays up under failure and load, how it is
+   run, and the designs that recur.
+5. **Case studies and drills.** Design a whole system, then compare with a
+   worked answer that uses everything before it.
 
-### 1. Method: how to decide at all
+Pages are written strictly in this order, starting from page one. Pages that
+were written before the path existed keep their text and sit at their new
+positions; three of them ended up early in the path, six later.
 
-| Decision | Slug | Wave |
+## The path
+
+<!-- progress:start -->
+8 of 72 pages published.
+
+### Foundations: how to approach a design
+
+What system design is, and how to capture one: requirements, targets, estimates, a method, and how to write it down and draw it.
+
+| # | Page | Format |
 |---|---|---|
-| What must you know before you design? | `requirements-first` | 1 |
-| How big is it? Estimating load | `estimate-load` | 1 |
-| Which decisions are hard to reverse? | `reversible-or-not` | 2 |
-| What should you promise? Choosing targets for speed and uptime | `choose-slos` | 2 |
+| 1 | What is system design, and what is a design for? `what-is-system-design` | foundation |
+| 2 | What must you know before you design? `requirements-first` (published) | decision |
+| 3 | What should you promise? Choosing targets for speed and uptime `choose-slos` | decision |
+| 4 | How big is it? Estimating load `estimate-load` (published) | decision |
+| 5 | Which decisions are hard to reverse? `reversible-or-not` | decision |
+| 6 | How do you get from a blank page to a design? `design-method` | foundation |
+| 7 | How do you write a design down? `write-it-down` | foundation |
+| 8 | How do you draw a system? `draw-a-system` | foundation |
 
-### 2. Storing data
+### Building blocks, from first principles
 
-| Decision | Slug | Wave |
+The parts every system is made from, and why each behaves as it does.
+
+| # | Page | Format |
 |---|---|---|
-| Relational, document or key-value: which database? | `which-database` | 1 |
-| One database or one per service? | `shared-or-separate-database` | 2 |
-| Should you copy data to make reads fast? (normalise or denormalise) | `denormalise` | 2 |
-| Where do large files go? | `blob-storage` | 3 |
-| How do you change a schema without downtime? | `schema-changes` | 3 |
-| What makes a good identifier? | `choose-ids` | 3 |
+| 9 | What happens to one request? `one-request` | building-block |
+| 10 | What can one machine do? `one-machine` | building-block |
+| 11 | What can go wrong between two machines? `unreliable-networks` | building-block |
+| 12 | How does a database store and find data? `how-databases-work` | building-block |
+| 13 | What does a transaction promise? `transactions` | building-block |
+| 14 | How do copies of data stay in step? `replication` | building-block |
+| 15 | How is data split across machines? `partitioning` | building-block |
+| 16 | How does a cache work? `how-caches-work` | building-block |
+| 17 | How is traffic spread across machines? `load-balancing` | building-block |
+| 18 | How do queues and logs work? `queues-and-logs` | building-block |
+| 19 | Why can machines not agree on the time? `time-and-order` | building-block |
+| 20 | How do machines agree on one answer? `agreement` | building-block |
 
-### 3. Scaling reads and writes
+### Trade-offs and decisions
 
-| Decision | Slug | Wave |
+The choices you make with those parts: storing data, scaling it, keeping it correct, connecting services, and shaping the system.
+
+| # | Page | Format |
 |---|---|---|
-| **Should you add a cache?** (the exemplar) | `add-a-cache` | 1 |
-| Should you add read replicas? | `read-replicas` | 1 |
-| When do you split a database into shards, and by what key? | `shard-a-database` | 2 |
-| Bigger machine or more machines? | `scale-up-or-out` | 2 |
-| What belongs at the edge? Using a CDN | `use-a-cdn` | 3 |
-| What do you do about one very hot key or tenant? | `hot-keys` | 3 |
+| 21 | Relational, document or key-value: which database? `which-database` (published) | decision |
+| 22 | Should you copy data to make reads fast? (normalise or denormalise) `denormalise` | decision |
+| 23 | One database or one per service? `shared-or-separate-database` | decision |
+| 24 | What makes a good identifier? `choose-ids` | decision |
+| 25 | Where do large files go? `blob-storage` | decision |
+| 26 | How do you change a schema without downtime? `schema-changes` | decision |
+| 27 | Should you add a cache? `add-a-cache` (published) | decision |
+| 28 | Should you add read replicas? `read-replicas` (published) | decision |
+| 29 | Bigger machine or more machines? `scale-up-or-out` | decision |
+| 30 | When do you split a database into shards, and by what key? `shard-a-database` | decision |
+| 31 | What belongs at the edge? Using a CDN `use-a-cdn` | decision |
+| 32 | How fresh do reads need to be? `how-consistent` (published) | decision |
+| 33 | How do you make a retry safe? `idempotency` (published) | decision |
+| 34 | How do you change two systems at once? `cross-service-transactions` | decision |
+| 35 | Do you need a lock, and can you trust it? `distributed-locks` | decision |
+| 36 | Does order matter, and how do you keep it? `ordering` | decision |
+| 37 | When do you need consensus, and what do you use for it? `consensus` | decision |
+| 38 | Call it now or queue it for later? `sync-or-async` (published) | decision |
+| 39 | A queue or a log? `queue-or-log` | decision |
+| 40 | What does "delivered" mean? Choosing delivery guarantees `delivery-guarantees` | decision |
+| 41 | REST, gRPC or GraphQL? `api-style` | decision |
+| 42 | How does the server tell the client something changed? `push-or-poll` | decision |
+| 43 | Do you need an API gateway? `api-gateway` | decision |
+| 44 | One service or many? `monolith-or-services` | decision |
+| 45 | Where do you draw a service boundary? `service-boundaries` | decision |
+| 46 | Where does state live? `where-state-lives` | decision |
+| 47 | Process it as it arrives or in batches? `batch-or-stream` | decision |
 
-### 4. Consistency and correctness
+### Strategies: surviving, running and growing
 
-| Decision | Slug | Wave |
+How systems stay up under failure and load, how they are run, and the designs that recur.
+
+| # | Page | Format |
 |---|---|---|
-| How fresh do reads need to be? | `how-consistent` | 1 |
-| How do you make a retry safe? | `idempotency` | 1 |
-| How do you change two systems at once? | `cross-service-transactions` | 2 |
-| Do you need a lock, and can you trust it? | `distributed-locks` | 3 |
-| Does order matter, and how do you keep it? | `ordering` | 3 |
-| When do you need consensus, and what do you use for it? | `consensus` | 3 |
+| 48 | How should a call fail? Timeouts, retries and backoff `timeouts-and-retries` | decision |
+| 49 | What do you do when you are overloaded? `overload` | decision |
+| 50 | How do you limit what one caller can do? `rate-limiting` | decision |
+| 51 | How many copies, and where? `redundancy` | decision |
+| 52 | What still works when a dependency is down? `degrade-gracefully` | decision |
+| 53 | What do you do about one very hot key or tenant? `hot-keys` | decision |
+| 54 | When is a second region worth it? `multi-region` | decision |
+| 55 | What can you lose, and for how long? Backups and recovery targets `backup-and-recovery` | decision |
+| 56 | What do you measure to know it works? `what-to-measure` | decision |
+| 57 | How do you ship a change without betting the system? `safe-deploys` | decision |
+| 58 | How much headroom do you keep? `capacity-headroom` | decision |
+| 59 | What is it costing, and what would cut it? `cost` | decision |
+| 60 | How do you keep tenants apart? `multi-tenancy` | decision |
+| 61 | Should the system be built around events? `event-driven` | decision |
+| 62 | Build the feed when you write or when you read? `fan-out` | decision |
+| 63 | How do you add search? `add-search` | decision |
+| 64 | How do you count things at scale? `counting` | decision |
 
-### 5. How parts talk
+### Case studies and drills
 
-| Decision | Slug | Wave |
+Design a whole system yourself, then compare with a worked answer that uses everything before it.
+
+| # | Page | Format |
 |---|---|---|
-| Call it now or queue it for later? | `sync-or-async` | 1 |
-| A queue or a log? | `queue-or-log` | 2 |
-| What does "delivered" mean? Choosing delivery guarantees | `delivery-guarantees` | 2 |
-| REST, gRPC or GraphQL? | `api-style` | 3 |
-| How does the server tell the client something changed? | `push-or-poll` | 3 |
-| Do you need an API gateway? | `api-gateway` | 3 |
+| 65 | A URL shortener `url-shortener` | case-study |
+| 66 | A rate limiter `rate-limiter` | case-study |
+| 67 | A notification service `notification-service` | case-study |
+| 68 | A news feed `news-feed` | case-study |
+| 69 | A chat service `chat-service` | case-study |
+| 70 | A payment ledger `payment-ledger` | case-study |
+| 71 | A file upload and sharing service `file-sharing` | case-study |
+| 72 | A metrics pipeline `metrics-pipeline` | case-study |
+<!-- progress:end -->
 
-### 6. Surviving failure
+## Formats
 
-| Decision | Slug | Wave |
-|---|---|---|
-| How should a call fail? Timeouts, retries and backoff | `timeouts-and-retries` | 1 |
-| What do you do when you are overloaded? | `overload` | 2 |
-| How do you limit what one caller can do? | `rate-limiting` | 2 |
-| How many copies, and where? | `redundancy` | 2 |
-| When is a second region worth it? | `multi-region` | 3 |
-| What can you lose, and for how long? Backups and recovery targets | `backup-and-recovery` | 3 |
-| What still works when a dependency is down? | `degrade-gracefully` | 3 |
+Each page has one of four formats, defined in
+[writing-standard.md](writing-standard.md): **foundation**, **building
+block**, **decision** and **case study**. Strategy pages use the decision
+format.
 
-### 7. The shape of the system
-
-| Decision | Slug | Wave |
-|---|---|---|
-| One service or many? | `monolith-or-services` | 1 |
-| Where do you draw a service boundary? | `service-boundaries` | 2 |
-| Where does state live? | `where-state-lives` | 2 |
-| Process it as it arrives or in batches? | `batch-or-stream` | 3 |
-| How do you keep tenants apart? | `multi-tenancy` | 3 |
-| Should the system be built around events? | `event-driven` | 3 |
-
-### 8. Running it
-
-| Decision | Slug | Wave |
-|---|---|---|
-| What do you measure to know it works? | `what-to-measure` | 2 |
-| How do you ship a change without betting the system? | `safe-deploys` | 2 |
-| How much headroom do you keep? | `capacity-headroom` | 3 |
-| What is it costing, and what would cut it? | `cost` | 3 |
-
-### 9. Recurring designs
-
-| Decision | Slug | Wave |
-|---|---|---|
-| Build the feed when you write or when you read? | `fan-out` | 3 |
-| How do you add search? | `add-search` | 3 |
-| How do you count things at scale? | `counting` | 3 |
-
-That is 48 decision pages: 9 in wave 1, 18 in wave 2, 21 in wave 3.
-
-## Drills
-
-A drill asks the reader to design something, then shows a worked answer that
-links back to the decision pages it used. A drill is written only after the
-decisions it depends on are published.
-
-| Drill | Leans on | Wave |
-|---|---|---|
-| A URL shortener | which-database, add-a-cache, estimate-load | 1 |
-| A rate limiter | rate-limiting, where-state-lives | 2 |
-| A notification service | sync-or-async, delivery-guarantees, idempotency | 2 |
-| A news feed | fan-out, add-a-cache, shard-a-database | 3 |
-| A chat service | push-or-poll, ordering | 3 |
-| A payment ledger | idempotency, cross-service-transactions, how-consistent | 3 |
-| A file upload and sharing service | blob-storage, use-a-cdn | 3 |
-| A metrics pipeline | batch-or-stream, queue-or-log, counting | 3 |
-
-The URL shortener is the first drill on purpose: Zero to Prod builds one
-(`snip`), so a reader can compare a design answer with running code.
-
-## Reference pages
+## Reference pages, later
 
 | Page | Purpose |
 |---|---|
 | Numbers worth knowing | Orders of magnitude for memory, network, disk. Every number sourced and dated |
-| Glossary | One-line definitions, each linking to the decision page that uses the term |
-| Sources | The public version of the source library |
+| Glossary | One-line definitions, each linking to the page that teaches the term |
 
-## Roadmap
+## Rules for changing the path
 
-| Phase | What | Exit |
-|---|---|---|
-| **1. Foundation** (now) | Docs, standards, agents and skills, leak protection, one exemplar page | Owner review |
-| **2. Site and first cluster** | Build the mobile-first site. Write the remaining wave 1 pages and the first drill | Owner approves the first release |
-| **3. First release** | Release checklist, full-history scan, make public, deploy | Published |
-| **4. Steady growth** | Wave 2, then wave 3, a few pages at a time. Each goes through the full workflow | Ongoing |
-| **5. Upkeep** | Re-check published pages on a schedule: links, numbers, new incidents | Ongoing |
+- A page is added when the path has a gap a reader would fall into.
+- A page moves earlier when later pages keep having to explain what it covers.
+- Split a page when its short answer needs two verdicts. Merge two when one
+  cannot be read without the other.
+- Record changes in [status.md](status.md).
 
-The owner approved Phase 1 and all three waves on 2026-12-24. Writing proceeds
-in wave order; release stays the owner's step. Progress is in [status.md](status.md).
+## History
 
-## Why wave 1 is these nine
-
-They are the decisions a reader meets first in real work and in the common
-design exercises, and they depend on each other least. Together they also
-cover every area that later pages lean on: sizing, storage, caching,
-replication, consistency, retries, queues, and system shape.
-
-## Rules for changing the map
-
-- Add a page when a real decision has no home. Not for a technology or a term.
-- Split a page when its short answer needs two verdicts.
-- Merge two pages when one cannot be answered without the other.
-- Record any change to waves in [status.md](status.md).
+Until 2026-12-24 this was a map of 48 separate decision pages in three waves,
+with 8 drills. The owner asked for one ordered path that teaches foundations
+here, and this replaced it. See [decisions.md](decisions.md).

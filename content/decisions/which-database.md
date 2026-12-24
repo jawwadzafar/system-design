@@ -2,7 +2,11 @@
 title: "Relational, document or key-value: which database?"
 slug: which-database
 type: decision
-area: storing-data
+stage: decisions
+learned:
+  - "Describe what relational, document and key-value databases each do well."
+  - "Choose a default, and state the two conditions for leaving it."
+  - "Count the cost of running one more database."
 summary: "Start with a relational database, and move to a key-value or document database only when every question fetches by a known key and you have written down why the relational one cannot do the job."
 minutes: 11
 status: published

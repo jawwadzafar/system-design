@@ -57,7 +57,7 @@ export function rewriteLinks({ base = '/' } = {}) {
         node.properties.rel = ['noopener'];
         return;
       }
-      const m = href.match(/^(?:\.\/|\.\.\/(decisions|drills)\/)?([a-z0-9-]+)\.md(#.*)?$/);
+      const m = href.match(/^(?:\.\/|\.\.\/(decisions|foundations|blocks|cases)\/)?([a-z0-9-]+)\.md(#.*)?$/);
       if (m) {
         const kind = m[1] || null;
         node.properties['data-kind'] = kind || 'same';

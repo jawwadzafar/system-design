@@ -5,20 +5,26 @@ import Base from '../layouts/Base.astro';
   <article class="prose">
     <h1>About Loadbearing</h1>
     <p>
-      Loadbearing is a handbook of system design decisions. Each page settles
-      one question, such as whether to add a cache, and can be read in about
-      ten minutes on a phone.
+      Loadbearing teaches system design as one ordered path. It starts with
+      what a design is and how to capture one, builds the parts from first
+      principles, then covers the decisions, the strategies, and full case
+      studies. Each step takes about ten minutes on a phone and assumes only
+      the steps before it.
     </p>
     <h2>How a page is laid out</h2>
-    <p>Every decision page has the same sections in the same order, so you always know where to look.</p>
+    <p>There are four kinds of page. Each kind always has the same sections in the same order.</p>
     <ul>
-      <li><strong>The short answer</strong>: the verdict in under a hundred words. You can stop there.</li>
-      <li><strong>In plain words</strong> and <strong>When to choose what</strong>: the idea and the choice.</li>
-      <li><strong>What it costs</strong>, <strong>Rough numbers</strong>, <strong>How it fails</strong>: what you take on.</li>
-      <li><strong>Going deeper</strong>: what experienced engineers argue about. Skip it on a first read.</li>
-      <li><strong>Check yourself</strong>: three questions with hidden answers.</li>
-      <li><strong>Sources</strong>: what the page rests on, and how much of each source was read.</li>
+      <li><strong>Foundation</strong>: an idea and a way of working, with a worked example.</li>
+      <li><strong>Building block</strong>: how one part works, what it costs and how it fails.</li>
+      <li><strong>Decision</strong>: one choice, with the answer first, then when to choose what, the costs and the failures.</li>
+      <li><strong>Case study</strong>: you design a system, then compare with a worked answer.</li>
     </ul>
+    <p>
+      Every page opens with a short version you can stop at, and ends with
+      three questions to check yourself, a list of what you can now do, and
+      the next step on the path. The <strong>Sources</strong> table says what
+      the page rests on and how much of each source was read.
+    </p>
     <h2>How a page is made</h2>
     <p>
       The pages are researched, written and reviewed by AI agents working to
@@ -27,7 +33,7 @@ import Base from '../layouts/Base.astro';
     </p>
     <ul>
       <li>a <strong>fact check</strong>, which opens each source again and tests every claim, number, name and link against it;</li>
-      <li>a <strong>comprehension review</strong>, by a reviewer who sees only the page and plays a reader who knows the basics and nothing more.</li>
+      <li>a <strong>comprehension review</strong>, by a reviewer who sees only the page and plays a working engineer who has not studied system design.</li>
     </ul>
     <p>The research notes and the review reports for every page are kept in the project's repository.</p>
     <h2>What we have and have not read</h2>

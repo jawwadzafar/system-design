@@ -137,7 +137,6 @@ details > :not(summary) { margin-left: 0.75rem; margin-right: 0.75rem; }
 @media (min-width: 48rem) {
   main { padding-top: 2rem; }
   h1 { font-size: 2.2rem; }
-  .pager { grid-template-columns: 1fr 1fr; }
   .jump { right: max(1rem, calc(50vw - 30rem)); bottom: 1.25rem; }
 }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
@@ -149,3 +148,18 @@ details > :not(summary) { margin-left: 0.75rem; margin-right: 0.75rem; }
 .s-sources th:nth-child(1) { width: 40%; }
 .s-sources th:nth-child(2) { width: 27%; }
 .s-sources td { overflow-wrap: anywhere; }
+
+/* The path: numbered steps, stage headers, what you learned, what comes next */
+.list { list-style: none; }
+.list .n { flex: none; width: 1.9rem; font-size: 0.82rem; color: var(--lb-muted); font-variant-numeric: tabular-nums; }
+.list .t { flex: 1; }
+.stage-n { display: block; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--lb-oxide); }
+.area .lede { font-size: 0.93rem; margin: 0.5rem 0 0.25rem; }
+.start span { display: block; }
+.learned { margin-top: 2.5rem; padding: 0.9rem 1rem 0.3rem; background: var(--lb-panel); border-left: 4px solid var(--lb-ok); border-radius: 0 var(--lb-radius) var(--lb-radius) 0; }
+.learned h2 { margin: 0 0 0.5rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--lb-ok); }
+.learned p { font-size: 0.9rem; color: var(--lb-muted); }
+.pager .next { border: 2px solid var(--lb-oxide); font-weight: 600; }
+.pager .next small { font-weight: 400; }
+.pager .gap { margin: 0; font-size: 0.88rem; color: var(--lb-muted); }
+.record { margin-top: 1.5rem; }

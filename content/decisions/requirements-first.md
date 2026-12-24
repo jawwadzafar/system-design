@@ -2,7 +2,11 @@
 title: "What must you know before you design?"
 slug: requirements-first
 type: decision
-area: method
+stage: foundations
+learned:
+  - "List the eight facts to pin down before designing."
+  - "Write a requirement as a number with its conditions."
+  - "Assume, mark and move on when a fact cannot be found."
 summary: "Before you draw a design, put a short list of facts on one page, each as a number with its conditions; where you cannot find a number, assume one and say so."
 minutes: 11
 status: published

@@ -18,7 +18,7 @@ Read first, in full: `docs/writing-standard.md`, `docs/audience.md`,
    material. Anything marked unverified or memory is a lead: leave it out,
    label it on the page as unverified, or ask for more research.
 2. **Write the short answer first.** Verdict, default, flip condition, under
-   100 words, no term the floor reader lacks. If you cannot write it, the
+   100 words, no term the path has not yet taught. If you cannot write it, the
    research is not finished or the page is two decisions. Stop and say so.
 3. **Write the fixed sections in order**, within the budgets in the standard.
    Use the exact headings.
@@ -44,7 +44,8 @@ Read first, in full: `docs/writing-standard.md`, `docs/audience.md`,
   what was read and what was not.
 - Link to another Loadbearing page only if its file exists (`other-slug.md`).
   Mention unwritten pages in words. Never write "holds up".
-- `area` is the area id from `content/topic-map.json`.
+- `stage` is the stage id from `content/topic-map.json`; `learned` is exactly
+  three things the reader can now do, each starting with a verb.
 - Plain Markdown and YAML front matter only. Tables of at most three columns.
   Code lines under 48 characters.
 - Words to avoid are listed in the standard. No hype.
@@ -56,7 +57,7 @@ Read first, in full: `docs/writing-standard.md`, `docs/audience.md`,
 Each of these cost an earlier page a review round.
 
 - Define every term at first use. "Load", "read", "write", "availability" and
-  "latency" count as terms for the floor reader.
+  "latency" count as terms unless an earlier step taught them.
 - Introduce each named company, paper or person in a phrase the first time.
 - Show every step of any arithmetic, including unit conversions.
 - The text must stand without the pictures: do not name a step or a question

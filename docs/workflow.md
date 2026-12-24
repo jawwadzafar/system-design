@@ -86,8 +86,9 @@ each access level match what the research log says? **Pass** means no claim is
 `not supported`, every `could not verify` is removed or labelled on the page,
 every link resolves, and the ledger is honest.
 
-**Comprehension review.** The reviewer plays the floor reader from
-[audience.md](audience.md). It is given only the page file, its images, and screenshots of the page at
+**Comprehension review.** The reviewer plays the reader described in
+[writing-standard.md](writing-standard.md): an experienced engineer who has
+not studied system design and has read only the earlier steps of the path. It is given only the page file, its images, and screenshots of the page at
 phone width, so that it judges the pictures a reader sees and not their source. It
 has no access to research notes or the writer's reasoning, so it cannot fill
 gaps from context the reader will not have. It reports: the short answer in
@@ -96,30 +97,28 @@ self-check, and where it would stop reading. **Pass** means the restated short
 answer is right, the self-check answers are right, and no blocking confusion
 remains in sections 1 to 7.
 
-### 6. Revise
+### 6. Fix, and a second round only if needed
 
-The writer fixes what the reviews found. Both reviews run again on the changed
-page, as round 2, with fresh agents. A page that needs more than three rounds
-is re-scoped: the decision is probably two decisions.
+Since 2026-12-24 (owner's instruction): **one fact check and one
+comprehension review per page, fix, publish.**
 
-A pass usually comes with wording fixes. They are applied, and then a
-**confirming round** runs on the final text: the fact checker is scoped to the
-changes since the last round, and the comprehension reviewer, being fresh,
-reads the whole page again. The gates are recorded against the text that will
-be published, never against an earlier draft.
+- The writer applies every fix from both reports. Fact-check wording fixes
+  are applied exactly as worded.
+- If both reports are a PASS, the page is published on those reports. No
+  confirming round is run, and no round is spent on wording polish.
+- A second round runs only for the review that failed: a fact check with a
+  claim `not supported` (or unverifiable and unlabelled), or a comprehension
+  review with a blocking confusion or a wrong restated answer. It is scoped
+  to what failed, with a fresh agent.
+- A fix must not add a new sourced claim. If it has to, that claim alone is
+  checked before publishing.
 
-What the exemplar's rounds found, as a guide to what to expect:
+The rule the gates still keep: no page is published with a known unsupported
+claim, or one a reader could not follow.
 
-| Round | Fact check | Comprehension |
-|---|---|---|
-| 1 | Fail: one claim not supported (an incident described wrongly), eight wording fixes | Pass, with 13 slowing confusions |
-| 2 | Pass: no unsupported claim in 78, six wording fixes | Pass, with 13 slowing confusions, mostly new ones in revised text |
-| 3 | Confirming round on the final text | Confirming round on the final text |
-
-Two lessons. The writer's one factual error was in a sentence the research
-notes had right, so the fact checker must check the page against the source,
-not against the notes. And each revision creates new small confusions, so a
-fresh comprehension reviewer each round is worth its cost.
+Before this rule, pages had confirming rounds after every revision; the
+records of those rounds are in `reviews/`. What they taught is in
+`.claude/skills/write-page/SKILL.md`.
 
 ### 7. Publish
 
@@ -137,21 +136,19 @@ The release checker runs the checklist in
 full git history. Publication and any change of repository visibility are done
 by the owner, never by an agent.
 
-## How the pipeline is run from wave 1 on
-
-The exemplar used the full cast. With 47 pages and 8 drills to write under a
-usage limit, the same gates are kept with fewer agent runs:
+## How the pipeline is run
 
 | Stage | Who | Notes |
 |---|---|---|
-| Research | One agent runs both research skills, written sources first | Two notes files, as before. Budget about 12 to 16 sources opened |
-| Write and draw | One agent runs `write-page` then `make-diagram` | It runs `check-content.py <slug>` and looks at its own phone screenshots before handing over |
-| Review, round 1 | A fact checker and a comprehension reviewer, in parallel, both fresh | The comprehension reviewer is given the page file and phone screenshots only |
-| Revise | The writer agent is resumed with both reports | Small wording fixes may be applied by the orchestrator |
-| Confirming round | A fresh fact checker scoped to the changes; a fresh comprehension reviewer on the whole page | Skipped only if round 1 passed and asked for no change at all |
+| Research | One agent runs both research skills, written sources first | Two notes files. Books by survey, papers, talks, incident posts; the ledger says what was read |
+| Write and draw | One agent runs `.claude/skills/write-page/RUN.md` | It runs `check-content.py <slug>` and looks at its own phone screenshots before handing over |
+| Review | A fact checker and a comprehension reviewer, in parallel, both fresh | One round. The comprehension reviewer is given the page file and phone screenshots only |
+| Fix | The writer agent is resumed with both reports | Small wording fixes may be applied by the orchestrator |
+| Publish | `python3 scripts/publish.py <slug> <fact round> <comp round>` | A second round first only if a review failed (step 6) |
 
-Two pages are in progress at a time, and never more than three agents run at
-once. A page that fails twice gets a third round; after three it is re-scoped.
+Pages are written **strictly in path order**, starting from step 1. Research
+for the next steps may run ahead while a page is in review. Never more than
+three agents run at once.
 
 **Links between pages.** A page links to another page only if that page's
 file exists, with a relative link (`other-slug.md`). The check fails on a link
@@ -159,7 +156,7 @@ to an unwritten page, and on a published page linking to an unpublished one.
 Unwritten pages are mentioned in words, without a link.
 
 **Phone screenshots.** `cd site && LB_SHOW_DRAFTS=1 npm run build && npm run
-shots -- decisions/<slug>` writes numbered slices of the page at 390 pixels
+shots -- <folder>/<slug>` writes numbered slices of the page at 390 pixels
 wide to `site/.shots/`, which git ignores. Add `--dark` for the dark theme.
 
 ## Rules for running agents

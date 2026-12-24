@@ -1,83 +1,73 @@
 ---
 import Base from '../layouts/Base.astro';
-import { decisions, drills, topicMap, url } from '../lib/pages';
+import { path, stages, total, url } from '../lib/pages';
 
 const base = import.meta.env.BASE_URL;
-const live = new Map((await decisions()).map((p) => [p.data.slug, p.data]));
-const liveDrills = new Map((await drills()).map((p) => [p.data.slug, p.data]));
-const total = topicMap.areas.reduce((n, a) => n + a.pages.length, 0);
-const first = topicMap.areas.flatMap((a) => a.pages).find((p) => live.has(p.slug));
+const steps = await path();
+const written = steps.filter((s) => s.page);
+const first = written[0];
 ---
 <Base
   title="Loadbearing"
-  description="A system design handbook. One decision per page, answer first, about ten minutes each, made to be read on a phone."
+  description="System design as one ordered path: how to approach a design, the building blocks, the decisions, the strategies, then full case studies."
   current="home"
 >
   <section class="hero">
     <h1>The decisions that hold a system up</h1>
     <p>
-      A system design handbook. One decision per page. The answer comes first,
-      then what it costs, how it fails, and how to check you understood.
-      About ten minutes each, made for a phone.
+      System design as one path, read in order: how to approach a design, the
+      building blocks from first principles, the decisions and trade-offs,
+      the strategies, then full case studies. Each step is about ten minutes
+      and made for a phone.
     </p>
     {first && (
-      <a class="start" href={url(base, 'decisions', first.slug)}>
-        <small>Start here</small>{first.title}
+      <a class="start" id="start" href={url(base, first.folder, first.slug)} data-first={first.slug}>
+        <small id="start-label">Start here · step {first.n}</small>
+        <span id="start-title">{first.title}</span>
       </a>
     )}
     <p class="count">
-      {live.size} of {total} decisions and {liveDrills.size} of {topicMap.drills.length} drills
-      are written and reviewed. The rest are listed in grey and are not written yet.
+      {written.length} of {total} steps are written and reviewed. Steps not yet written are shown in
+      grey, in their place on the path.
+      {first && first.n > 1 && ' Step 1 is not written yet, so the path currently starts at the first step that is.'}
     </p>
   </section>
 
-  {topicMap.areas.map((area) => (
-    <section class="area">
-      <h2>{area.title}</h2>
-      <ul class="list">
-        {area.pages.map((p) => {
-          const d = live.get(p.slug);
-          return (
-            <li>
-              {d ? (
-                <a href={url(base, 'decisions', p.slug)} data-slug={p.slug}>
-                  <span class="t">{d.title}</span><span class="m">{d.minutes} min</span>
-                </a>
-              ) : (
-                <span class="planned"><span class="t">{p.title}</span><span class="m">not written yet</span></span>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  ))}
-
-  <section class="area">
-    <h2>Drills: design it yourself, then compare</h2>
-    <ul class="list">
-      {topicMap.drills.map((p) => {
-        const d = liveDrills.get(p.slug);
-        return (
+  {stages.map((stage, si) => (
+    <section class="area" id={stage.id}>
+      <h2><span class="stage-n">Part {si + 1}</span>{stage.title}</h2>
+      <p class="lede">{stage.intro}</p>
+      <ol class="list">
+        {steps.filter((s) => s.stage === stage.id).map((s) => (
           <li>
-            {d ? (
-              <a href={url(base, 'drills', p.slug)} data-slug={p.slug}>
-                <span class="t">{d.title}</span><span class="m">{d.minutes} min</span>
+            {s.page ? (
+              <a href={url(base, s.folder, s.slug)} data-slug={s.slug} data-n={s.n}>
+                <span class="n">{s.n}</span><span class="t">{s.page.data.title}</span><span class="m">{s.page.data.minutes} min</span>
               </a>
             ) : (
-              <span class="planned"><span class="t">{p.title}</span><span class="m">not written yet</span></span>
+              <span class="planned"><span class="n">{s.n}</span><span class="t">{s.title}</span><span class="m">not written yet</span></span>
             )}
           </li>
-        );
-      })}
-    </ul>
-  </section>
+        ))}
+      </ol>
+    </section>
+  ))}
   <script is:inline>
+    // Mark what was read on this device, and point "start" at the first unread step.
     try {
-      JSON.parse(localStorage.getItem('lb-read') || '[]').forEach(function (slug) {
-        var a = document.querySelector('.list a[data-slug="' + slug + '"]');
-        if (a) a.classList.add('read');
+      var read = JSON.parse(localStorage.getItem('lb-read') || '[]');
+      var links = document.querySelectorAll('.list a[data-slug]');
+      var next = null;
+      links.forEach(function (a) {
+        if (read.indexOf(a.dataset.slug) >= 0) a.classList.add('read');
+        else if (!next) next = a;
       });
+      var start = document.getElementById('start');
+      if (start && read.length && next) {
+        start.href = next.href;
+        document.getElementById('start-label').textContent = 'Continue · step ' + next.dataset.n;
+        document.getElementById('start-title').textContent = next.querySelector('.t').textContent;
+      }
     } catch (e) {}
   </script>
 </Base>

@@ -2,12 +2,16 @@
 title: "How do you make a retry safe?"
 slug: idempotency
 type: decision
-area: consistency
+stage: decisions
+learned:
+  - "Explain why a caller that gets no reply cannot know whether the work was done."
+  - "Tell a request that is safe to repeat from one that is not."
+  - "Design a unique request ID that makes a repeat harmless, and say what to store with it."
 summary: "A caller that gets no reply cannot know whether the work was done, so make repeats harmless: word requests as an end result where you can, and where you cannot, have the caller send a unique ID that the server saves together with the work."
 minutes: 11
-status: in-review
-fact_check: pending
-comprehension: pending
+status: published
+fact_check: pass          # round 2, 2026-12-24, reviews/idempotency/fact-check-2.md
+comprehension: pass       # round 1, 2026-12-24, reviews/idempotency/comprehension-1.md
 last_reviewed: 2026-12-24
 ---
 
@@ -93,8 +97,8 @@ change with a condition attached: "raise the price by 3, but only if it is
 20 now". Sent twice, it applies once: after the first, the price is 23. A
 **unique constraint** is a rule that no two records may share a value.
 Suppose the caller picks the order number and sends it. The database rejects
-a second order with that number. Your code should answer that rejection with
-the existing order, not with an error.
+a second order with that number. Your code should answer a repeat with the
+existing order, not with an error.
 
 **A fingerprint** is a short value worked out from a request's contents,
 called a hash. The server stores it with the response, and replays that

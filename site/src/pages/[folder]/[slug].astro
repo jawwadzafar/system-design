@@ -1,0 +1,15 @@
+---
+import { render } from 'astro:content';
+import Article from '../../layouts/Article.astro';
+import { path } from '../../lib/pages';
+
+export async function getStaticPaths() {
+  const steps = await path();
+  return steps
+    .filter((s) => s.page)
+    .map((step) => ({ params: { folder: step.folder, slug: step.slug }, props: { step, steps } }));
+}
+const { step, steps } = Astro.props;
+const { Content, headings } = await render(step.page!);
+---
+<Article step={step} steps={steps} headings={headings}><Content /></Article>

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Rewrite the progress table in docs/status.md from the files in the repo.
+"""Rewrite the path tables in docs/status.md and docs/topic-map.md.
 
     python3 scripts/progress.py
 
-A page's state is read from what exists: research notes, the page file and
-its front matter, and review reports. Nothing here is typed by hand.
+Both tables come from content/topic-map.json (the order of the path) and from
+the files in the repository (how far each page has got). Nothing in them is
+typed by hand.
 """
 import json
 import re
@@ -15,43 +16,46 @@ MAP = json.loads((ROOT / "content/topic-map.json").read_text())
 START, END = "<!-- progress:start -->", "<!-- progress:end -->"
 
 
-def state(kind, slug):
-    page = ROOT / "content" / kind / f"{slug}.md"
+def state(folder, slug):
+    page = ROOT / "content" / folder / f"{slug}.md"
     reviews = ROOT / "reviews" / slug
     rounds = len(list(reviews.glob("fact-check-*.md"))) if reviews.is_dir() else 0
     if page.is_file():
         status = re.search(r"^status:\s*(\S+)", page.read_text(), re.M).group(1)
         if status == "published":
-            return f"**published** ({rounds} fact-check rounds)"
+            return "**published**"
         return f"written, in review (round {rounds})" if rounds else "written, awaiting review"
     if (ROOT / "research" / slug).is_dir():
         return "researched, not written"
     return "planned"
 
 
-rows, done, total = [], 0, 0
-items = [("decisions", p["slug"], p["wave"]) for a in MAP["areas"] for p in a["pages"]]
-items += [("drills", d["slug"], d["wave"]) for d in MAP["drills"]]
-for wave in (1, 2, 3):
+def fill(path, table):
+    text = path.read_text()
+    if START in text:
+        text = re.sub(re.escape(START) + r".*?" + re.escape(END), lambda m: table, text, flags=re.S)
+        path.write_text(text)
+
+
+status_rows, map_rows, done, n = [], [], 0, 0
+for stage in MAP["stages"]:
+    map_rows += ["", f"### {stage['title']}", "", stage["intro"], "",
+                 "| # | Page | Format |", "|---|---|---|"]
     planned = []
-    for kind, slug, w in items:
-        if w != wave:
-            continue
-        total += 1
-        s = state(kind, slug)
-        done += s.startswith("**published")
-        name = slug if kind == "decisions" else f"drill: {slug}"
+    for page in stage["pages"]:
+        n += 1
+        s = state(page["folder"], page["slug"])
+        done += s == "**published**"
+        mark = " (published)" if s == "**published**" else ""
+        map_rows.append(f"| {n} | {page['title']} `{page['slug']}`{mark} | {page['format']} |")
         if s == "planned":
-            planned.append(name)
+            planned.append(f"{n} {page['slug']}")
         else:
-            rows.append(f"| {name} | {wave} | {s} |")
+            status_rows.append(f"| {n} | {page['slug']} | {s} |")
     if planned:
-        rows.append(f"| {', '.join(planned)} | {wave} | planned |")
-table = "\n".join([START, f"{done} of {total} pages published.", "",
-                   "| Page | Wave | State |", "|---|---|---|", *rows, END])
-status = ROOT / "docs/status.md"
-text = status.read_text()
-if START in text:
-    text = re.sub(re.escape(START) + r".*?" + re.escape(END), lambda m: table, text, flags=re.S)
-    status.write_text(text)
-print(f"{done} of {total} published")
+        status_rows.append(f"| | {stage['title']}: {', '.join(planned)} | planned |")
+head = f"{done} of {n} pages published."
+fill(ROOT / "docs/status.md", "\n".join(
+    [START, head, "", "| # | Page | State |", "|---|---|---|", *status_rows, END]))
+fill(ROOT / "docs/topic-map.md", "\n".join([START, head, *map_rows, END]))
+print(head)
