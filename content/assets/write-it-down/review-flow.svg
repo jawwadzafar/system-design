@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 428" role="img" aria-labelledby="t d">
+  <title id="t">A design review from first comment to outcome</title>
+  <desc id="d">A design review has three stages and three outcomes. Name who decides. Collect written comments for three to five working days. Then meet to read, discuss and decide, with the reading first. If the design is accepted, write the decision records. If it needs rework, revise it and collect comments again. If it is rejected, record the reason.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .key { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 2.5; }
+    .old { fill: #F1EDE5; stroke: #5B6268; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .loop { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .loophead { fill: #1F6FB2; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .key { fill: #1C2024; stroke: #5AA5E6; }
+      .old { fill: #1C2024; stroke: #A3A8AD; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+      .loop { stroke: #5AA5E6; }
+      .loophead { fill: #5AA5E6; }
+      .m { fill: #A3A8AD; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+    <marker id="r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path class="loophead" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- 1: who decides -->
+  <rect class="box" x="40" y="6" width="270" height="56" rx="8"/>
+  <text class="b" x="52" y="29">Name who decides</text>
+  <text x="52" y="48">approvers, on the document</text>
+  <path class="line" d="M175 62V80" marker-end="url(#a)"/>
+
+  <!-- 2: written comments -->
+  <rect class="box" x="40" y="82" width="270" height="56" rx="8"/>
+  <text class="b" x="52" y="105">Collect written comments</text>
+  <text x="52" y="124">three to five working days</text>
+  <path class="line" d="M175 138V156" marker-end="url(#a)"/>
+
+  <!-- 3: the meeting -->
+  <rect class="key" x="40" y="158" width="270" height="56" rx="8"/>
+  <text class="b" x="52" y="181">Meet: read, discuss, decide</text>
+  <text x="52" y="200">the reading comes first</text>
+
+  <!-- the three outcomes branch off one spine -->
+  <path class="line" d="M40 186H20V256H57" marker-end="url(#a)"/>
+  <path class="line" d="M20 256V324H57" marker-end="url(#a)"/>
+  <path class="line" d="M20 324V392H57" marker-end="url(#a)"/>
+
+  <rect class="box" x="60" y="228" width="250" height="56" rx="8"/>
+  <text class="b" x="72" y="251">Accepted</text>
+  <text x="72" y="270">write the decision records</text>
+
+  <rect class="box" x="60" y="296" width="250" height="56" rx="8"/>
+  <text class="b" x="72" y="319">Needs rework</text>
+  <text x="72" y="338">revise, then comments again</text>
+
+  <rect class="box" x="60" y="364" width="250" height="56" rx="8"/>
+  <text class="b" x="72" y="387">Rejected</text>
+  <text x="72" y="406">record the reason</text>
+
+  <!-- rework returns to the comment stage -->
+  <path class="loop" d="M311 324H338V110H315" marker-end="url(#r)"/>
+</svg>
