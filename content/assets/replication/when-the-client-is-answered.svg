@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 482" role="img" aria-labelledby="t d">
   <title id="t">Where the client is answered under asynchronous and synchronous copying</title>
-  <desc id="d">An asynchronous leader answers the client as soon as the write is in its own log, before any follower has it; if it dies then, a write the client was told is committed is on no other machine. A synchronous leader answers only after a follower has flushed the write, so a crash before that loses nothing the client was promised.</desc>
+  <desc id="d">An asynchronous leader answers the client as soon as the write is in its own log, before any follower has it; if it dies then, a write the client was told is committed may be on no other machine. A synchronous leader answers only after a follower has flushed the write, so a crash before that loses nothing the client was promised.</desc>
   <style>
     text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
     .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
@@ -57,7 +57,7 @@
   <!-- what a leader crash in that stretch means -->
   <text class="b" x="8" y="384">If the leader dies in the dashed stretch:</text>
   <text x="8" y="408">Asynchronous: the client was told “committed”,</text>
-  <text x="8" y="427">and the follower does not have the write.</text>
+  <text x="8" y="427">and the follower may not have the write.</text>
   <text x="8" y="451">Synchronous: the client has no answer yet,</text>
   <text x="8" y="470">so nothing it was promised is missing.</text>
 </svg>

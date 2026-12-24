@@ -68,7 +68,7 @@
 
   <!-- after -->
   <text class="b" x="8" y="214">After: the leader dies, the follower leads</text>
-  <text x="8" y="240">New leader's log, term 2</text>
+  <text x="8" y="240">New leader's log; 6 and 7 are term 2</text>
   <rect class="box" x="8" y="248" width="38" height="32" rx="5"/>
   <text x="27" y="269" text-anchor="middle">1</text>
   <rect class="box" x="52" y="248" width="38" height="32" rx="5"/>
@@ -84,7 +84,7 @@
   <rect class="new" x="272" y="248" width="38" height="32" rx="5"/>
   <text class="b" x="291" y="269" text-anchor="middle">7</text>
   <text class="m" x="8" y="300">6 and 7: new writes from clients</text>
-  <text x="8" y="328">Old leader's log, term 1</text>
+  <text x="8" y="328">Old leader's log; 6 and 7 are term 1</text>
   <rect class="box" x="8" y="336" width="38" height="32" rx="5"/>
   <text x="27" y="357" text-anchor="middle">1</text>
   <rect class="box" x="52" y="336" width="38" height="32" rx="5"/>
