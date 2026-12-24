@@ -146,8 +146,9 @@ not.
      Take a program that reads from a database. A dependency arrow points
      at the database. A data-flow arrow points away from it, with the
      data. Choose one, name it in the legend, and make each label read
-     correctly in its arrow's direction. This page's pictures use the
-     first: an arrow runs from the part that asks or sends.
+     correctly in its arrow's direction. This page's box pictures point each
+     arrow from the part that starts the exchange, the one that asks or
+     sends. For a read that is the dependency direction.
    - *Whether the sender waits.* A sender that waits for the reply is
      calling **synchronously**; one that carries on is calling
      **asynchronously**.
@@ -162,7 +163,7 @@ not.
    order. This page draws one so: the parts
    across the top, a vertical line under each, each message a line from
    sender to receiver, later messages lower. A request is a solid line
-   and a reply a dashed one. That is our convention, stated in each
+   and a reply a dashed one. That is our convention, stated in its
    legend.
 
    Draw few. arc42 says to choose scenarios by relevance to the
@@ -351,7 +352,7 @@ each order, does not wait" and a legend would have settled it.
   [Read](https://www.ilograph.com/blog/posts/diagram-mistakes/)
 - **Software Engineering Radio 228, Simon Brown on architecture
   sketches** (a podcast with an edited transcript). The same rules in
-  conversation. Transcript read in part; not listened to.
+  conversation. Transcript read in full; not listened to.
   [Listen](https://se-radio.net/2015/06/episode-228-software-architecture-sketches-with-simon-brown/)
 - **arc42, sections 3, 5, 6 and 7** (short reference pages). The same
   views from a documentation template. Read in part.
@@ -374,7 +375,7 @@ look.
 | Martin Fowler, [UmlAsSketch](https://martinfowler.com/bliki/UmlAsSketch.html), 2003 | full text read | Selectivity as the essence of sketching; the sentence quoted |
 | Billy Pilger, Ilograph, [7 Common Mistakes in Architecture Diagrams](https://www.ilograph.com/blog/posts/diagram-mistakes/), 2020. A diagramming-tool vendor's blog | full text read; example diagrams not seen | Unlabelled arrows; diagrams showing what and not why |
 | Billy Pilger, Ilograph, [7 More Common Mistakes in Architecture Diagrams](https://www.ilograph.com/blog/posts/more-common-diagram-mistakes/), 2026 | full text read (mistakes 5 to 7 by the fact checker); example diagrams not seen | The master diagram; a type in place of a name; a box joined to nothing; the conveyor belt and the sequence diagram as its fix |
-| Spotify Engineering, [Software Visualization: Challenge, Accepted](https://engineering.atspotify.com/2022/07/software-visualization-challenge-accepted/) (25 July 2022) | full text read (by the fact checker); figures not seen | The whiteboards that needed a guide; tools without conventions; adopting C4 with three kinds of diagram; generating diagrams so they stay up to date; benefits reported without figures |
+| Spotify Engineering, [Software Visualization: Challenge, Accepted](https://engineering.atspotify.com/2022/07/software-visualization-challenge-accepted/) (25 July 2022) | full text read (by the fact checker); figures not seen | The whiteboards that needed a guide; digital tools not helping while Spotify had no conventions; adopting C4's notation and practices and defining three kinds of diagram of its own; generating diagrams so they stay up to date; benefits reported without figures |
 | Simon Brown interviewed by Sven Johann, [SE Radio 228](https://se-radio.net/2015/06/episode-228-software-architecture-sketches-with-simon-brown/), 2015 | transcript read: the publisher's transcript in full (by the fact checker); it reads as edited and condensed; not listened to | His impression that upward of 90 percent of sketches drawn with little guidance in his design exercises are ineffective; listing the options when a technology is not chosen |
 
 **Our own reasoning, not taken from a source:**
@@ -391,9 +392,9 @@ look.
 - The question written first, as the title.
 - The example of a program reading from a database, and running this
   page's arrows from the part that asks or sends.
-- How this page draws a sequence: the layout, a solid line for a request,
-  a dashed line for a reply, a filled arrowhead for a sender that waits
-  and an open one for a sender that does not. It is our convention. The
+- How this page draws a sequence: the layout, a solid line for a request
+  and a dashed line for a reply. In the box pictures, a filled arrowhead
+  for a sender that waits and an open one for a sender that does not. It is our convention. The
   researcher read the UML (Unified Modeling Language) specification in part, the publisher's site
   refused the fact checker's request, and nothing here rests on it.
 - Writing the machine inside each running part while that fits.
