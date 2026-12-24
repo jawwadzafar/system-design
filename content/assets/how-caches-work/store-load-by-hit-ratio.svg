@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 272" role="img" aria-labelledby="t d">
+  <title id="t">Requests that reach the store behind a cache, by hit ratio</title>
+  <desc id="d">Horizontal bars, derived by arithmetic. Of every 1,000 requests, the store behind serves 1,000 at a hit ratio of 0%, 500 at 50%, 100 at 90%, 50 at 95% and 10 at 99%. Going from 90% to 99% hits leaves the store a tenth of the work, so the last few points of hit ratio matter most to the store.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .title { font-size: 15px; font-weight: 700; fill: #1B1F23; }
+    .label { font-size: 13px; fill: #1B1F23; }
+    .value { font-size: 14px; font-weight: 700; fill: #1B1F23; }
+    .note { font-size: 13px; fill: #5B6268; }
+    .bar { fill: #1F6FB2; }
+    .axis { stroke: #DAD5CB; stroke-width: 1; }
+    .mark { fill: none; stroke: #5B6268; stroke-width: 1; }
+    @media (prefers-color-scheme: dark) {
+      .title, .label, .value { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .bar { fill: #4C97DB; }
+      .axis { stroke: #343A40; }
+      .mark { stroke: #A3A8AD; }
+    }
+  </style>
+
+  <!-- title -->
+  <text class="title" x="8" y="22">Requests that reach the store</text>
+  <text class="title" x="8" y="42">behind, of every 1,000</text>
+
+  <!-- column heading and baseline -->
+  <text class="note" x="8" y="70">Hit ratio</text>
+  <line class="axis" x1="84" y1="78" x2="84" y2="230"/>
+
+  <!-- bars: width = requests x 0.21, square at the baseline -->
+  <text class="label" x="8" y="99">0%</text>
+  <path class="bar" d="M84 86h206a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-206z"/>
+  <text class="value" x="302" y="99">1,000</text>
+  <text class="label" x="8" y="129">50%</text>
+  <path class="bar" d="M84 116h101a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-101z"/>
+  <text class="value" x="197" y="129">500</text>
+  <text class="label" x="8" y="159">90%</text>
+  <path class="bar" d="M84 146h17a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-17z"/>
+  <text class="value" x="113" y="159">100</text>
+  <text class="label" x="8" y="189">95%</text>
+  <path class="bar" d="M84 176h6.5a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-6.5z"/>
+  <text class="value" x="102.5" y="189">50</text>
+  <text class="label" x="8" y="219">99%</text>
+  <rect class="bar" x="84" y="206" width="2.1" height="16"/>
+  <text class="value" x="94.1" y="219">10</text>
+
+  <!-- the one comparison the text is about: 90% against 99% -->
+  <path class="mark" d="M176 148h8v72h-8"/>
+  <text class="label" x="192" y="181">From 90% to 99%:</text>
+  <text class="label" x="192" y="199">a tenth of the work</text>
+
+  <!-- how it was worked out -->
+  <text class="note" x="8" y="258">Derived: 1,000 × (1 − hit ratio). Not measured.</text>
+</svg>

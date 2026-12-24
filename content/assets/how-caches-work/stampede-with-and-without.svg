@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 462" role="img" aria-labelledby="t d">
+  <title id="t">One expired entry, with and without a limit of one refill</title>
+  <desc id="d">Two timelines for one key. Requests arrive ten a second and a refill takes three seconds. With no fix, each of the 30 requests that arrive in the first three seconds misses and sends its own query to the store. With coalescing or a lease, the first request refills the entry, the others wait until the refill lands at three seconds, and the store gets one query.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    text { font-size: 13.5px; fill: #1B1F23; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; }
+    .bad { fill: #F1EDE5; stroke: #C01F45; stroke-width: 2; stroke-dasharray: 4 3; }
+    .one { fill: #1F6FB2; }
+    .wait { fill: none; stroke: #5B6268; stroke-width: 1.5; }
+    .dot { fill: #1B1F23; }
+    .tick { fill: none; stroke: #2E7D4F; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .axis { fill: none; stroke: #5B6268; stroke-width: 1; }
+    .ref { fill: none; stroke: #5B6268; stroke-width: 1; stroke-dasharray: 5 4; }
+    .rule { stroke: #DAD5CB; stroke-width: 1; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .m { fill: #A3A8AD; }
+      .bad { fill: #1C2024; stroke: #F0668A; }
+      .one { fill: #5AA5E6; }
+      .wait { stroke: #A3A8AD; }
+      .dot { fill: #ECE9E3; }
+      .tick { stroke: #5BBF86; }
+      .axis { stroke: #A3A8AD; }
+      .ref { stroke: #A3A8AD; }
+      .rule { stroke: #343A40; }
+    }
+  </style>
+
+  <!-- without a fix: each request that misses runs its own query -->
+  <text class="b" x="8" y="18">No fix: every miss queries the store</text>
+  <text class="m" x="8" y="38">The entry expires at 0 s. A refill takes 3 s.</text>
+  <rect class="bad" x="40" y="52" width="144" height="12" rx="2"/>
+  <rect class="bad" x="64" y="70" width="144" height="12" rx="2"/>
+  <rect class="bad" x="88" y="88" width="144" height="12" rx="2"/>
+  <rect class="bad" x="112" y="106" width="144" height="12" rx="2"/>
+  <rect class="bad" x="136" y="124" width="144" height="12" rx="2"/>
+  <rect class="bad" x="160" y="142" width="144" height="12" rx="2"/>
+  <text class="m" x="192" y="63">one query each</text>
+  <path class="axis" d="M40 164H328"/>
+  <path class="axis" d="M40 164v5"/>
+  <text class="m" x="40" y="184" text-anchor="middle">0 s</text>
+  <path class="axis" d="M88 164v5"/>
+  <text class="m" x="88" y="184" text-anchor="middle">1</text>
+  <path class="axis" d="M136 164v5"/>
+  <text class="m" x="136" y="184" text-anchor="middle">2</text>
+  <path class="axis" d="M184 164v5"/>
+  <text class="m" x="184" y="184" text-anchor="middle">3</text>
+  <path class="axis" d="M232 164v5"/>
+  <text class="m" x="232" y="184" text-anchor="middle">4</text>
+  <path class="axis" d="M280 164v5"/>
+  <text class="m" x="280" y="184" text-anchor="middle">5</text>
+  <path class="axis" d="M328 164v5"/>
+  <text class="m" x="328" y="184" text-anchor="middle">6 s</text>
+  <text x="8" y="208">Every fifth request is drawn. All 30 that arrive</text>
+  <text x="8" y="227">in the first 3 s send the store the same query.</text>
+  <line class="rule" x1="8" y1="244" x2="352" y2="244"/>
+  <!-- with coalescing or a lease: one refill, the others wait -->
+  <text class="b" x="8" y="270">Coalescing or a lease: one refill</text>
+  <path class="ref" d="M184 280V396"/>
+  <rect class="one" x="40" y="284" width="144" height="12" rx="2"/>
+  <text class="m" x="192" y="295">the one query lands</text>
+  <circle class="dot" cx="64" cy="308" r="3.5"/>
+  <path class="wait" d="M64 308H176"/>
+  <path class="tick" d="M179 308l4 4l7 -9"/>
+  <circle class="dot" cx="88" cy="326" r="3.5"/>
+  <path class="wait" d="M88 326H176"/>
+  <path class="tick" d="M179 326l4 4l7 -9"/>
+  <circle class="dot" cx="112" cy="344" r="3.5"/>
+  <path class="wait" d="M112 344H176"/>
+  <path class="tick" d="M179 344l4 4l7 -9"/>
+  <circle class="dot" cx="136" cy="362" r="3.5"/>
+  <path class="wait" d="M136 362H176"/>
+  <path class="tick" d="M179 362l4 4l7 -9"/>
+  <circle class="dot" cx="160" cy="380" r="3.5"/>
+  <path class="wait" d="M160 380H176"/>
+  <path class="tick" d="M179 380l4 4l7 -9"/>
+  <text class="m" x="200" y="349">the others wait,</text>
+  <text class="m" x="200" y="367">then get the answer</text>
+  <path class="axis" d="M40 396H328"/>
+  <path class="axis" d="M40 396v5"/>
+  <text class="m" x="40" y="416" text-anchor="middle">0 s</text>
+  <path class="axis" d="M88 396v5"/>
+  <text class="m" x="88" y="416" text-anchor="middle">1</text>
+  <path class="axis" d="M136 396v5"/>
+  <text class="m" x="136" y="416" text-anchor="middle">2</text>
+  <path class="axis" d="M184 396v5"/>
+  <text class="m" x="184" y="416" text-anchor="middle">3</text>
+  <path class="axis" d="M232 396v5"/>
+  <text class="m" x="232" y="416" text-anchor="middle">4</text>
+  <path class="axis" d="M280 396v5"/>
+  <text class="m" x="280" y="416" text-anchor="middle">5</text>
+  <path class="axis" d="M328 396v5"/>
+  <text class="m" x="328" y="416" text-anchor="middle">6 s</text>
+  <text x="8" y="440">30 requests, 1 query to the store.</text>
+  <text class="m" x="8" y="459">Illustrative: 10 requests a second, as in the text.</text>
+</svg>
