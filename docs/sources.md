@@ -113,7 +113,9 @@ a side door past a refusal. The ledger says an archive copy was read.
 A copy that the authors or their employer publish themselves (an author's
 own page, a company's research site) is a source in its own right, and may be
 read when the journal's site refuses. The ledger names the copy that was
-read, not the journal's address.
+read, not the journal's address. A copy hosted by anyone else (a course
+page, a file-sharing site) is not used: the source is recorded as `could
+not access` and supports no claim.
 
 Two published pages were researched before this rule and say so in their
 ledgers: `estimate-load` cites an archived copy of one post.
