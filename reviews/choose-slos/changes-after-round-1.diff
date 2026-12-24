@@ -1,0 +1,225 @@
+diff --git a/content/decisions/choose-slos.md b/content/decisions/choose-slos.md
+index 7f19861..eddf672 100644
+--- a/content/decisions/choose-slos.md
++++ b/content/decisions/choose-slos.md
+@@ -62,7 +62,12 @@ whatever people call it.
+ 
+ The gap between the objective and 100% is the failure you have decided to
+ accept. It is called the **error budget**. At 99.9%, one request in 1,000
+-may fail.
++may fail. How much is spent is bad events so far divided by bad events
++allowed. Suppose 1,000,000 requests at 99.9%: 1,000 may be bad, so 600 bad
++is 60% spent.
++
++A **nine** is one more 9 in the percentage: 99.9% is three nines, 99.99%
++is four.
+ 
+ A target is worth writing down for two reasons the SRE book gives. Without
+ one you cannot tell whether a bad week calls for action. And users who are
+@@ -75,19 +80,17 @@ told nothing form their own beliefs about how reliable you are.
+ Few things. The SRE book says a handful of indicators is enough, chosen
+ from what users care about, not what is easy to collect.
+ 
+-For a service that answers requests, start with availability, counted
+-here as the share of requests that succeed, and **latency**, how long an
+-answer takes. For a system that processes data in
++For a service that answers requests, start with availability and **latency**, how
++long an answer takes. The last page counted availability in time. Here it
++is the share of requests that succeed. For a system that processes data in
+ bulk, use how fresh and how correct its output is.
+ 
+-Leave out what users cannot feel. The Home Depot, a retail chain,
+-decided against a target for how busy its machines were.
+-
+ ### Then: how to state it
+ 
+ Write each indicator as good events divided by all events. Google's
+ companion volume, *The Site Reliability Workbook*, recommends this form. A
+-target then has five parts. This example is ours:
++target then has five parts. This example is ours, with success and
++speed in one target; two targets work as well.
+ 
+ > 99.9% of checkout requests, counted at the load balancer over the last
+ > 28 days, return without a server error in under 400 ms.
+@@ -95,20 +98,19 @@ target then has five parts. This example is ours:
+ - **The event.** Checkout requests.
+ - **What makes one good.** No server error, and fast enough. A request
+   the user got wrong is not your failure. Honeycomb, which sells a
+-  monitoring service, found its first indicator counted users' mistakes
++  monitoring service, found one of its indicators counted users' mistakes
+   as its own.
+ - **The share.** 99.9%. For speed, do not use an average: count the
+   requests under a threshold. "99% within 400 ms" is the same as saying the
+-  **99th percentile** is 400 ms.
++  **99th percentile** is at most 400 ms.
+ - **The window**, the period you count over. The workbook suggests the
+   most recent four weeks, so every window holds the same number of weekends.
+-- **Where it is measured.** Server logs miss requests that never arrived.
++- **Where it is measured.** As near the user as you can afford. Server
++  logs miss requests that never arrived; the load balancer in front of
++  your servers sees them; client code sees most and costs most.
+ 
+ ### How high to set it
+ 
+-A **nine** is one more 9 in the percentage: 99.9% is three nines, 99.99%
+-is four.
+-
+ **Never 100%.** The workbook gives the reasons: a service that may never
+ fail may never be changed, and the path between you and your users is less
+ reliable than you are.
+@@ -125,8 +127,9 @@ Three ceilings apply. Take the lowest.
+    its critical dependencies together. Google's rule of thumb is that each
+    should offer one more nine than you do. If one does not, lower your
+    target or find a way to work without it.
+-3. **How fast you repair.** The same article notes that three full outages
+-   a year of 20 minutes each already exceed what 99.99% allows.
++3. **How fast you repair.** Our rule: one full outage, detection to
++   repair, must fit inside the window's budget. In 30 days that is 43.2
++   minutes at 99.9% and 4.32 at 99.99% (see "Rough numbers").
+ 
+ With nothing else to go on, the workbook accepts starting from what the
+ system does today, rounded down, and revising. The SRE book advises
+@@ -138,8 +141,7 @@ starting loose, because a strict target that must later be relaxed is worse.
+ 
+ While error budget is left, release as usual. When it is spent, stop and
+ repair. The workbook's example policy says that if the last four weeks'
+-budget is exceeded, all changes halt except urgent and security fixes. One
+-incident that uses more than 20% of the budget gets a written review.
++budget is exceeded, all changes halt except urgent and security fixes.
+ 
+ Agree this before the first miss, with people who have the authority to
+ stop releases. Without that, the workbook says, the target is one more
+@@ -148,17 +150,18 @@ legitimate outcome.
+ 
+ ### In a contract, promise less
+ 
+-A contract is set by business and legal staff. Your part is to say how
+-hard the figure is to meet, and to make sure it can be measured without
+-argument. Keep it looser than the objective. The Google article explains
+-why: users become unhappy well before a contract is broken.
++Business and legal staff set a contract. Your part is to say how hard the
++figure is to meet, and to make it measurable without argument. Keep it
++looser than the objective: the Google article notes that users become
++unhappy well before a contract is broken.
+ 
+ ## What it costs
+ 
+ - **Spare capacity and slower delivery.** The SRE book names these as the
+   two costs of reliability: machines kept in reserve, and work that is not
+   spent on features. We found no measured figure for what an extra nine
+-  costs. The book says only that the cost does not rise in a straight line.
++  costs. The book says the cost does not rise in a straight line, and gives no
++  measurement.
+ - **Frozen releases.** A spent budget delays features. That is the
+   mechanism working, and it will be unpopular the first time.
+ - **Measuring.** Counting what users saw can mean new code in the client
+@@ -170,17 +173,13 @@ why: users become unhappy well before a contract is broken.
+   two or three failures spend the budget, and an ordinary alert does the
+   job better.
+ 
+-The trade runs both ways. The SRE book describes AdSense, a Google
+-advertising service, whose adverts may arrive hundreds of milliseconds
+-later than those on search pages. That allowed it to be served from fewer
+-locations.
+-
+ ## Rough numbers
+ 
+-The arithmetic is ours. The contract figures are sourced and dated.
++The arithmetic is ours; the contract figures are dated.
+ 
+ **What each nine allows.** Thirty days hold 30 × 24 × 60 = 43,200 minutes.
+-The allowance is that, multiplied by 100% minus the target.
++The allowance is that, multiplied by 100% minus the target. The minutes
++column is the same allowance taken as one complete outage.
+ 
+ | Target | Allowed in 30 days | Bad requests in a million |
+ |---|---|---|
+@@ -191,7 +190,7 @@ The allowance is that, multiplied by 100% minus the target.
+ 
+ Each extra nine divides the allowance by ten. The Google article's worked
+ example allows 2 minutes to detect a fault and 5 for a person to start on
+-it. That is 7 minutes, more than 99.99% allows in a month. So at four nines
++it: 7 minutes, more than 99.99% allows. At four nines
+ recovery must be automatic, or a failure must touch only part of the
+ traffic.
+ 
+@@ -203,9 +202,9 @@ code fails.
+ 
+ **What a contract says.** Read on 24 December 2026: the agreement for
+ Amazon Web Services' rented servers (page last updated May 2022) states
+-99.5% a month for a single server. That allows 0.005 × 43,200 = 216
+-minutes in 30 days. Falling a little short earns a credit of 10% of the
+-bill. The page calls credits the sole remedy. The figure says when you get
++99.5% a month for a single server. That allows 0.005 × 43,200 = 216 minutes. Falling short, but not below 99%, earns a
++credit of 10% of that server's bill, if you claim it. The page says these
++terms are your sole remedy. The figure says when you get
+ money back, not how the service will behave.
+ 
+ ## How it fails
+@@ -280,7 +279,8 @@ Cloud contracts for servers still count minutes. Google Cloud's, read on
+ 
+ **Freezing for someone else's outage.** The workbook reports two schools
+ of thought. Its example policy halts releases either way, and makes
+-reliability work mandatory only when the team's own fault caused the miss.
++reliability work mandatory when the team's own fault caused the miss, or a
++dependency could be made less critical.
+ 
+ **Two copies do not multiply.** Two zones (separate groups of data
+ centres) at 99.9% each look like 99.9999% on paper, since
+@@ -331,9 +331,6 @@ logs.
+ - **Honeycomb, "Running Dry on Memory Without Noticing"** (about 5
+   minutes). The incident above.
+   [Read](https://www.honeycomb.io/blog/incident-report-running-dry-on-memory-without-noticing)
+-- **"The Tail at Scale"** (paper, 7 pages). Why slow calls multiply. We
+-  read part of it.
+-  [Read](https://www.barroso.org/publications/TheTailAtScale.pdf)
+ 
+ Reading times are our estimates.
+ 
+@@ -350,24 +347,26 @@ names the copy read.
+ 
+ | Source | Access | Used for |
+ |---|---|---|
+-| Google, *Site Reliability Engineering*, [Service Level Objectives](https://sre.google/sre-book/service-level-objectives/), online edition, copyright 2017 | full text read | Indicator, objective, agreement and the test between them; why write a target; a handful of indicators; kinds of system; the average and the long tail; start loose; Chubby; a contract is set by business and legal staff |
+-| Google, *Site Reliability Engineering*, [Embracing Risk](https://sre.google/sre-book/embracing-risk/), copyright 2017 | full text read | The two costs of reliability; cost not rising in a straight line; AdSense; request-based availability; releases stop when the budget is spent; loosening a target |
+-| Google, *The Site Reliability Workbook*, [Implementing SLOs](https://sre.google/workbook/implementing-slos/) | full text read | Good events over all events; latency as a count under a threshold; the four-week window; where to measure; why not 100%; starting from current performance; the policy and its preconditions; stakeholder agreement; cost of measuring; two schools on freezing; two zones |
+-| Google, *The Site Reliability Workbook*, [Example Error Budget Policy](https://sre.google/workbook/error-budget-policy/), policy dated 2018 | full text read | Halting changes; the 20% review rule; freezing for another team's outage |
+-| Treynor, Dahlin, Rau and Beyer, [The Calculus of Service Availability](https://sre.google/static/pdf/calculus_of.pdf), ACM Queue, 2017 | partial read: pages 1 to 9 of 19, in the copy Google hosts. The ACM Queue page refused our request | Dependencies as a ceiling; the extra nine; three 20-minute outages; 2 and 5 minutes to detect and start; users unhappy before a contract breaks |
++| Google, *Site Reliability Engineering*, [Service Level Objectives](https://sre.google/sre-book/service-level-objectives/), online edition, copyright 2017 | full text read | Indicator, objective, agreement and the test between them; why write a target; a handful of indicators; kinds of system; the average and the long tail; start loose; Chubby; users build on what you deliver, not on what you promise; a contract is set by business and legal staff |
++| Google, *Site Reliability Engineering*, [Embracing Risk](https://sre.google/sre-book/embracing-risk/), copyright 2017 | full text read | The two costs of reliability; cost not rising in a straight line; request-based availability; releases stop when the budget is spent; loosening a target |
++| Google, *The Site Reliability Workbook*, [Implementing SLOs](https://sre.google/workbook/implementing-slos/) | full text read | Good events over all events; freshness and correctness for bulk data; latency as a count under a threshold; the four-week window; where to measure; why not 100%; starting from current performance; the policy and its preconditions; stakeholder agreement; cost of measuring; two schools on freezing; two zones |
++| Google, *The Site Reliability Workbook*, [Example Error Budget Policy](https://sre.google/workbook/error-budget-policy/), policy dated 2018 | full text read | Halting changes; freezing for another team's outage |
++| Google, *Site Reliability Engineering*, [Availability Table](https://sre.google/sre-book/availability-table/), copyright 2017 | full text read | Cross-check of our 30-day column |
++| Treynor, Dahlin, Rau and Beyer, [The Calculus of Service Availability](https://sre.google/static/pdf/calculus_of.pdf), ACM Queue, 2017 | partial read: pages 1 to 9 of 19, in the copy Google hosts. The ACM Queue page refused our request | Dependencies as a ceiling; the extra nine; 2 and 5 minutes to detect and start; users unhappy before a contract breaks |
+ | Dean and Barroso, [The Tail at Scale](https://www.barroso.org/publications/TheTailAtScale.pdf), Communications of the ACM, 2013 | partial read: introduction and the sections on variability and scale, in the copy on co-author Barroso's site. The journal's page refused our request | The 100-server example |
+-| Google, *The Site Reliability Workbook*, [SLO Engineering Case Studies](https://sre.google/workbook/slo-engineering-case-studies/) | partial read: the introduction, most of Evernote's account and part of The Home Depot's | The Home Depot's choice of targets |
+ | Danyel Fisher, Honeycomb, [Challenges with Implementing SLOs](https://www.honeycomb.io/blog/challenges-with-implementing-slos), 2020 | partial read: opening, "Expressing SLOs", closing lessons | Users' mistakes counted as failures; tens of thousands of events a day |
+ | Liz Fong-Jones, Honeycomb, [Incident Report: Running Dry on Memory Without Noticing](https://www.honeycomb.io/blog/incident-report-running-dry-on-memory-without-noticing), incident of 2019 | full text read | The Honeycomb incident |
+-| Liz Fong-Jones, [Cultivating Production Excellence](https://www.infoq.com/presentations/measuring-service-level-objectives/), InfoQ, 2021 | partial read: sections of the official transcript; video not watched | The quotation; the cost of a higher target; how to find the level users notice; the shape of our example target |
++| Liz Fong-Jones, [Cultivating Production Excellence](https://www.infoq.com/presentations/measuring-service-level-objectives/), InfoQ Live, published 2021 | partial read: sections of the official transcript; video not watched | The quotation; the cost of a higher target; how to find the level users notice; the shape of our example target |
+ | Gil Tene, [How NOT to Measure Latency](https://www.slideshare.net/InfoQ/how-not-to-measure-latency-60111840), QCon San Francisco 2015 | slides read: slide text only, charts not seen | Averaging percentiles; a tool that waits for replies |
+ | Marc Brooker, [Tail Latency Might Matter More Than You Think](https://brooker.co.za/blog/2021/04/19/latency/), 2021 | full text read | The quotation on the mean |
+-| Brendan Gregg, [Frequency Trails: What the Mean Really Means](https://www.brendangregg.com/FrequencyTrails/mean.html) | partial read: opening sections | Gregg's position on averages |
++| Brendan Gregg, [Frequency Trails: What the Mean Really Means](https://www.brendangregg.com/FrequencyTrails/mean.html), 2014 | partial read: opening sections | Gregg's position on averages |
+ | Amazon Web Services, [Amazon Compute Service Level Agreement](https://aws.amazon.com/compute/sla/), page last updated 25 May 2022 | partial read: commitments, credit tables, remedy sentence, definitions | The 99.5% figure, the 10% credit, sole remedy |
+ | Google Cloud, [Compute Engine Service Level Agreement](https://cloud.google.com/compute/sla), page marked last modified 20 December 2026 | partial read: target tables and definitions | Downtime counted in periods of a minute or more |
+ 
+ **Our own reasoning, not taken from a source:**
+ 
++- "As near the user as you can afford", the repair rule in ceiling 3 and
++  the budget-spent example.
+ - The five parts of a target, assembled from the SRE book, the workbook
+   and the Fong-Jones talk, and the checkout example.
+ - "Take the lowest of three ceilings", and the three questions in the
+@@ -380,9 +379,7 @@ names the copy read.
+   reaches the same share in yearly minutes.
+ - That a contract figure says when money is returned and not how a service
+   behaves.
+-- "Others will depend on whatever you deliver", as the lesson of Chubby.
+-- The defences under "How it fails", and "it will be unpopular the first
+-  time".
+-- The 19-in-20 example. The SRE book's own example has the same shape.
++- The defences under "How it fails" are our wording. Two restate sources: count requests under a threshold (the workbook) and treat a target as a ceiling (the SRE book). "It will be unpopular the first time" is ours.
++- The 19-in-20 example. Its figures (about 50 ms, and 5% of requests 20 times slower) are the SRE book's; the average is our arithmetic.
+ 
+ The research notes for this page are kept in the project repository.
