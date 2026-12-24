@@ -87,7 +87,8 @@ each access level match what the research log says? **Pass** means no claim is
 every link resolves, and the ledger is honest.
 
 **Comprehension review.** The reviewer plays the floor reader from
-[audience.md](audience.md). It is given only the page file and its images. It
+[audience.md](audience.md). It is given only the page file, its images, and screenshots of the page at
+phone width, so that it judges the pictures a reader sees and not their source. It
 has no access to research notes or the writer's reasoning, so it cannot fill
 gaps from context the reader will not have. It reports: the short answer in
 its own words, every term or step it could not follow, its answers to the
@@ -100,6 +101,25 @@ remains in sections 1 to 7.
 The writer fixes what the reviews found. Both reviews run again on the changed
 page, as round 2, with fresh agents. A page that needs more than three rounds
 is re-scoped: the decision is probably two decisions.
+
+A pass usually comes with wording fixes. They are applied, and then a
+**confirming round** runs on the final text: the fact checker is scoped to the
+changes since the last round, and the comprehension reviewer, being fresh,
+reads the whole page again. The gates are recorded against the text that will
+be published, never against an earlier draft.
+
+What the exemplar's rounds found, as a guide to what to expect:
+
+| Round | Fact check | Comprehension |
+|---|---|---|
+| 1 | Fail: one claim not supported (an incident described wrongly), eight wording fixes | Pass, with 13 slowing confusions |
+| 2 | Pass: no unsupported claim in 78, six wording fixes | Pass, with 13 slowing confusions, mostly new ones in revised text |
+| 3 | Confirming round on the final text | Confirming round on the final text |
+
+Two lessons. The writer's one factual error was in a sentence the research
+notes had right, so the fact checker must check the page against the source,
+not against the notes. And each revision creates new small confusions, so a
+fresh comprehension reviewer each round is worth its cost.
 
 ### 7. Owner approval
 
