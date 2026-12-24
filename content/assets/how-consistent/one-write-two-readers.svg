@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 292" role="img" aria-labelledby="t d">
+  <title id="t">One write, two copies, two different answers</title>
+  <desc id="d">A write changes a price to 12. Copy A has the change. Copy B does not have it yet and still holds 10. A reader answered by copy A is told 12. A reader answered by copy B at the same moment is told the old price, 10.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .new { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .old { fill: none; stroke: #9A5B00; stroke-width: 2.5; stroke-dasharray: 6 4; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .lag { fill: none; stroke: #9A5B00; stroke-width: 2; stroke-dasharray: 5 4; }
+    .head { fill: #1B1F23; }
+    .lhead { fill: #9A5B00; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .new { stroke: #5AA5E6; }
+      .old { stroke: #E0A030; }
+      .line { stroke: #ECE9E3; }
+      .lag { stroke: #E0A030; }
+      .head { fill: #ECE9E3; }
+      .lhead { fill: #E0A030; }
+      .m { fill: #A3A8AD; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+    <marker id="l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="lhead" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- the write -->
+  <rect class="box" x="6" y="6" width="156" height="56" rx="8"/>
+  <text class="b" x="18" y="30">A write</text>
+  <text x="18" y="49">price is now 12</text>
+  <path class="line" d="M84 62V104" marker-end="url(#a)"/>
+
+  <!-- note beside the write: the lag -->
+  <text class="m" x="200" y="30">The change has</text>
+  <text class="m" x="200" y="49">not reached</text>
+  <text class="m" x="200" y="68">copy B yet</text>
+
+  <!-- copy A has the change -->
+  <rect class="box" x="6" y="106" width="156" height="56" rx="8"/>
+  <text class="b" x="18" y="130">Copy A</text>
+  <text x="18" y="149">price: 12</text>
+
+  <!-- the change on its way to copy B: dashed, a risk -->
+  <path class="lag" d="M162 134H196" marker-end="url(#l)"/>
+
+  <!-- copy B is behind -->
+  <rect class="box" x="198" y="106" width="156" height="56" rx="8"/>
+  <text class="b" x="210" y="130">Copy B</text>
+  <text x="210" y="149">price: 10</text>
+
+  <!-- answers flow down to the readers -->
+  <path class="line" d="M84 162V226" marker-end="url(#a)"/>
+  <text x="92" y="199">answers</text>
+  <path class="line" d="M276 162V226" marker-end="url(#a)"/>
+  <text x="284" y="199">answers</text>
+
+  <!-- reader 1: the new value -->
+  <rect class="new" x="6" y="229" width="156" height="56" rx="8"/>
+  <text class="b" x="18" y="253">Reader 1</text>
+  <text x="18" y="272">is told 12</text>
+
+  <!-- reader 2: the old value, dashed amber -->
+  <rect class="old" x="198" y="229" width="156" height="56" rx="8"/>
+  <text class="b" x="210" y="253">Reader 2</text>
+  <text x="210" y="272">is told 10 (old)</text>
+</svg>
