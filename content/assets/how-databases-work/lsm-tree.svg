@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 470" role="img" aria-labelledby="t d">
+  <title id="t">A log-structured merge tree</title>
+  <desc id="d">A write is appended to a log and put into a sorted table in memory. When the table is full it is written out as a sorted file that is never changed. Compaction later merges files into fewer, larger ones. A read has to check memory and then the files, and merge what it finds.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .ghost { fill: none; stroke: #5B6268; stroke-width: 1; }
+    .cell { fill: none; stroke: #1B1F23; stroke-width: 1; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .steel { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .steelhead { fill: #1F6FB2; }
+    .dot { fill: #1F6FB2; }
+    .dott { fill: #FFFFFF; font-weight: 700; }
+    .note { fill: none; stroke: #B5411A; stroke-width: 2.5; }
+    .later { fill: none; stroke: #5B6268; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .ghost { stroke: #A3A8AD; }
+      .cell { stroke: #ECE9E3; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+      .steel { stroke: #5AA5E6; }
+      .steelhead { fill: #5AA5E6; }
+      .dot { fill: #5AA5E6; }
+      .dott { fill: #14171A; }
+      .note { stroke: #F0834F; }
+      .later { stroke: #A3A8AD; }
+      .m { fill: #A3A8AD; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+    <marker id="s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path class="steelhead" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <text class="m" x="20" y="18">A write arrives</text>
+  <path class="line" d="M160 26V42" marker-end="url(#a)"/>
+
+  <!-- 1 -->
+  <rect class="box" x="20" y="44" width="280" height="40" rx="8"/>
+  <text class="b" x="32" y="69">1. Append it to the log</text>
+  <path class="line" d="M160 84V102" marker-end="url(#a)"/>
+
+  <!-- 2 -->
+  <rect class="box" x="20" y="104" width="280" height="58" rx="8"/>
+  <text class="b" x="32" y="128">2. Put it in a sorted table</text>
+  <text x="32" y="148">in memory</text>
+  <path class="later" d="M160 162V204" marker-end="url(#a)"/>
+  <text class="m" x="172" y="188">when the table is full</text>
+
+  <!-- 3 -->
+  <rect class="box" x="20" y="206" width="280" height="58" rx="8"/>
+  <text class="b" x="32" y="230">3. Write it out as a sorted file</text>
+  <text x="32" y="250">never changed afterwards</text>
+  <path class="later" d="M160 264V306" marker-end="url(#a)"/>
+  <text class="m" x="172" y="290">in the background</text>
+
+  <!-- 4 -->
+  <rect class="box" x="20" y="308" width="280" height="58" rx="8"/>
+  <text class="b" x="32" y="332">4. Compaction merges files</text>
+  <text x="32" y="352">into fewer, larger ones</text>
+
+  <!-- note -->
+  <text x="20" y="398">A read checks the table in memory,</text>
+  <text x="20" y="417">then the files, and merges what it</text>
+  <text x="20" y="436">finds. More files: slower reads.</text>
+</svg>

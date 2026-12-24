@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 370" role="img" aria-labelledby="t d">
+  <title id="t">A database as three parts on disk</title>
+  <desc id="d">A database keeps three things on disk: a log of every change, index pages of sorted keys, and table pages of rows. One write changes all three. A read goes through the index to the table and does not touch the log.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .ghost { fill: none; stroke: #5B6268; stroke-width: 1; }
+    .cell { fill: none; stroke: #1B1F23; stroke-width: 1; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .steel { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .steelhead { fill: #1F6FB2; }
+    .dot { fill: #1F6FB2; }
+    .dott { fill: #FFFFFF; font-weight: 700; }
+    .note { fill: none; stroke: #B5411A; stroke-width: 2.5; }
+    .later { fill: none; stroke: #5B6268; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .ghost { stroke: #A3A8AD; }
+      .cell { stroke: #ECE9E3; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+      .steel { stroke: #5AA5E6; }
+      .steelhead { fill: #5AA5E6; }
+      .dot { fill: #5AA5E6; }
+      .dott { fill: #14171A; }
+      .note { stroke: #F0834F; }
+      .later { stroke: #A3A8AD; }
+      .m { fill: #A3A8AD; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+    <marker id="s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path class="steelhead" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- the log -->
+  <rect class="box" x="20" y="10" width="270" height="78" rx="8"/>
+  <text class="b" x="32" y="33">The log</text>
+  <text x="32" y="54">every change, in order</text>
+  <text x="32" y="75">forced to disk before "done"</text>
+
+  <!-- index pages -->
+  <rect class="box" x="20" y="104" width="270" height="58" rx="8"/>
+  <text class="b" x="32" y="127">Index pages</text>
+  <text x="32" y="148">sorted keys that point to rows</text>
+
+  <!-- a read: index, then table -->
+  <path class="line" d="M155 162V196" marker-end="url(#a)"/>
+  <text class="m" x="167" y="184">a read</text>
+
+  <!-- table pages -->
+  <rect class="box" x="20" y="198" width="270" height="58" rx="8"/>
+  <text class="b" x="32" y="221">Table pages</text>
+  <text x="32" y="242">the rows themselves</text>
+
+  <!-- a write: all three -->
+  <path class="steel" d="M336 49H294" marker-end="url(#s)"/>
+  <path class="steel" d="M336 133H294" marker-end="url(#s)"/>
+  <path class="steel" d="M336 227H294" marker-end="url(#s)"/>
+  <path class="steel" d="M336 49V227"/>
+
+  <!-- notes -->
+  <path class="steel" d="M20 285H44"/>
+  <text x="52" y="290">one write changes all three</text>
+  <path class="line" d="M20 311H44"/>
+  <text x="52" y="316">a read: the index, then the table</text>
+  <text class="m" x="20" y="348">More indexes: faster reads, and more</text>
+  <text class="m" x="20" y="366">to change on every write.</text>
+</svg>
