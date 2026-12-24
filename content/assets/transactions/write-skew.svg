@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 356" role="img" aria-labelledby="t d">
+  <title id="t">Write skew: two withdrawals, each allowed alone</title>
+  <desc id="d">Two transactions each read both accounts, find a total of 100 and decide a withdrawal of 90 is allowed. They write different rows and both commit, leaving a total of minus 80. The rule is broken although no row was written by both.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .txn { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 2.5; }
+    .bad { fill: #F1EDE5; stroke: #C01F45; stroke-width: 2; stroke-dasharray: 5 4; }
+    .pill { fill: #FAF8F4; stroke: #1B1F23; stroke-width: 1; }
+    .badpill { fill: #FAF8F4; stroke: #C01F45; stroke-width: 2; stroke-dasharray: 5 4; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .axis { fill: none; stroke: #5B6268; stroke-width: 1; }
+    .head { fill: #1B1F23; }
+    .x { fill: none; stroke: #C01F45; stroke-width: 2.5; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .txn { fill: #1C2024; stroke: #5AA5E6; }
+      .bad { fill: #1C2024; stroke: #F0668A; }
+      .pill { fill: #14171A; stroke: #ECE9E3; }
+      .badpill { fill: #14171A; stroke: #F0668A; }
+      .line { stroke: #ECE9E3; }
+      .axis { stroke: #A3A8AD; }
+      .head { fill: #ECE9E3; }
+      .x { stroke: #F0668A; }
+      .m { fill: #A3A8AD; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- column heads -->
+  <text class="b" x="77" y="18" text-anchor="middle">Transaction 1</text>
+  <text class="m" x="77" y="37" text-anchor="middle">take 90 from A</text>
+  <text class="b" x="283" y="18" text-anchor="middle">Transaction 2</text>
+  <text class="m" x="283" y="37" text-anchor="middle">take 90 from B</text>
+  <text class="m" x="180" y="37" text-anchor="middle">A + B</text>
+
+  <!-- what the database holds, time running down -->
+  <path class="axis" d="M180 46V298"/>
+
+  <!-- step 1 -->
+  <rect class="box" x="8" y="56" width="138" height="50" rx="8"/>
+  <text x="77" y="77" text-anchor="middle">1. reads A and B</text>
+  <text x="77" y="96" text-anchor="middle">100: 90 allowed</text>
+  <path class="line" d="M146 81H154"/>
+  <rect class="pill" x="154" y="68" width="52" height="26" rx="13"/>
+  <text class="b" x="180" y="86" text-anchor="middle">100</text>
+
+  <!-- step 2 -->
+  <rect class="box" x="214" y="118" width="138" height="50" rx="8"/>
+  <text x="283" y="139" text-anchor="middle">2. reads A and B</text>
+  <text x="283" y="158" text-anchor="middle">100: 90 allowed</text>
+  <path class="line" d="M214 143H206"/>
+  <rect class="pill" x="154" y="130" width="52" height="26" rx="13"/>
+  <text class="b" x="180" y="148" text-anchor="middle">100</text>
+
+  <!-- step 3 -->
+  <rect class="box" x="8" y="180" width="138" height="50" rx="8"/>
+  <text x="77" y="201" text-anchor="middle">3. writes A = −40</text>
+  <text x="77" y="220" text-anchor="middle">and commits</text>
+  <path class="line" d="M146 205H154"/>
+  <rect class="pill" x="154" y="192" width="52" height="26" rx="13"/>
+  <text class="b" x="180" y="210" text-anchor="middle">10</text>
+
+  <!-- step 4 -->
+  <rect class="bad" x="214" y="242" width="138" height="50" rx="8"/>
+  <text x="283" y="263" text-anchor="middle">4. writes B = −40</text>
+  <text x="283" y="282" text-anchor="middle">and commits</text>
+  <path class="line" d="M214 267H206"/>
+  <rect class="badpill" x="154" y="254" width="52" height="26" rx="13"/>
+  <text class="b" x="180" y="272" text-anchor="middle">−80</text>
+
+  <!-- the outcome -->
+  <text class="b" x="8" y="324">The total ends at −80. Rule broken.</text>
+  <text x="8" y="344">No row was written by both.</text>
+</svg>

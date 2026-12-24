@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 342" role="img" aria-labelledby="t d">
+  <title id="t">A transaction has two ways out and no third</title>
+  <desc id="d">A transfer of 40 between two accounts either commits, leaving both writes in place, or aborts, leaving neither. The half-done state with one write and not the other is never left behind and never shown to another transaction.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .txn { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 2.5; }
+    .bad { fill: #F1EDE5; stroke: #C01F45; stroke-width: 2; stroke-dasharray: 5 4; }
+    .pill { fill: #FAF8F4; stroke: #1B1F23; stroke-width: 1; }
+    .badpill { fill: #FAF8F4; stroke: #C01F45; stroke-width: 2; stroke-dasharray: 5 4; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .axis { fill: none; stroke: #5B6268; stroke-width: 1; }
+    .head { fill: #1B1F23; }
+    .x { fill: none; stroke: #C01F45; stroke-width: 2.5; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .txn { fill: #1C2024; stroke: #5AA5E6; }
+      .bad { fill: #1C2024; stroke: #F0668A; }
+      .pill { fill: #14171A; stroke: #ECE9E3; }
+      .badpill { fill: #14171A; stroke: #F0668A; }
+      .line { stroke: #ECE9E3; }
+      .axis { stroke: #A3A8AD; }
+      .head { fill: #ECE9E3; }
+      .x { stroke: #F0668A; }
+      .m { fill: #A3A8AD; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- before -->
+  <rect class="box" x="90" y="8" width="180" height="50" rx="8"/>
+  <text class="m" x="180" y="28" text-anchor="middle">Before</text>
+  <text class="b" x="180" y="47" text-anchor="middle">A 50 · B 50</text>
+  <path class="line" d="M180 58V78" marker-end="url(#a)"/>
+
+  <!-- the transaction -->
+  <rect class="txn" x="40" y="80" width="280" height="62" rx="8"/>
+  <text class="b" x="180" y="105" text-anchor="middle">Transaction</text>
+  <text x="180" y="126" text-anchor="middle">take 40 from A, add 40 to B</text>
+
+  <!-- two ways out -->
+  <path class="line" d="M92 142V192" marker-end="url(#a)"/>
+  <text x="102" y="172">commit</text>
+  <path class="line" d="M268 142V192" marker-end="url(#a)"/>
+  <text x="258" y="172" text-anchor="end">abort or crash</text>
+
+  <rect class="box" x="12" y="194" width="160" height="56" rx="8"/>
+  <text class="b" x="92" y="217" text-anchor="middle">A 10 · B 90</text>
+  <text class="m" x="92" y="237" text-anchor="middle">both writes kept</text>
+
+  <rect class="box" x="188" y="194" width="160" height="56" rx="8"/>
+  <text class="b" x="268" y="217" text-anchor="middle">A 50 · B 50</text>
+  <text class="m" x="268" y="237" text-anchor="middle">both writes undone</text>
+
+  <!-- the state that must never be left or seen -->
+  <rect class="bad" x="12" y="274" width="336" height="58" rx="8"/>
+  <path class="x" d="M28 295L42 309M42 295L28 309"/>
+  <text class="b" x="56" y="298">Never: A 10 · B 50</text>
+  <text x="56" y="318">one write without the other</text>
+</svg>
