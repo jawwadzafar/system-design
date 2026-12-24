@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 356" role="img" aria-labelledby="t d">
+  <title id="t">One half-working machine, two verdicts</title>
+  <desc id="d">A machine whose heartbeat thread still runs while its request handler is stuck looks healthy to the health checker that reads heartbeats and dead to a client whose request gets no reply. The observer and the user reach opposite verdicts about the same machine.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .outer { fill: none; stroke: #5B6268; stroke-width: 1.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .good { fill: none; stroke: #2E7D4F; stroke-width: 2.5; }
+    .goodhead { fill: #2E7D4F; }
+    .lost { fill: none; stroke: #C01F45; stroke-width: 2; stroke-dasharray: 5 4; }
+    .x { fill: none; stroke: #C01F45; stroke-width: 2.5; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .outer { stroke: #A3A8AD; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+      .good { stroke: #5BBF86; }
+      .goodhead { fill: #5BBF86; }
+      .lost { stroke: #F0668A; }
+      .x { stroke: #F0668A; }
+      .m { fill: #A3A8AD; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+    <marker id="g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path class="goodhead" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- the two observers -->
+  <rect class="box" x="12" y="10" width="160" height="58" rx="8"/>
+  <text class="b" x="92" y="34" text-anchor="middle">Health checker</text>
+  <text x="92" y="54" text-anchor="middle">sees: healthy</text>
+  <rect class="box" x="188" y="10" width="160" height="58" rx="8"/>
+  <text class="b" x="268" y="34" text-anchor="middle">Client</text>
+  <text x="268" y="54" text-anchor="middle">sees: dead</text>
+
+  <!-- heartbeats arrive -->
+  <path class="good" d="M52 206V72" marker-end="url(#g)"/>
+  <text x="62" y="120">heartbeats</text>
+  <text x="62" y="138">arrive</text>
+
+  <!-- a request goes in, no reply comes out -->
+  <path class="line" d="M214 68V204" marker-end="url(#a)"/>
+  <text x="206" y="130" text-anchor="end">request</text>
+  <path class="lost" d="M270 206V134"/>
+  <path class="x" d="M262 108L278 124M278 108L262 124"/>
+  <text x="286" y="121">no reply</text>
+
+  <!-- the machine and its two parts -->
+  <rect class="outer" x="6" y="176" width="348" height="124" rx="10"/>
+  <rect class="box" x="16" y="206" width="156" height="58" rx="8"/>
+  <text class="b" x="94" y="231" text-anchor="middle">Heartbeat thread</text>
+  <text x="94" y="251" text-anchor="middle">running</text>
+  <rect class="box" x="188" y="206" width="156" height="58" rx="8"/>
+  <text class="b" x="266" y="231" text-anchor="middle">Request handler</text>
+  <text x="266" y="251" text-anchor="middle">stuck</text>
+  <text class="m" x="180" y="287" text-anchor="middle">one machine</text>
+
+  <!-- conclusion -->
+  <text class="b" x="12" y="326">One machine, two verdicts.</text>
+  <text x="12" y="346">Each is right about what it saw.</text>
+</svg>

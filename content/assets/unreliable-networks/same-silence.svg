@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 512" role="img" aria-labelledby="t d">
+  <title id="t">Four causes of one unanswered call</title>
+  <desc id="d">A caller that gets no reply cannot tell which of four things happened: the request was lost, the reply was lost, the server is slow, or the server is dead. The work was done in some of these cases and not in others, and the caller sees the same silence in all four.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .dead { fill: #F1EDE5; stroke: #C01F45; stroke-width: 2; stroke-dasharray: 5 4; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .lost { fill: none; stroke: #C01F45; stroke-width: 2; stroke-dasharray: 5 4; }
+    .x { fill: none; stroke: #C01F45; stroke-width: 2.5; }
+    .rule { stroke: #DAD5CB; stroke-width: 1; }
+    .note { fill: #FAF8F4; stroke: #B5411A; stroke-width: 2; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .dead { fill: #1C2024; stroke: #F0668A; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+      .lost { stroke: #F0668A; }
+      .x { stroke: #F0668A; }
+      .rule { stroke: #343A40; }
+      .note { fill: #14171A; stroke: #F0834F; }
+      .m { fill: #A3A8AD; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- case 1: the request is lost -->
+  <text class="b" x="12" y="18">1. The request is lost</text>
+  <rect class="box" x="12" y="28" width="84" height="40" rx="8"/>
+  <text x="54" y="53" text-anchor="middle">Caller</text>
+  <rect class="box" x="264" y="28" width="84" height="40" rx="8"/>
+  <text x="306" y="53" text-anchor="middle">Server</text>
+  <path class="lost" d="M96 40H168"/>
+  <path class="x" d="M172 33L186 47M186 33L172 47"/>
+  <text class="m" x="12" y="88">Work not done.</text>
+  <line class="rule" x1="12" y1="100" x2="348" y2="100"/>
+
+  <!-- case 2: the reply is lost -->
+  <text class="b" x="12" y="124">2. The reply is lost</text>
+  <rect class="box" x="12" y="134" width="84" height="40" rx="8"/>
+  <text x="54" y="159" text-anchor="middle">Caller</text>
+  <rect class="box" x="264" y="134" width="84" height="40" rx="8"/>
+  <text x="306" y="159" text-anchor="middle">Server</text>
+  <path class="line" d="M96 146H262" marker-end="url(#a)"/>
+  <path class="lost" d="M264 163H192"/>
+  <path class="x" d="M174 156L188 170M188 156L174 170"/>
+  <text class="m" x="12" y="194">Work done.</text>
+  <line class="rule" x1="12" y1="206" x2="348" y2="206"/>
+
+  <!-- case 3: the server is slow -->
+  <text class="b" x="12" y="230">3. The server is slow</text>
+  <rect class="box" x="12" y="240" width="84" height="40" rx="8"/>
+  <text x="54" y="265" text-anchor="middle">Caller</text>
+  <rect class="box" x="264" y="240" width="84" height="40" rx="8"/>
+  <text x="306" y="265" text-anchor="middle">Server</text>
+  <path class="line" d="M96 252H262" marker-end="url(#a)"/>
+  <text x="180" y="274" text-anchor="middle">no reply sent yet</text>
+  <text class="m" x="12" y="300">Work done late, or not yet.</text>
+  <line class="rule" x1="12" y1="312" x2="348" y2="312"/>
+
+  <!-- case 4: the server is dead -->
+  <text class="b" x="12" y="336">4. The server is dead</text>
+  <rect class="box" x="12" y="346" width="84" height="40" rx="8"/>
+  <text x="54" y="371" text-anchor="middle">Caller</text>
+  <rect class="dead" x="264" y="346" width="84" height="40" rx="8"/>
+  <text x="296" y="371" text-anchor="middle">Server</text>
+  <path class="x" d="M324 360L336 372M336 360L324 372"/>
+  <path class="line" d="M96 358H262" marker-end="url(#a)"/>
+  <text class="m" x="12" y="406">Work done or not: it depends when it died.</text>
+
+  <!-- the one thing to notice -->
+  <rect class="note" x="12" y="426" width="336" height="74" rx="8"/>
+  <text class="b" x="26" y="452">What the caller sees in all four:</text>
+  <text x="26" y="472">a request sent, and no reply.</text>
+  <text class="m" x="26" y="491">A red dashed line or a cross marks a loss.</text>
+</svg>

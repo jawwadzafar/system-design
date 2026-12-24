@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 322" role="img" aria-labelledby="t d">
+  <title id="t">A partial partition between three machines</title>
+  <desc id="d">The link between machines A and C is cut while both can still reach machine B. All three machines are running, yet A believes C is down and B sees nothing wrong, so the three do not agree on who is alive.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .ok { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .lost { fill: none; stroke: #C01F45; stroke-width: 2; stroke-dasharray: 5 4; }
+    .x { fill: none; stroke: #C01F45; stroke-width: 2.5; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .ok { stroke: #5AA5E6; }
+      .lost { stroke: #F0668A; }
+      .x { stroke: #F0668A; }
+      .m { fill: #A3A8AD; }
+    }
+  </style>
+
+  <!-- the cut link, A to C -->
+  <text x="180" y="24" text-anchor="middle">link cut</text>
+  <path class="lost" d="M112 52H166M194 52H248"/>
+  <path class="x" d="M172 44L188 60M188 44L172 60"/>
+
+  <!-- the working links, through B -->
+  <path class="ok" d="M70 74L152 168"/>
+  <path class="ok" d="M290 74L208 168"/>
+  <text x="96" y="132" text-anchor="end">works</text>
+  <text x="264" y="132">works</text>
+
+  <!-- machines -->
+  <rect class="box" x="12" y="30" width="100" height="44" rx="8"/>
+  <text class="b" x="62" y="57" text-anchor="middle">Machine A</text>
+  <rect class="box" x="248" y="30" width="100" height="44" rx="8"/>
+  <text class="b" x="298" y="57" text-anchor="middle">Machine C</text>
+  <rect class="box" x="130" y="168" width="100" height="44" rx="8"/>
+  <text class="b" x="180" y="195" text-anchor="middle">Machine B</text>
+
+  <!-- what each believes -->
+  <text x="12" y="246">A cannot reach C. Both can reach B.</text>
+  <text x="12" y="270">A believes C is down.</text>
+  <text x="12" y="290">B sees nothing wrong.</text>
+  <text class="m" x="12" y="312">All three machines are running.</text>
+</svg>
