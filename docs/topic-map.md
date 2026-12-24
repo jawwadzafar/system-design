@@ -33,7 +33,7 @@ positions; three of them ended up early in the path, six later.
 ## The path
 
 <!-- progress:start -->
-10 of 72 pages published.
+11 of 72 pages published.
 
 ### Foundations: how to approach a design
 
@@ -43,7 +43,7 @@ What system design is, and how to capture one: requirements, targets, estimates,
 |---|---|---|
 | 1 | What is system design, and what is a design for? `what-is-system-design` (published) | foundation |
 | 2 | What must you know before you design? `requirements-first` (published) | decision |
-| 3 | What should you promise? Targets for speed and uptime `choose-slos` | decision |
+| 3 | What should you promise? Targets for speed and uptime `choose-slos` (published) | decision |
 | 4 | How big is it? Estimating load `estimate-load` (published) | decision |
 | 5 | Which decisions are hard to reverse? `reversible-or-not` | decision |
 | 6 | How do you get from a blank page to a design? `design-method` | foundation |

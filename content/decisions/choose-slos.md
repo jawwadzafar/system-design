@@ -9,9 +9,9 @@ learned:
   - "Tell an internal objective from a contract, and say what happens when the error budget is spent."
 summary: "Promise the least that keeps users content: a share of good requests over about four weeks, never 100%, with an agreed action for when the allowance is spent and a looser figure in any contract."
 minutes: 11
-status: in-review
-fact_check: pending
-comprehension: pending
+status: published
+fact_check: pass          # round 2, 2026-12-24, reviews/choose-slos/fact-check-2.md
+comprehension: pass       # round 1, 2026-12-24, reviews/choose-slos/comprehension-1.md
 last_reviewed: 2026-12-24
 ---
 
@@ -106,8 +106,7 @@ speed in one target; two targets work as well.
 - **The window**, the period you count over. The workbook suggests the
   most recent four weeks, so every window holds the same number of weekends.
 - **Where it is measured.** As near the user as you can afford. Server
-  logs miss requests that never arrived; the load balancer in front of
-  your servers sees them; client code sees most and costs most.
+  logs miss requests that never arrived; the load balancer in front of your servers sees those that reached it; client code sees most and costs most.
 
 ### How high to set it
 
@@ -178,8 +177,7 @@ unhappy well before a contract is broken.
 The arithmetic is ours; the contract figures are dated.
 
 **What each nine allows.** Thirty days hold 30 × 24 × 60 = 43,200 minutes.
-The allowance is that, multiplied by 100% minus the target. The minutes
-column is the same allowance taken as one complete outage.
+The allowance is that, multiplied by 100% minus the target. The minutes column is the same allowance taken as one complete outage, at steady traffic.
 
 | Target | Allowed in 30 days | Bad requests in a million |
 |---|---|---|
@@ -349,7 +347,7 @@ names the copy read.
 |---|---|---|
 | Google, *Site Reliability Engineering*, [Service Level Objectives](https://sre.google/sre-book/service-level-objectives/), online edition, copyright 2017 | full text read | Indicator, objective, agreement and the test between them; why write a target; a handful of indicators; kinds of system; the average and the long tail; start loose; Chubby; users build on what you deliver, not on what you promise; a contract is set by business and legal staff |
 | Google, *Site Reliability Engineering*, [Embracing Risk](https://sre.google/sre-book/embracing-risk/), copyright 2017 | full text read | The two costs of reliability; cost not rising in a straight line; request-based availability; releases stop when the budget is spent; loosening a target |
-| Google, *The Site Reliability Workbook*, [Implementing SLOs](https://sre.google/workbook/implementing-slos/) | full text read | Good events over all events; freshness and correctness for bulk data; latency as a count under a threshold; the four-week window; where to measure; why not 100%; starting from current performance; the policy and its preconditions; stakeholder agreement; cost of measuring; two schools on freezing; two zones |
+| Google, *The Site Reliability Workbook*, [Implementing SLOs](https://sre.google/workbook/implementing-slos/) | full text read | Good events over all events; freshness and correctness for bulk data; latency as a count under a threshold; the four-week window; where to measure; why not 100%; starting from current performance; the policy and its preconditions; stakeholder agreement; cost of measuring; two schools on freezing; two zones; how much of a budget is spent |
 | Google, *The Site Reliability Workbook*, [Example Error Budget Policy](https://sre.google/workbook/error-budget-policy/), policy dated 2018 | full text read | Halting changes; freezing for another team's outage |
 | Google, *Site Reliability Engineering*, [Availability Table](https://sre.google/sre-book/availability-table/), copyright 2017 | full text read | Cross-check of our 30-day column |
 | Treynor, Dahlin, Rau and Beyer, [The Calculus of Service Availability](https://sre.google/static/pdf/calculus_of.pdf), ACM Queue, 2017 | partial read: pages 1 to 9 of 19, in the copy Google hosts. The ACM Queue page refused our request | Dependencies as a ceiling; the extra nine; 2 and 5 minutes to detect and start; users unhappy before a contract breaks |
@@ -365,8 +363,10 @@ names the copy read.
 
 **Our own reasoning, not taken from a source:**
 
-- "As near the user as you can afford", the repair rule in ceiling 3 and
-  the budget-spent example.
+- The repair rule in ceiling 3. The figures in the budget-spent example are
+  ours; the workbook works the same sum with 3 million requests. "As near
+  the user as you can afford" is our wording for the workbook's advice to
+  measure closer to the user with the least engineering work.
 - The five parts of a target, assembled from the SRE book, the workbook
   and the Fong-Jones talk, and the checkout example.
 - "Take the lowest of three ceilings", and the three questions in the
