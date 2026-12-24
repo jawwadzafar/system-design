@@ -122,8 +122,8 @@ a busy read replica as your standby.
 ![Three questions in order. Is your problem too many reads, with the slow queries already fixed? If no, replicas will not help. Can many of those reads use a slightly old answer? If no, replicas will not help. Could the primary carry every read and write with the replicas gone? If yes, the replicas are headroom: add replicas for reads that can be slightly old. If no, you depend on them: do the same, and also keep a spare replica.](../assets/read-replicas/three-questions.svg)
 
 To answer question 3, add up your reads and writes as shown under "Rough
-numbers". Compare the total with what the primary can do, a limit you know
-from its busiest day so far or get from a test.
+numbers". Compare the total with the most the primary has carried: on its
+busiest day so far, or in a test.
 
 If the answer is yes, the replicas are headroom: spare capacity you could
 live without. If it is no, the system cannot run without its replicas. Keep one
@@ -259,7 +259,7 @@ replicas. PostgreSQL's current documentation describes a stricter method:
 note the log position of your commit, and make the replica wait until it has
 replayed that far. Starting with a fixed window is our suggestion.
 
-**Replacing a dead primary (failover) can split your data.** In 2018 GitHub lost a network link for 43
+**Replacing a primary (failover) can split your data.** In 2018 GitHub lost a network link for 43
 seconds. Software put replicas in another region in place of the primaries.
 The old primaries held a few seconds of writes that had never been copied,
 954 of them on one busy group of servers. When database engineers investigated,
