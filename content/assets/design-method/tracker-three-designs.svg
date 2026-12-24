@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 496" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 544" role="img" aria-labelledby="t d">
   <title id="t">Three designs of the parcel tracker, each forced by a number</title>
-  <desc id="d">The parcel tracker grows in two changes. Design 1 is one machine taking scans and lookups. A peak of 3,470 requests a second against a tested limit of 1,500 forces design 2, where a copy on a second machine answers lookups. Then 116 scans a second at risk, against a target of none lost, forces design 3, where a standby stores each scan before the tracker replies. All figures are assumed.</desc>
+  <desc id="d">The parcel tracker grows in two changes. Design 1 is one machine taking scans and lookups. A peak of 3,470 requests a second against a supposed limit of 3,000 forces design 2, where two copies on other machines answer lookups; at the peak the first machine then takes 1,160 requests a second and each copy 2,315. Then 116 scans at risk for each second the copy lags, against a target of none lost, forces design 3, where a standby stores each scan before the tracker replies. All figures are assumed.</desc>
   <style>
     text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
     .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
@@ -40,38 +40,43 @@
   <!-- what forced the first change -->
   <path class="why" d="M24 92V136" marker-end="url(#w)"/>
   <text x="40" y="110">peak of 3,470 requests a second</text>
-  <text x="40" y="128">against a tested limit of 1,500</text>
+  <text x="40" y="128">against a supposed limit of 3,000</text>
 
-  <!-- design 2: a copy answers lookups -->
-  <text class="b" x="6" y="162">Design 2: a copy answers lookups</text>
-  <rect class="box" x="6" y="172" width="140" height="56" rx="8"/>
+  <!-- design 2: two copies answer lookups -->
+  <text class="b" x="6" y="162">Design 2: two copies answer lookups</text>
+  <rect class="box" x="6" y="172" width="128" height="56" rx="8"/>
   <text class="b" x="18" y="195">Machine 1</text>
   <text x="18" y="214">takes scans</text>
-  <path class="line" d="M146 200H202" marker-end="url(#a)"/>
-  <rect class="new" x="205" y="172" width="149" height="56" rx="8"/>
-  <text class="b" x="217" y="195">Copy (added)</text>
-  <text x="217" y="214">answers lookups</text>
+  <path class="line" d="M134 200H190" marker-end="url(#a)"/>
+  <text x="143" y="192">scans</text>
+  <rect class="new" x="193" y="172" width="161" height="56" rx="8"/>
+  <text class="b" x="205" y="195">Two copies (added)</text>
+  <text x="205" y="214">answer lookups</text>
+  <!-- the comparison now passes -->
+  <text class="m" x="6" y="248">At the peak: machine 1 takes 1,160 a second,</text>
+  <text class="m" x="6" y="266">each copy 2,315. Both are under 3,000.</text>
 
   <!-- what forced the second change -->
-  <path class="why" d="M24 234V278" marker-end="url(#w)"/>
-  <text x="40" y="252">116 scans a second at risk</text>
-  <text x="40" y="270">against a target of none lost</text>
+  <path class="why" d="M24 276V320" marker-end="url(#w)"/>
+  <text x="40" y="294">116 scans at risk per second of lag</text>
+  <text x="40" y="312">against a target of none lost</text>
 
   <!-- design 3: a standby stores each scan first -->
-  <text class="b" x="6" y="304">Design 3: a standby stores scans</text>
-  <rect class="box" x="6" y="314" width="140" height="56" rx="8"/>
-  <text class="b" x="18" y="337">Machine 1</text>
-  <text x="18" y="356">takes scans</text>
-  <path class="line" d="M146 342H202" marker-end="url(#a)"/>
-  <rect class="box" x="205" y="314" width="149" height="56" rx="8"/>
-  <text class="b" x="217" y="337">Copy</text>
-  <text x="217" y="356">answers lookups</text>
-  <path class="line" d="M76 370V410" marker-end="url(#a)"/>
-  <text x="88" y="395">each scan, before the reply</text>
-  <rect class="new" x="6" y="413" width="348" height="56" rx="8"/>
-  <text class="b" x="18" y="436">Standby (added)</text>
-  <text x="18" y="455">stores every scan the tracker accepts</text>
+  <text class="b" x="6" y="346">Design 3: a standby stores scans</text>
+  <rect class="box" x="6" y="356" width="128" height="56" rx="8"/>
+  <text class="b" x="18" y="379">Machine 1</text>
+  <text x="18" y="398">takes scans</text>
+  <path class="line" d="M134 384H190" marker-end="url(#a)"/>
+  <text x="143" y="376">scans</text>
+  <rect class="box" x="193" y="356" width="161" height="56" rx="8"/>
+  <text class="b" x="205" y="379">Two copies</text>
+  <text x="205" y="398">answer lookups</text>
+  <path class="line" d="M70 412V452" marker-end="url(#a)"/>
+  <text x="82" y="437">each scan, before the reply</text>
+  <rect class="new" x="6" y="455" width="348" height="56" rx="8"/>
+  <text class="b" x="18" y="478">Standby (added)</text>
+  <text x="18" y="497">stores every scan the tracker accepts</text>
 
   <!-- label: data is assumed -->
-  <text class="m" x="354" y="489" text-anchor="end">figures assumed</text>
+  <text class="m" x="354" y="535" text-anchor="end">figures assumed</text>
 </svg>
