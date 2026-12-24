@@ -9,9 +9,9 @@ learned:
   - "Run a design review with a named decider, a comment window and a meeting that starts with reading."
 summary: "Write a short design document for review before the build, and keep one small, numbered record for each decision with the code; an accepted record is replaced, never edited."
 minutes: 13
-status: in-review
-fact_check: pending
-comprehension: pending
+status: published
+fact_check: pass          # round 2, 2026-12-24, reviews/write-it-down/fact-check-2.md
+comprehension: pass       # round 1, 2026-12-24, reviews/write-it-down/comprehension-1.md
 last_reviewed: 2026-12-24
 ---
 
@@ -153,7 +153,7 @@ The steps and their order are ours.
    one hour: no presentation, 50 minutes of discussion, then 10 in which
    each person says whether they are comfortable or what would have to
    change. Its aim is rough consensus, not unanimity. The usual answer is
-   a yes with a condition attached. The approvers of step 4 still give
+   a yes with a condition attached. In our version the approvers of step 4 give
    the answer; the room informs it.
 6. **Write the outcome down.** AWS names three: accepted, needs rework, or
    rejected, with the reason recorded so the argument is not held again.
@@ -440,7 +440,7 @@ watched or listened to. Figures and diagrams in the sources were not seen.
 |---|---|---|
 | Malte Ubl, [Design Docs at Google](https://www.industrialempathy.com/posts/design-docs-at-google/), 2020. One engineer's account on his own site, not an official Google document | full text read; two images were not seen | What a design document is; writing as overhead, quoted, and the ambiguity test; engineers asking where the design document is; updating the document until the system ships, with later changes in new linked documents; context, goals and non-goals, the design and alternatives as parts, and the absence of named risks, open questions and rollout sections; what a non-goal is, and the negated-goal mistake; requirements folded into goals; alternatives as one of the most important sections; his first rule on form; 10 to 20 pages and 1 to 3 pages; splitting the problem past that; pasted schemas; formal review slowing development; a shared document editor at Google |
 | Michael Nygard, [Documenting Architecture Decisions](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions), 2011 | full text read | Blind acceptance or blind change; large documents never kept up to date, quoted; nobody reading large documents; a record as a set of forces and one decision; the five parts and their order; "We will"; all consequences listed; one or two pages; sequential numbers never reused; a reversed decision kept and marked superseded; the objection that a repository is harder to reach for people outside the team; one of the three folders |
-| Martin Fowler, [Architecture Decision Record](https://martinfowler.com/bliki/ArchitectureDecisionRecord.html), 2026 | full text read; the further-reading list was not read | An accepted record never reopened or changed, only superseded; his reason for the rule, a clear log of decisions and how long each governed the work; records at hand for those working on the code, read and compared like code; the limit for decisions that span codebases; listing the serious alternatives; naming the changes that should prompt re-evaluation; the file-naming pattern and one of the three folders |
+| Martin Fowler, [Architecture Decision Record](https://martinfowler.com/bliki/ArchitectureDecisionRecord.html), 2026 | full text read; the further-reading list was not read | An accepted record never reopened or changed, only superseded; his reason for the rule, a clear log of decisions and how long each governed the work; the status "proposed" while a record is under discussion; records at hand for those working on the code, read and compared like code; the limit for decisions that span codebases; listing the serious alternatives; naming the changes that should prompt re-evaluation; the file-naming pattern and one of the three folders |
 | The `adr` GitHub organisation, [Architectural Decision Records](https://adr.github.io/) (living page) | full text read of the home page | A project's collection of records as its decision log; the name ADR |
 | MADR project, [decision record template](https://github.com/adr/madr/blob/develop/template/adr-template.md) and [project page](https://adr.github.io/madr/) (development version of the template, not the 4.0.0 release of 2024) | full text read of the template; partial read of the project page: opening, news, overview, example | Considered options as a part of a record; the `docs/decisions` folder |
 | arc42, [section 9, Architecture Decisions](https://docs.arc42.org/section-9/) (undated) | partial read: content, motivation, form, background | Teams knowing a decision from the code and missing its motivation |
@@ -466,9 +466,7 @@ handbook's own [step 1](what-is-system-design.md) and
 - The eight parts as a list and their order. Each part is in at least one
   template we read; no source gives all eight. The framing of the middle column, as what a reader checks, is ours. Its wording follows the sources: Ubl for context, non-goals, the design and alternatives; Rust and Kubernetes for "why not to do this"; Go for open questions; the Kubernetes headings for rollout.
 - Placing requirements with numbers in a part of their own.
-- That every template we read has a part describing the design itself.
-  It is our comparison of the outlines we read, not a statement by any of
-  them.
+- That all four outlines we compared have a part describing the design itself. It is our comparison, not a statement by any of them.
 - The seven steps of "How to do it" and their order, "meet only to
   decide", and the review drawn as one flow. Squarespace, Oxide and AWS
   each describe their own process; joining them is ours.
@@ -480,13 +478,8 @@ handbook's own [step 1](what-is-system-design.md) and
 - That an edited record no longer shows the situation a decision was made in. Fowler says superseding leaves a clear log of decisions and how long each governed the work; the host's point is about dates and names; the step to editing is ours.
 - What counts as a decision worth a record: one entry of step 6's log,
   with rejected alternatives inside it. Nygard gives a different test, which we do not use.
-- That the outcome is written on the reviewed document, that records
-  follow acceptance, and that "proposed" serves a decision reviewed as a
-  record. AWS reviews records directly; applying its outcomes to a design
-  document is ours.
-- That the approvers answer and the room informs them. Squarespace
-  describes both approvers and rough consensus; how they combine is our
-  reading.
+- That the outcome is written on the reviewed document, that records follow acceptance, and that a later decision can be reviewed as a record with no document. Fowler and AWS both say a record is "proposed" while it is under discussion, and AWS reviews records directly; applying its outcomes to a design document is ours.
+- That the named approvers give the answer and the room informs them. Squarespace's review reaches rough consensus in the room and is then added to the proposal as an approver; keeping the answer with the approvers of step 4 is our simplification.
 - The parcel tracker's documents: the outline, the record, the file name,
   the rollout, the review with its approver, comment and condition, the
   later load test of 2,200 requests a second and the third copy. The page count of the outline is our estimate.

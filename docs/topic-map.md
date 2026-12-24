@@ -33,7 +33,7 @@ positions; three of them ended up early in the path, six later.
 ## The path
 
 <!-- progress:start -->
-13 of 72 pages published.
+14 of 72 pages published.
 
 ### Foundations: how to approach a design
 
@@ -47,7 +47,7 @@ What system design is, and how to capture one: requirements, targets, estimates,
 | 4 | How big is it? Estimating load `estimate-load` (published) | decision |
 | 5 | Which decisions are hard to reverse? `reversible-or-not` (published) | decision |
 | 6 | How do you get from a blank page to a design? `design-method` (published) | foundation |
-| 7 | How do you write a design down? `write-it-down` | foundation |
+| 7 | How do you write a design down? `write-it-down` (published) | foundation |
 | 8 | How do you draw a system? `draw-a-system` | foundation |
 
 ### Building blocks, from first principles
