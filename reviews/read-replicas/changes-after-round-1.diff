@@ -1,0 +1,231 @@
+diff --git a/content/decisions/read-replicas.md b/content/decisions/read-replicas.md
+index bbc2a8e..c0cd11c 100644
+--- a/content/decisions/read-replicas.md
++++ b/content/decisions/read-replicas.md
+@@ -81,33 +81,38 @@ those words. Fix the query first, as you would
+ 
+ ### Then: decide which reads may be old
+ 
+-Go through the places where your code reads data. Mark each one "may be
++Go through the places where your code reads data. Mark each "may be
+ slightly old" or "must be current". Start with every read on the primary,
+ which is what MongoDB, another database, does by default. Move the first
+ kind to replicas, one place at a time.
+ 
+ Keep these on the primary:
+ 
+-- **A read your code uses to decide a write.** Shopify, the online shop
+-  platform, points out that an old answer used this way does permanent damage.
+-- **A read inside a group of steps that also writes.** A PostgreSQL replica
+-  refuses the write.
++- **A read your code uses to decide a write.** Suppose a replica still says
++  one item is in stock when the primary says none, and your code sells it.
++  Shopify, the online shop platform, warns of real trouble when mismatched
++  replica data feeds a write.
++- **A read inside a transaction that also writes.** A **transaction** is a
++  group of steps the database treats as one. MongoDB requires a transaction
++  that reads to use the primary, and a PostgreSQL replica refuses writes.
+ - **A user's reads straight after that user's own write.** Otherwise people
+   save a change and do not see it.
+ 
+ The usual first tool for the third case: after a user writes, send that
+ user's reads to the primary for a short, fixed time. GitHub, the code hosting
+-site, used five seconds before 2017. The load balancer built into GitLab,
+-another code host, uses up to 30 seconds, and goes back to replicas sooner if
+-they have caught up.
++site, once used five seconds. GitLab, another code host, includes a **load
++balancer**, software that shares reads among replicas. It uses up to 30
++seconds, and goes back to replicas sooner if they have caught up.
+ 
+ ### Give each replica one job
+ 
+ A standby and a read replica want opposite settings. PostgreSQL's
+ documentation says a standby should never fall far behind, while a replica
+-for long queries may need to pause copying while a query runs. During that
+-pause, everyone reading from that replica sees older data. If the pause is
+-capped, the long query is cancelled instead.
++for long queries may need to hold back changes while a query runs. The
++reason: an incoming change can conflict with a query that is still running.
++During that pause, everyone reading from that replica sees older data. If the
++pause is capped, the query is cancelled at the cap. The cap is a setting you
++choose.
+ 
+ So do not run reports on the replica your users read from, and do not count
+ a busy read replica as your standby.
+@@ -117,9 +122,11 @@ a busy read replica as your standby.
+ ![Three questions in order. Is your problem too many reads, with the slow queries already fixed? If no, replicas will not help. Can many of those reads use a slightly old answer? If no, replicas will not help. Could the primary carry every read and write with the replicas gone? If yes, the replicas are headroom: add replicas for reads that can be slightly old. If no, you depend on them: do the same, and also keep a spare replica.](../assets/read-replicas/three-questions.svg)
+ 
+ To answer question 3, add up your reads and writes as shown under "Rough
+-numbers", and compare the total with what the primary can do.
++numbers". Compare the total with what the primary can do, a limit you know
++from its busiest day so far or get from a test.
+ 
+-If the answer is no, the system cannot run without its replicas. Keep one
++If the answer is yes, the replicas are headroom: spare capacity you could
++live without. If it is no, the system cannot run without its replicas. Keep one
+ more replica than the reads need, and find out how long it takes to build a
+ new one. The defences are under "How it fails".
+ 
+@@ -135,7 +142,8 @@ new one. The defences are under "How it fails".
+   Now each one is "may be old" or "must be current", and a wrong label is a
+   bug that shows only when lag is high. This cost is our judgement.
+ - **More to run.** You need to measure lag and be warned when it grows. You
+-  need a practised way to rebuild a replica. You need a plan for when the
++  need a practised way to rebuild a replica, which means making it again
++  from a fresh full copy. You need a plan for when the
+   primary dies: PostgreSQL does not include software that notices a dead
+   primary and puts a standby in its place.
+ - **A hidden dependency.** Once replicas carry most reads, the primary alone
+@@ -154,7 +162,7 @@ new one. The defences are under "How it fails".
+   documentation.
+ 
+ None of these is a limit. Amazon and GitHub both say lag rises under heavy
+-writes. We found no independent measurement of lag under load.
++writes. We found no independent measurement.
+ 
+ **What replicas take off the primary.** Suppose 1,000 reads and 100 writes a
+ second, and 30% of reads must be current. The primary keeps all the writes and
+@@ -188,9 +196,9 @@ user writes.
+ ### One big write makes every replica fall behind
+ 
+ A change to very many rows at once is slow to copy. GitHub's example is a
+-job that changes 100,000 rows. Software that shares reads among replicas
+-often stops using one that lags. GitLab's, by default, skips a replica more
+-than 60 seconds behind, and sends reads to the primary if none is left. A big
++job that changes 100,000 rows. A load balancer often stops using a replica
++that lags. GitLab's, by default, skips a replica more than 60 seconds behind,
++and sends reads to the primary if none is available. A big
+ write delays all replicas together, so all reads can land on the primary at
+ once. That last step is our reasoning.
+ 
+@@ -201,11 +209,11 @@ GitHub used batches of 50 to 100 rows.
+ 
+ Cloudflare, a company whose network sits in front of many websites,
+ described this in 2020. After a fault, two groups of database servers each
+-put a standby in place of the primary, with no data lost. A defect then
+-meant every replica had to be rebuilt. One group handled authentication
+-(checking who a caller is), mostly reads, and had relied on a replica to take
+-load off its primary. The new
+-primary took every read and write, and was overloaded. The rebuild took
++put a standby in place of the primary, with no data lost. A defect in the
++software managing them then meant every replica had to be rebuilt. One group
++handled authentication (checking who a caller is), many reads, and had relied
++on a replica to take load off its primary. The new primary took every read
++and write, and was overloaded. The rebuild took
+ hours. Cloudflare's dashboard and its API (the interface customers' programs
+ use) were degraded for six hours and 33 minutes.
+ 
+@@ -215,8 +223,9 @@ reads. Decide in advance which reads you would turn away.
+ ### A lagging replica breaks, and it was not a backup
+ 
+ GitLab described this in 2017. A burst of load made its one standby fall
+-behind. The primary then discarded records of changes the standby still
+-needed, so the standby had to be rebuilt from a full copy. During the manual
++behind. A primary keeps a record of recent changes and discards the oldest.
++It discarded records the standby still needed, so the standby had to be
++rebuilt from a full copy. During the manual
+ rebuild, an engineer meaning to clear the standby's data deleted the
+ primary's. The standby was already empty, and the daily backups had been
+ failing unnoticed. The site was down for about 18 hours and lost about six
+@@ -241,12 +250,7 @@ baseline or the hardware.
+ 
+ **MySQL's semi-synchronous mode** waits for a replica to receive a change,
+ not to apply it, so it does nothing for stale reads. After a timeout it
+-falls back to not waiting at all. GitHub ran it with a 500 millisecond
+-timeout in 2018.
+-
+-**A common shape.** Datadog and Amazon RDS both describe synchronous standbys
+-kept for failover (replacing a dead primary), with read replicas left
+-asynchronous, meaning the primary does not wait for them.
++falls back to not waiting at all.
+ 
+ **Better than a fixed window.** A fixed time on the primary is a guess about
+ lag. GitHub replaced its five seconds with a check of measured lag, which
+@@ -255,15 +259,10 @@ replicas. PostgreSQL's current documentation describes a stricter method:
+ note the log position of your commit, and make the replica wait until it has
+ replayed that far. Starting with a fixed window is our suggestion.
+ 
+-**Time going backwards.** Two reads can land on replicas with different lag,
+-so the second shows an older state than the first. Shopify sends related
+-reads to the same replica, which stops that but does not let you read your
+-own writes.
+-
+-**Failover can fork your data.** In 2018 GitHub lost a network link for 43
++**Replacing a dead primary (failover) can split your data.** In 2018 GitHub lost a network link for 43
+ seconds. Software put replicas in another region in place of the primaries.
+ The old primaries held a few seconds of writes that had never been copied,
+-954 of them on one busy group of servers. By the time engineers responded,
++954 of them on one busy group of servers. When database engineers investigated,
+ the new primaries had taken nearly 40 minutes of writes of their own, so
+ neither side could follow the other. Service was degraded for 24 hours and
+ 11 minutes.
+@@ -287,7 +286,7 @@ The primary keeps 200 + 0.5 × 2,000 = 1,200 requests a second, down from
+ </details>
+ 
+ <details>
+-<summary>3. During a nightly clean-up job, users report that changes they saved hours ago have gone missing, and then the changes come back. What is happening?</summary>
++<summary>3. During a nightly clean-up job, users report that changes they saved minutes ago have gone missing, and then the changes come back. What is happening?</summary>
+ 
+ The job changes many rows at once, and the replicas fall far behind. Reads
+ from them show data from before the users' changes. Split the job into small
+@@ -307,10 +306,6 @@ batches and pause it while lag is high.
+   minutes). Replicas the primary could not manage without. We did not read
+   its closing paragraphs.
+   [Read](https://blog.cloudflare.com/a-byzantine-failure-in-the-real-world/)
+-- **PostgreSQL documentation, "Log-Shipping Standby Servers"** (about 30
+-  minutes, our estimate). The levels of waiting, and reading your own writes.
+-  We read those sections, not the whole chapter.
+-  [Read](https://www.postgresql.org/docs/current/warm-standby.html)
+ 
+ ## Sources
+ 
+@@ -324,19 +319,17 @@ video and no claim on this page rests on a talk.
+ | PostgreSQL documentation, [Failover](https://www.postgresql.org/docs/current/warm-standby-failover.html), version 19 | full text read | PostgreSQL includes no software to detect a failed primary; practising the procedure |
+ | PostgreSQL documentation, [Comparison of Different Solutions](https://www.postgresql.org/docs/current/different-replication-solutions.html), version 19 | partial read: the prose and most of the feature matrix | A standby as a way to take over quickly; each replica is a copy of the whole server |
+ | MySQL 8.4 Reference Manual, [Semisynchronous Replication](https://dev.mysql.com/doc/refman/8.4/en/replication-semisync.html) | full text read | MySQL does not wait by default; semi-synchronous waits for receipt, and falls back after a timeout |
+-| Amazon RDS User Guide, [Working with DB instance read replicas](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html) | partial read: introduction, use cases, how read replicas work, Multi-AZ, storage table | Replicas for read load and for reports; billing as a full instance; a synchronous standby beside asynchronous read replicas |
++| Amazon RDS User Guide, [Working with DB instance read replicas](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html) | partial read: introduction, use cases, how read replicas work, Multi-AZ, storage table | Replicas for read load and for reports; billing as a full instance |
+ | Amazon Aurora User Guide, [Replication with Amazon Aurora](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Replication.html) | partial read: the Aurora Replicas section | Shared storage; lag usually much less than 100 milliseconds, rising under heavy writes |
+-| MongoDB Manual, [Read Preference](https://www.mongodb.com/docs/manual/core/read-preference/) | partial read: introduction, mode table, behaviour, four of the modes | Reads go to the primary by default |
++| MongoDB Manual, [Read Preference](https://www.mongodb.com/docs/manual/core/read-preference/) | partial read: introduction, mode table, behaviour, four of the modes | Reads go to the primary by default; a transaction that reads must use the primary |
+ | Google Cloud SQL for MySQL documentation, [Replication lag](https://docs.cloud.google.com/sql/docs/mysql/replication/replication-lag) | partial read: overview and the provisioning and query sections | A replica smaller than its primary can lag |
+-| GitLab documentation, [Database Load Balancing](https://docs.gitlab.com/administration/postgresql/database_load_balancing/) | partial read: stale reads, balancing queries, primary sticking | Up to 30 seconds on the primary after a write; skipping a replica 60 seconds behind; falling back to the primary |
++| GitLab documentation, [Database Load Balancing](https://docs.gitlab.com/administration/postgresql/database_load_balancing/) | partial read: stale reads, balancing queries, primary sticking, failover handling | Up to 30 seconds on the primary after a write; skipping a replica 60 seconds behind; falling back to the primary |
+ | Fernández and Noach, GitHub, [Mitigating replication lag and reducing read load with freno](https://github.blog/engineering/infrastructure/mitigating-replication-lag-and-reducing-read-load-with-freno/), 2017 | full text read; one chart not seen | Replicas must apply every write; the five-second rule; lag figures; the 100,000-row example; batches of 50 to 100 rows; measured lag and the 30% figure |
+-| Noach, GitHub, [MySQL High Availability at GitHub](https://github.blog/engineering/infrastructure/mysql-high-availability-at-github/), 2018 | partial read: the opening, and from semi-synchronous replication to the conclusion | The 500 millisecond timeout |
+-| Saunders, Shopify, [Read Consistency with Database Replicas](https://shopify.engineering/read-consistency-database-replicas), 2021 | partial read: up to the description of the pinning algorithm | Old answers used to decide a write; related reads sent to one replica |
+-| Sampath, Datadog, [When failover isn't safe](https://www.datadoghq.com/blog/engineering/postgresql-ha-kubernetes), 2026 | partial read: up to the benchmark results and the first failure scenario; charts not seen | The 53% benchmark figure; synchronous standbys with asynchronous read replicas |
++| Saunders, Shopify, [Read Consistency with Database Replicas](https://shopify.engineering/read-consistency-database-replicas), 2021 | partial read: up to the description of the pinning algorithm | Mismatched reads used to decide a write |
++| Sampath, Datadog, [When failover isn't safe](https://www.datadoghq.com/blog/engineering/postgresql-ha-kubernetes), 2026 | partial read: up to the benchmark results and the first failure scenario; charts not seen | The 53% benchmark figure |
+ | Kleppmann, [Distributed Systems lecture notes](https://www.cl.cam.ac.uk/teaching/2122/ConcDisSys/dist-sys-notes.pdf), University of Cambridge, 2021 | partial read: three passages on replication and failover | One primary sends changes in order; the saved change that seems to vanish |
+-| Terry and others, [Session Guarantees for Weakly Consistent Replicated Data](https://www.cs.cornell.edu/courses/cs734/2000FA/cached%20papers/SessionGuaranteesPDIS_1.html), Xerox PARC | partial read: abstract, sections 1, 3.1, 3.2, parts of 4 and 5 | A second read that shows an older state than the first |
+ | Warner, GitHub, [October 21 post-incident analysis](https://github.blog/news-insights/company-news/oct21-post-incident-analysis/), 2018 | full text read; diagrams not seen | The 2018 GitHub incident |
+-| GitLab, [Postmortem of database outage of January 31](https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/), 2017 | full text read | The 2017 GitLab incident; a replica is not a backup |
++| GitLab, [Postmortem of database outage of January 31](https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/), 2017 | full text read; closing FAQ read in part | The 2017 GitLab incident; a replica is not a backup |
+ | Lianza and Snook, Cloudflare, [A Byzantine failure in the real world](https://blog.cloudflare.com/a-byzantine-failure-in-the-real-world/), 2020 | partial read: from the start to the first two paragraphs of the last section | The 2020 Cloudflare incident |
+ 
+ **Our own reasoning, not taken from a source:**
+@@ -344,7 +337,13 @@ video and no claim on this page rests on a talk.
+ - "Replicas do not fix a slow query", in the short answer and the table. It
+   follows from a replica being a copy of the same data, but no source we read
+   states it.
++- A replica copies a mistaken delete: it follows from replicas applying
++  every change.
+ - "Fix the query first", and the order of the three questions in the picture.
++- The stock example of a read that decides a write. The warning beside it
++  is Shopify's.
++- Finding what the primary can do from its busiest day or from a test, and
++  calling spare replicas headroom.
+ - The stock book comparison, and the saved-name example in "How it fails".
+ - "Start with every read on the primary and move them one at a time". MongoDB's
+   default supports the starting point; the method is ours.
+@@ -365,8 +364,7 @@ video and no claim on this page rests on a talk.
+ **Left out because we could not verify it:** how many replicas each managed
+ service allows, and any typical lag figure from MySQL's own manual.
+ 
+-The paper by Terry and others was read in a copy on a university course
+-page that shows no year. A later conference talk by Cloudflare engineers
++A later conference talk by Cloudflare engineers
+ tells the 2020 incident slightly differently; this page follows the written
+ post only. The research notes and review reports for this page are kept in
+ the project repository.
