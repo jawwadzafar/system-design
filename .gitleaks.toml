@@ -1,0 +1,9 @@
+# gitleaks configuration: the default rule set. Nothing is allowlisted.
+# Used by the pre-commit hook, the CI check and the release checklist.
+# Project-specific rules (IPs, e-mail addresses, home paths, private terms) are in
+# scripts/leak-scan.py, because they are not credentials. See docs/leak-protection.md.
+#
+# To allow a published example value later, add an [allowlist] block with a
+# `regexes` list, and a comment on each entry saying where the value is shown.
+[extend]
+useDefault = true

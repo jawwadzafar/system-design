@@ -1,0 +1,20 @@
+# Private terms for the leak scanner. Never commit this file.
+.leak-denylist
+
+# Local agent settings and scratch
+.claude/settings.local.json
+.claude/worktrees/
+
+# Build output and dependencies (site, Phase 2)
+node_modules/
+dist/
+.astro/
+
+# OS and editor
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Python
+__pycache__/

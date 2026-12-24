@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Rejects commit messages carrying AI attribution, session links or private details.
+set -euo pipefail
+python3 "$(git rev-parse --show-toplevel)/scripts/leak-scan.py" --message-file "$1"
