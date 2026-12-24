@@ -15,17 +15,17 @@ last_reviewed: 2026-12-24
 
 ## The short answer
 
-**Make the second attempt harmless. You cannot prevent it.** When a
+**Make the second attempt harmless.** When a
 request gets no reply, the caller cannot tell whether the work was done, and
 sending it again may do it twice.
 
 A request that states the end result, such as "set the price to 12", is
 safe to repeat. For one that creates or adds, like a payment, the caller
-sends the same unique ID on every attempt. The server saves the ID
-and the work in one step, and answers a repeat with the first result.
+sends the same unique ID on every attempt. The server stores the ID and the
+result together, all or nothing, and answers a repeat with that result.
 
-Where callers cannot be changed, compare request contents, which is
-less reliable.
+Where you do not control the callers' code, compare request contents, which
+is less reliable.
 
 ## Before you read
 
@@ -38,7 +38,7 @@ less reliable.
 ## In plain words
 
 A **retry** is sending a request again because the first attempt got no
-answer.
+answer. The **caller** is whichever program sent it: the client.
 
 Suppose you tap "Pay" and the screen hangs. One of three things has happened.
 The request never reached the server. The server failed partway through the
@@ -51,9 +51,7 @@ be no payment. If it tries again, there may be two.
 
 An operation is **idempotent** when doing it several times has the same
 intended effect as doing it once. "Set the price to 12" is idempotent: send
-it five times and the price is 12. "Add 3 to the price" is not. The server
-may still record every attempt in its logs. What must not repeat is the
-effect.
+it five times and the price is 12. "Add 3 to the price" is not.
 
 Making an operation idempotent is what makes a retry safe. The most general
 tool is an **idempotency key**: a unique ID that the caller makes up for one
@@ -77,24 +75,26 @@ counter and not for a bank balance.
 So the cheapest fix is to reword the request: "set the quantity to 3", not
 "add one more". Where you can do that, you need nothing else.
 
-Do not assume that two identical requests are one request sent twice. Amazon
-considered that as a general rule and rejected it, because a caller may
-really want two identical machines.
+Do not assume that two identical requests are one request sent twice. Amazon,
+which rents out computers, considered that as a general rule and rejected
+it, because a customer may really want two identical ones.
 
 ### Then: which kind
 
 | Approach | What happens | Choose it when |
 |---|---|---|
 | **State the end result** | The request says what should be true afterwards | You can word it that way. The default |
-| **Let the database refuse** | A rule in the database rejects the second copy | It is one change in one database |
-| **Idempotency key** | The caller sends an ID, and the server saves it with the work | The request creates or adds, or takes several steps |
+| **Let the database refuse** | A rule in the database rejects the second copy | The whole request is a single change in your own database |
+| **Idempotency key** | The caller sends an ID, and the server saves it with the work | The request takes several steps, or calls another system |
 | **Fingerprint** | The server compares the contents of requests | You cannot change the callers |
 
 **Letting the database refuse** has two forms. A **conditional write** is a
 change with a condition attached: "raise the price by 3, but only if it is
-20 now". Sent twice, it applies once. A **unique constraint** is a rule that
-no two rows may share a value, such as an order number, so the database
-rejects the second insert.
+20 now". Sent twice, it applies once: after the first, the price is 23. A
+**unique constraint** is a rule that no two records may share a value.
+Suppose the caller picks the order number and sends it. The database rejects
+a second order with that number. Your code should answer that rejection with
+the existing order, not with an error.
 
 **A fingerprint** is a short value worked out from a request's contents,
 called a hash. The server stores it with the response, and replays that
@@ -139,10 +139,11 @@ Five rules make it work:
 - **Storage.** One record for every request that changes something, kept
   for as long as you promise to recognise repeats. Each record holds the key,
   the request's contents or a fingerprint of them, and the saved response.
-- **Work on every request.** One more write and one uniqueness check, inside
-  the request's transaction.
-- **More parts.** A way to release a key whose first attempt died while
-  running, and a job that deletes old keys.
+- **Work on every request.** At least one more write and a uniqueness check
+  on each one.
+- **More parts.** A repeat waits while the first attempt runs. If that
+  attempt dies, the wait needs a time limit. Old keys need a scheduled
+  program to delete them.
 - **A change to every caller.** Newman's point is that an ID is cheap when
   it is designed in from the start and painful to add later, because adding
   it changes what callers must send. If the ID is optional, only the callers
@@ -150,28 +151,25 @@ Five rules make it work:
 - **A promise with an end date.** Keys are deleted after a time, so the
   guarantee is "at most once within that time", not for ever.
 
-Amazon ends its own article on the subject by saying the approach has real
-cost and is not right for every service.
-
 ## Rough numbers
 
-**How long keys are kept.** Each figure is a product's documented setting,
-read on 24 December 2026. They are choices, not measurements, and they can
-change.
+**How long keys are kept.** This time is called the **window**. Each figure
+is a product's documented setting,
+read on 24 December 2026. They are choices and can change.
 
 | Product | Repeats recognised for |
 |---|---|
 | Amazon SQS, a service that passes messages between programs (its first-in-first-out queues) | 5 minutes |
 | DynamoDB transactions | 10 minutes after the request finishes |
-| Powertools, a code library from Amazon | 1 hour by default |
+| Powertools for Lambda (Python), an Amazon code library | 1 hour by default |
 | Stripe, version 1 of its service | at least 24 hours |
 | Stripe, version 2 | 30 days |
 
 The longest is 8,640 times the shortest: 30 days is 30 × 24 × 60 = 43,200
-minutes, and 43,200 ÷ 5 = 8,640. There is no industry default.
+minutes, and 43,200 ÷ 5 = 8,640.
 
-**What a window costs.** Suppose 100 changing requests a second and one
-record each. A day is 24 × 60 × 60 = 86,400 seconds, so a 24-hour window
+**What a window costs.** Suppose 100 requests a second that change
+something, and one record each. A day is 24 × 60 × 60 = 86,400 seconds, so a 24-hour window
 holds 100 × 86,400 = 8.64 million records. Thirty days holds thirty times
 that, 259.2 million. A gigabyte is a million kilobytes, so at 1 kilobyte a
 record that is about 8.6 gigabytes against about 259. These inputs are
@@ -199,8 +197,8 @@ transactions.
 The key has been deleted, so the request runs as new.
 
 *Defence:* keep keys longer than your slowest caller keeps retrying, and
-publish how long. Stripe tells callers to stop retrying after 24 hours and to
-look up what happened instead.
+publish how long. Stripe's version 1 tells callers to stop retrying after 24
+hours and to look up what happened instead.
 
 ### A new key on every attempt
 
@@ -208,8 +206,8 @@ A caller that makes a fresh key for each attempt has no protection at all.
 The same happens if the caller restarts between attempts and has forgotten
 the key.
 
-*Defence:* make the key before the first attempt, and save it first if the
-caller might restart.
+*Defence:* make the key before the first attempt, and store it on the
+caller's side first if the caller might restart.
 
 ### A retry repeats the whole job
 
@@ -224,17 +222,18 @@ and skipped, the retry sends 299 people a second copy.
 
 ### The duplicate check throws away real work
 
-PostHog published a post-mortem in 2026. It had added a check to its workflow
-product that compared the ID a run carried into a step with the ID it carried
-on resuming. One path through its job queue silently replaced the ID, so
-real runs were judged duplicates and silently ended.
+PostHog published its own account of a failure in 2026. Its product runs
+multi-step tasks for customers, and each run carries an ID. To stop
+duplicates it added a check: a run that came back from a pause with a
+different ID was treated as a duplicate and ended. One route through its own
+systems silently swapped the ID for a new one, so real runs were ended.
 
 By PostHog's count, 11,920 runs were blocked across 33 customer
 organisations, over 23 days. Nothing counted how many runs the check
-dropped, and a customer's support ticket exposed it. This was a check inside
-a workflow engine, not an idempotency key, but the lesson carries over.
+dropped, and a customer's complaint exposed it. This was not an idempotency
+key, but the lesson carries over.
 
-*Defence:* make sure the ID survives every hop unchanged. Count what you
+*Defence:* make sure the ID arrives unchanged at every stage. Count what you
 drop as a duplicate, and alert when the count jumps.
 
 ## Going deeper
@@ -242,16 +241,14 @@ drop as a duplicate, and alert when the count jumps.
 For readers with more experience.
 
 **What a repeat should return.** Stripe's version 1 replays the saved
-response, including a saved server error, so retrying a failure with the same
+response, including a saved server error, so retrying that error with the same
 key cannot succeed. Amazon returns an equivalent response that reflects the
 current state: a repeated launch returns the same machine, which may by now
 be shut down. Stripe's version 2 changed its rule: a repeat of a success
 changes nothing, and a repeat of a failure runs the failed work again.
 
 **There is a draft standard, not a standard.** An Internet-Draft, version 09
-dated 21 November 2026, proposes an `Idempotency-Key` header for HTTP. It
-suggests status code 409 for a repeat while the original is running and 422
-for a key reused with different contents.
+dated 21 November 2026, proposes an `Idempotency-Key` header for HTTP.
 
 **Work that touches another system.** A call to someone else's service cannot
 be undone by your transaction. Brandur Leach, writing on his own site while
@@ -265,15 +262,14 @@ failed and not retry.
 
 **Two first attempts at the same moment.** Jason Maude of Starling Bank said
 in a 2018 talk that if two copies of a service pick up the same item
-together, both checks pass, and that the bank had no good fix yet. A unique
-constraint on the key closes this, because only one insert can win.
+together, both checks pass, and that the bank had no good fix yet. Leach's
+unique constraint on the key closes this: only one insert can win.
 
 **"Exactly once" has a boundary.** Kafka, a message broker, removes
 duplicates caused by a sender's own automatic retries. An article by Neha
-Narkhede on the blog of Confluent, a Kafka vendor, says the guarantee stops
+Narkhede on the blog of Confluent, a company that backs Kafka, says the guarantee stops
 at Kafka's edge: a call to an outside service is not covered. What systems
 provide is delivery at least once, plus a receiver that recognises repeats.
-The inbox and outbox patterns are not covered on this page.
 
 ## Check yourself
 
@@ -332,14 +328,14 @@ the transcripts published on the talk's own page. We did not watch any video.
 
 | Source | Access | Used for |
 |---|---|---|
-| Malcolm Featonby, [Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/), Amazon Builders' Library, date not shown on the page | full text read; three diagrams not seen | Identical requests are not always duplicates; the caller supplies the ID; key and work saved as one step; an equivalent response, not "already exists"; refusing changed contents; the closing remark on cost |
+| Malcolm Featonby, [Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/), Amazon Builders' Library, date not shown on the page | full text read; three diagrams not seen | Identical requests are not always duplicates; the caller supplies the ID; key and work saved as one step; an equivalent response, not "already exists"; refusing changed contents |
 | Brandur Leach, [Designing robust and predictable APIs with idempotency](https://stripe.com/blog/idempotency), Stripe blog, 2017 | full text read | The three ways a call fails; stating the end result (PUT) |
 | Stripe, [Idempotent requests](https://docs.stripe.com/api/idempotent_requests), API reference, read 24 December 2026 | full text read: the "Idempotent requests" section only | UUID suggestion; "at least 24 hours"; replaying the saved response, including a server error; comparing contents; version 2 behaviour |
 | Stripe, [Low-level error handling](https://docs.stripe.com/error-low-level), read 24 December 2026 | partial read: error types, the idempotency section, the status code table | Saving the key when retries cross a restart; a new key per attempt; waiting on a repeat in progress; stop after 24 hours and look up the result |
 | Stripe, [API v2 overview](https://docs.stripe.com/api-v2-overview), read 24 December 2026 | partial read: the idempotency section and the differences from version 1 | 30 days; a repeat of a failure runs the failed work again |
-| Brandur Leach, [Implementing Stripe-like Idempotency Keys in Postgres](https://brandur.org/idempotency-keys), personal site, 2017 | partial read: opening, outside calls, atomic phases, the key table, lock handling, cleanup, complications, closing; most code skimmed | What a record holds; the extra write and check; lock timeout and cleanup job; needs transactions; recovery points; passing a key on; marking work failed; the unique constraint for simultaneous requests |
-| Fielding, Nottingham and Reschke (editors), [RFC 9110: HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.txt), 2022 | partial read: the sections on safe and idempotent methods, and most of the one on If-Match | The definition of idempotent; which request types are; the server may still log |
-| Jena, Dalal and Tishkin, [The Idempotency-Key HTTP Header Field](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/), Internet-Draft, version 09, 21 November 2026 | partial read: sections 1 to 3 of versions 07 and 09 | The draft header and its 409 and 422 codes |
+| Brandur Leach, [Implementing Stripe-like Idempotency Keys in Postgres](https://brandur.org/idempotency-keys), personal site, 2017 | partial read: opening, outside calls, atomic phases, the key table, lock handling, cleanup, complications, closing; most code skimmed | What a record holds; lock timeout and cleanup job; needs transactions; recovery points; passing a key on; marking work failed; the unique constraint for simultaneous requests |
+| Fielding, Nottingham and Reschke (editors), [RFC 9110: HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.txt), 2022 | partial read: the sections on safe and idempotent methods, and most of the one on If-Match; and the method table in section 18.2 (fact checker, round 1) | The definition of idempotent; which request types are |
+| Jena, Dalal and Tishkin, [The Idempotency-Key HTTP Header Field](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/), Internet-Draft, version 09, 21 November 2026 | partial read: sections 1 to 3 of versions 07 and 09 | The draft header |
 | AWS, [Ensuring idempotency in Amazon EC2 API requests](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html), read 24 December 2026 | partial read: introduction, token rules, examples, retry table | A repeated launch returns the same machine in its current state |
 | AWS, [DynamoDB: working with items and attributes](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/WorkingWithItems.html), read 24 December 2026 | partial read: atomic counters and conditional write idempotence | "Add one" overcounting; the conditional write example |
 | AWS, [DynamoDB transactions: how it works](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis.html), read 24 December 2026 | partial read: the idempotency subsection | 10 minutes |
@@ -347,12 +343,12 @@ the transcripts published on the talk's own page. We did not watch any video.
 | AWS, [Powertools for AWS Lambda (Python): Idempotency](https://docs.powertools.aws.dev/lambda/python/latest/utilities/idempotency/), read 24 December 2026 | partial read: passages found by keyword, on expiry, timeouts and errors | 1 hour by default; a separate expiry for an attempt that died |
 | PostgreSQL, [INSERT](https://www.postgresql.org/docs/current/sql-insert.html), version 19 documentation | partial read: the ON CONFLICT paragraphs | A unique constraint refusing the second insert |
 | Apache Kafka, [KafkaProducer](https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html), version 4.1 documentation | partial read: the class description | Kafka removes duplicates from the sender's own retries |
-| Neha Narkhede, [Exactly-once Semantics Are Possible: Here's How Apache Kafka Does It](https://www.confluent.io/blog/exactly-once-semantics-are-possible-heres-how-apache-kafka-does-it/), Confluent blog, 2017 | partial read: from the start through the stream-processing section | Outside calls are not covered |
+| Neha Narkhede, [Exactly-once Semantics Are Possible: Here's How Apache Kafka Does It](https://www.confluent.io/blog/exactly-once-semantics-are-possible-heres-how-apache-kafka-does-it/), Confluent blog, 2017, updated 2025 | partial read: from the start through the stream-processing section | Outside calls are not covered |
 | Sam Newman, [Timeouts, Retries and Idempotency In Distributed Systems](https://www.infoq.com/presentations/distributed-systems-resiliency/), QCon London 2025 | partial read: the idempotency section of the official transcript, the recap and two questions. Video not watched | The caller sees the same thing in all three cases; fingerprinting and how it breaks; the cost of adding an ID late; optional IDs; a repeat gets the first answer |
 | Jason Maude, [Building a Reliable Cloud-Based Bank in Java](https://www.infoq.com/presentations/starling-bank/), QCon San Francisco 2018 | partial read: four passages of the official transcript on the bank's retry design. Video not watched | Two copies picking up the same item |
-| Todd Jefferson, [Building Resilient GraphQL APIs Using Idempotency](https://shopify.engineering/blogs/engineering/building-resilient-graphql-apis-using-idempotency), Shopify Engineering, 2019 | full text read; diagrams and code not seen | Recovery points and their maintenance cost |
+| Todd Jefferson, [Building Resilient GraphQL APIs Using Idempotency](https://shopify.engineering/blogs/engineering/building-resilient-graphql-apis-using-idempotency), Shopify Engineering, 2019 | full text read; diagrams and code not seen | Extra database writes on every call; recovery points and their maintenance cost |
 | PostHog, [post-mortem of 27 April 2026](https://posthog.com/handbook/company/post-mortems/2026-04-27-workflow-wait-until-condition) | full text read | The duplicate check that blocked real runs, and its figures |
-| LaunchNotes, [Duplicate Notifications for Users, write-up](https://status.launchnotes.com/incidents/01J364YWJ9TXQVSV95FG1MSDE0/write-up) | full text read | The retried e-mail job. The page shows "July 19th" with no year; 2024 is from dates in the page's markup |
+| LaunchNotes, [Duplicate Notifications for Users, write-up](https://status.launchnotes.com/incidents/01J364YWJ9TXQVSV95FG1MSDE0/write-up) | full text read | The retried e-mail job. The write-up shows 'July 19th' with no year; the incident page it belongs to shows 2024 (confirmed by the fact checker, round 1). |
 
 **Our own reasoning, not taken from a source:**
 
@@ -360,10 +356,16 @@ the transcripts published on the talk's own page. We did not watch any video.
 - The order of the three questions, and "state the end result" as the
   default. The sources describe each approach; the ranking is ours.
 - The diagram of how a key works is our summary of the designs read.
+- "At least one more write and a uniqueness check on each one": the count
+  is ours. Shopify states the overhead of extra database writes on every
+  call.
 - "A long random ID will do", and the one-phrase descriptions of GET, PUT,
   DELETE and POST.
 - That a conditional write "applies once" when sent twice. DynamoDB's
   documentation gives this for a condition on the value being changed.
+- That the caller must supply the unique value, and that your code should
+  answer the database's refusal with the existing record.
+- "Amazon, which rents out computers" is our plain description.
 - The 500 and 300 example, which is made up, and the lesson that each single
   effect must be idempotent. LaunchNotes describes only its own job.
 - "Count what you drop as a duplicate, and alert when the count jumps." It
@@ -377,7 +379,8 @@ the transcripts published on the talk's own page. We did not watch any video.
 
 **Not used.** We could not open Pat Helland's articles on this subject,
 Kafka's own page on delivery guarantees, or engineering posts by Airbnb and
-Gusto; the sites refused the request. Nothing here rests on them. We found no
+Gusto; the sites refused or returned no text. Nothing here rests on them. The inbox
+and outbox patterns were not sourced and are left out. We found no
 first-party account of a double charge, so the payment examples are
 hypothetical. The research notes and review reports for this page are kept
 in the project repository.
