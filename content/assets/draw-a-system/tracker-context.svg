@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 420" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 460" role="img" aria-labelledby="t d">
   <title id="t">Context: the parcel tracker and the people who use it</title>
   <desc id="d">The parcel tracker drawn as one box in its surroundings. Drivers and depot staff send it scans from handheld scanners, about 10 million a day, late when a van has no signal. Customers ask it where a parcel is, about 20 million lookups a day. Both wait for a reply. No other system appears, because the set-up names none. All figures are assumed.</desc>
   <style>
@@ -77,9 +77,11 @@
   <!-- legend -->
   <text class="b" x="6" y="324">How to read this</text>
   <path class="line" d="M6 340H44" marker-end="url(#a)"/>
-  <text x="54" y="345">what is sent; the sender waits for a reply</text>
+  <text x="54" y="345">the sender waits for the reply</text>
   <rect class="sys" x="7" y="355" width="36" height="14" rx="4"/>
   <text x="54" y="367">blue outline: the system being designed</text>
-  <text x="6" y="389">No other system is drawn: the set-up names none.</text>
-  <text class="m" x="354" y="412" text-anchor="end">figures assumed</text>
+  <text x="6" y="389">Arrows run from the part that asks or sends</text>
+  <text x="6" y="407">to the part that answers or receives.</text>
+  <text x="6" y="429">No other system is drawn: the set-up names none.</text>
+  <text class="m" x="354" y="452" text-anchor="end">figures assumed</text>
 </svg>

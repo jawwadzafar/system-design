@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 792" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 850" role="img" aria-labelledby="t d">
   <title id="t">The parts of the parcel tracker that run, in the final design</title>
-  <desc id="d">The final design of the parcel tracker, opened to show its running parts. A scanner sends a scan to the tracker program on machine 1 and waits. The program writes it to the main database on the same machine and waits. The main database sends each scan to a standby on machine 4 and waits until it is stored, and sends each scan to the two database copies on machines 2 and 3 without waiting. A customer browser asks a tracker program on machine 2 or 3 where a parcel is, and that program reads the parcel scans from the copy beside it. Scans and lookups share no machine. The design is assumed.</desc>
+  <desc id="d">The final design of the parcel tracker, opened to show its running parts. A scanner sends a scan to the tracker program on machine 1 and waits. The program writes it to the main database on the same machine and waits. The main database sends each scan to a standby on machine 4 and waits until it is stored, and sends each scan to the two database copies on machines 2 and 3 without waiting. A customer browser asks a tracker program on machine 2 or 3 where a parcel is, and that program, the same program as on machine 1, reads the parcel scans from the copy beside it. No technology is named, because step 6 chose none. Scans and lookups share no machine. The design is assumed.</desc>
   <style>
     text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
     .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
@@ -65,7 +65,7 @@
 
   <!-- tracker program, scan side -->
   <rect class="box" x="16" y="160" width="328" height="52" rx="8"/>
-  <text x="28" y="182"><tspan class="b">Tracker program</tspan><tspan class="m"> [program]</tspan></text>
+  <text x="28" y="182"><tspan class="b">Tracker program (scans)</tspan><tspan class="m"> [program]</tspan></text>
   <text x="28" y="200">takes scans, on machine 1</text>
   <path class="line" d="M38 212V255" marker-end="url(#a)"/>
   <text x="52" y="238">writes the scan, waits</text>
@@ -98,13 +98,13 @@
 
   <!-- lookup side reads its copy -->
   <path class="line" d="M204 490V433" marker-end="url(#a)"/>
-  <text x="192" y="456" text-anchor="end">reads one parcel's scans</text>
-  <text x="192" y="473" text-anchor="end">from its own machine, waits</text>
+  <text x="218" y="456">reads a parcel's</text>
+  <text x="218" y="473">scans, waits</text>
 
   <!-- tracker program, lookup side -->
   <rect class="box" x="16" y="490" width="328" height="52" rx="8"/>
-  <text x="28" y="512"><tspan class="b">Tracker program</tspan><tspan class="m"> [program], two</tspan></text>
-  <text x="28" y="530">answers lookups, on machines 2, 3</text>
+  <text x="28" y="512"><tspan class="b">Tracker program (lookups)</tspan><tspan class="m"> [program], two</tspan></text>
+  <text x="28" y="530">the same program, on machines 2, 3</text>
 
   <!-- outside: the customer's browser -->
   <path class="line" d="M38 618V545" marker-end="url(#a)"/>
@@ -118,10 +118,13 @@
   <!-- legend -->
   <text class="b" x="6" y="696">How to read this</text>
   <path class="line" d="M6 712H44" marker-end="url(#a)"/>
-  <text x="54" y="717">what is sent; the sender waits for a reply</text>
+  <text x="54" y="717">the sender waits for the reply</text>
   <path class="line" d="M6 732H44" marker-end="url(#o)"/>
-  <text x="54" y="737">what is sent; the sender does not wait</text>
+  <text x="54" y="737">the sender does not wait</text>
   <rect class="frame" x="6" y="746" width="38" height="14" rx="4"/>
   <text x="54" y="758">the edge of the parcel tracker</text>
-  <text class="m" x="354" y="784" text-anchor="end">design assumed</text>
+  <text x="6" y="780">Arrows run from the part that asks or sends</text>
+  <text x="6" y="798">to the part that answers or receives.</text>
+  <text x="6" y="820">No technology is named: step 6 chose none.</text>
+  <text class="m" x="354" y="842" text-anchor="end">design assumed</text>
 </svg>

@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 512" role="img" aria-labelledby="t d">
-  <title id="t">Two levels of zoom on one system</title>
-  <desc id="d">The same system drawn at two levels of zoom. At level 1 the parcel tracker is one box, and people send it scans and lookups. Zooming in opens that box: it becomes the frame of level 2, which holds the parts that run, a tracker program that reads and writes scans in a database. A third level would open one part; draw it only if it adds value. Each picture stays at one level.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 550" role="img" aria-labelledby="t d">
+  <title id="t">Two pictures of one system, at two levels of zoom</title>
+  <desc id="d">The same system drawn at two levels of zoom. At level 1 the parcel tracker is one box, and people send it scans and lookups and wait for a reply. Zooming in opens that box: it becomes the frame of level 2, which holds the parts that run, a tracker program that stores and fetches scans in a database, and waits each time. A third level would open one part; draw it only if it adds value. Each picture stays at one level.</desc>
   <style>
     text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
     .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
@@ -49,10 +49,10 @@
   </defs>
 
   <!-- title -->
-  <text class="t" x="6" y="18">Two levels of zoom on one system</text>
+  <text class="t" x="6" y="18">Two pictures of one system, stacked</text>
 
   <!-- level 1: the system as one box -->
-  <text class="b" x="6" y="46">Level 1: the system in its surroundings</text>
+  <text class="b" x="6" y="46">Picture 1, level 1: the surroundings</text>
   <rect class="box" x="6" y="56" width="124" height="52" rx="8"/>
   <text class="b" x="16" y="78">People</text>
   <text x="16" y="96" style="font-size:13px">staff, customers</text>
@@ -68,14 +68,14 @@
 
   <!-- level 2: the parts that run, inside the frame -->
   <rect class="frame" x="6" y="160" width="348" height="186" rx="10"/>
-  <text class="b" x="18" y="184">Level 2: the parts that run</text>
+  <text class="b" x="18" y="184">Picture 2, level 2: the parts that run</text>
   <rect class="box" x="18" y="196" width="324" height="52" rx="8"/>
-  <text class="b" x="30" y="218">Tracker program</text>
+  <text x="30" y="218"><tspan class="b">Tracker program</tspan><tspan class="m"> [program]</tspan></text>
   <text x="30" y="236">takes scans, answers lookups</text>
   <path class="line" d="M54 248V283" marker-end="url(#a)"/>
-  <text x="68" y="271">reads and writes scans</text>
+  <text x="68" y="271">stores and fetches scans, waits</text>
   <rect class="box" x="18" y="286" width="324" height="50" rx="8"/>
-  <text class="b" x="30" y="308">Database</text>
+  <text x="30" y="308"><tspan class="b">Database</tspan><tspan class="m"> [data store]</tspan></text>
   <text x="30" y="326">keeps every scan</text>
 
   <!-- level 3, in words only -->
@@ -85,10 +85,12 @@
   <!-- legend -->
   <text class="b" x="6" y="416">How to read this</text>
   <path class="line" d="M6 432H44" marker-end="url(#a)"/>
-  <text x="54" y="437">what is sent, from sender to receiver</text>
+  <text x="54" y="437">the sender waits for the reply</text>
   <path class="zoom" d="M6 452H44" marker-end="url(#z)"/>
   <text x="54" y="457">zoom: the box becomes the frame</text>
   <rect class="frame" x="6" y="466" width="38" height="14" rx="4"/>
   <text x="54" y="478">the edge of the box that was opened</text>
-  <text class="m" x="354" y="504" text-anchor="end">first design of step 6, assumed</text>
+  <text x="6" y="500">Arrows run from the part that asks or sends</text>
+  <text x="6" y="518">to the part that answers or receives.</text>
+  <text class="m" x="354" y="542" text-anchor="end">first design of step 6, assumed</text>
 </svg>

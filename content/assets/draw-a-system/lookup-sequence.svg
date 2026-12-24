@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 538" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 558" role="img" aria-labelledby="t d">
   <title id="t">One lookup traced through the parcel tracker, in order</title>
   <desc id="d">One lookup in four messages, read downward. The customer browser asks the tracker program on machine 2 where parcel N is and waits. The program asks the database copy on the same machine for the scans of N and waits. The copy replies with the scans. The program replies with the place and history. The copy can be a little behind the main database, so the answer can lack the newest scan. The target is 1 second from message 1 to message 4 for 99% of lookups. All of it is assumed.</desc>
   <style>
@@ -96,7 +96,9 @@
   <text x="54" y="451">a request; the sender waits for the reply</text>
   <path class="reply" d="M6 466H44" marker-end="url(#a)"/>
   <text x="54" y="471">the reply</text>
-  <text x="6" y="493">N is a tracking number. Gaps between messages</text>
-  <text x="6" y="511">do not show how long anything takes.</text>
-  <text class="m" x="354" y="530" text-anchor="end">design and target assumed</text>
+  <circle class="dot" cx="25" cy="486" r="6"/>
+  <text x="54" y="491">a point explained in note a</text>
+  <text x="6" y="513">N is a tracking number. Gaps between messages</text>
+  <text x="6" y="531">do not show how long anything takes.</text>
+  <text class="m" x="354" y="550" text-anchor="end">design and target assumed</text>
 </svg>
