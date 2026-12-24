@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 420" role="img" aria-labelledby="t d">
+  <title id="t">Context: the parcel tracker and the people who use it</title>
+  <desc id="d">The parcel tracker drawn as one box in its surroundings. Drivers and depot staff send it scans from handheld scanners, about 10 million a day, late when a van has no signal. Customers ask it where a parcel is, about 20 million lookups a day. Both wait for a reply. No other system appears, because the set-up names none. All figures are assumed.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .sys { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 2.5; }
+    .frame { fill: none; stroke: #5B6268; stroke-width: 1.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .reply { fill: none; stroke: #1B1F23; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .zoom { fill: none; stroke: #5B6268; stroke-width: 1.5; }
+    .life { fill: none; stroke: #DAD5CB; stroke-width: 2; }
+    .head { fill: #1B1F23; }
+    .ohead { fill: none; stroke: #1B1F23; stroke-width: 1.6; }
+    .zhead { fill: #5B6268; }
+    .dot { fill: #B5411A; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; }
+    .t { font-size: 14.5px; font-weight: 700; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .sys { fill: #1C2024; stroke: #5AA5E6; }
+      .frame { stroke: #A3A8AD; }
+      .line { stroke: #ECE9E3; }
+      .reply { stroke: #ECE9E3; }
+      .zoom { stroke: #A3A8AD; }
+      .life { stroke: #343A40; }
+      .head { fill: #ECE9E3; }
+      .ohead { stroke: #ECE9E3; }
+      .zhead { fill: #A3A8AD; }
+      .dot { fill: #F0834F; }
+      .m { fill: #A3A8AD; }
+    }
+  </style>
+  <defs>
+    <!-- filled head: the sender waits -->
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+    <!-- open head: the sender does not wait -->
+    <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path class="ohead" d="M1 1L9 5L1 9"/>
+    </marker>
+    <!-- grey head: zoom, not a message -->
+    <marker id="z" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="zhead" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- title -->
+  <text class="t" x="6" y="18">Context: the parcel tracker and its users</text>
+
+  <!-- people who send scans -->
+  <rect class="box" x="6" y="30" width="348" height="56" rx="8"/>
+  <text x="18" y="53"><tspan class="b">Drivers and depot staff</tspan><tspan class="m"> [people]</tspan></text>
+  <text x="18" y="72">scan parcels with handheld scanners</text>
+
+  <path class="line" d="M30 86V131" marker-end="url(#a)"/>
+  <text x="44" y="105">send scans, about 10 million a day;</text>
+  <text x="44" y="122">late when a van has no signal</text>
+
+  <!-- the system being designed -->
+  <rect class="sys" x="6" y="135" width="348" height="56" rx="8"/>
+  <text x="18" y="158"><tspan class="b">Parcel tracker</tspan><tspan class="m"> [the system designed]</tspan></text>
+  <text x="18" y="177">keeps each parcel's history</text>
+
+  <path class="line" d="M30 240V195" marker-end="url(#a)"/>
+  <text x="44" y="214">ask where a parcel is,</text>
+  <text x="44" y="231">about 20 million lookups a day</text>
+
+  <!-- people who look up -->
+  <rect class="box" x="6" y="240" width="348" height="56" rx="8"/>
+  <text x="18" y="263"><tspan class="b">Customers</tspan><tspan class="m"> [people]</tspan></text>
+  <text x="18" y="282">enter the tracking number from a label</text>
+
+  <!-- legend -->
+  <text class="b" x="6" y="324">How to read this</text>
+  <path class="line" d="M6 340H44" marker-end="url(#a)"/>
+  <text x="54" y="345">what is sent; the sender waits for a reply</text>
+  <rect class="sys" x="7" y="355" width="36" height="14" rx="4"/>
+  <text x="54" y="367">blue outline: the system being designed</text>
+  <text x="6" y="389">No other system is drawn: the set-up names none.</text>
+  <text class="m" x="354" y="412" text-anchor="end">figures assumed</text>
+</svg>

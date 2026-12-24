@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 512" role="img" aria-labelledby="t d">
+  <title id="t">Two levels of zoom on one system</title>
+  <desc id="d">The same system drawn at two levels of zoom. At level 1 the parcel tracker is one box, and people send it scans and lookups. Zooming in opens that box: it becomes the frame of level 2, which holds the parts that run, a tracker program that reads and writes scans in a database. A third level would open one part; draw it only if it adds value. Each picture stays at one level.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .sys { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 2.5; }
+    .frame { fill: none; stroke: #5B6268; stroke-width: 1.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .reply { fill: none; stroke: #1B1F23; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .zoom { fill: none; stroke: #5B6268; stroke-width: 1.5; }
+    .life { fill: none; stroke: #DAD5CB; stroke-width: 2; }
+    .head { fill: #1B1F23; }
+    .ohead { fill: none; stroke: #1B1F23; stroke-width: 1.6; }
+    .zhead { fill: #5B6268; }
+    .dot { fill: #B5411A; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; }
+    .t { font-size: 14.5px; font-weight: 700; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .sys { fill: #1C2024; stroke: #5AA5E6; }
+      .frame { stroke: #A3A8AD; }
+      .line { stroke: #ECE9E3; }
+      .reply { stroke: #ECE9E3; }
+      .zoom { stroke: #A3A8AD; }
+      .life { stroke: #343A40; }
+      .head { fill: #ECE9E3; }
+      .ohead { stroke: #ECE9E3; }
+      .zhead { fill: #A3A8AD; }
+      .dot { fill: #F0834F; }
+      .m { fill: #A3A8AD; }
+    }
+  </style>
+  <defs>
+    <!-- filled head: the sender waits -->
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+    <!-- open head: the sender does not wait -->
+    <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path class="ohead" d="M1 1L9 5L1 9"/>
+    </marker>
+    <!-- grey head: zoom, not a message -->
+    <marker id="z" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="zhead" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- title -->
+  <text class="t" x="6" y="18">Two levels of zoom on one system</text>
+
+  <!-- level 1: the system as one box -->
+  <text class="b" x="6" y="46">Level 1: the system in its surroundings</text>
+  <rect class="box" x="6" y="56" width="124" height="52" rx="8"/>
+  <text class="b" x="16" y="78">People</text>
+  <text x="16" y="96" style="font-size:13px">staff, customers</text>
+  <path class="line" d="M130 82H241" marker-end="url(#a)"/>
+  <text x="185" y="74" text-anchor="middle" style="font-size:13px">scans, lookups</text>
+  <rect class="box" x="244" y="56" width="110" height="52" rx="8"/>
+  <text class="b" x="253" y="78">Parcel tracker</text>
+  <text x="253" y="96" style="font-size:13px">whole system</text>
+
+  <!-- zoom: the box becomes the frame below -->
+  <path class="zoom" d="M299 112V156" marker-end="url(#z)"/>
+  <text class="m" x="287" y="138" text-anchor="end">zoom in: open this box</text>
+
+  <!-- level 2: the parts that run, inside the frame -->
+  <rect class="frame" x="6" y="160" width="348" height="186" rx="10"/>
+  <text class="b" x="18" y="184">Level 2: the parts that run</text>
+  <rect class="box" x="18" y="196" width="324" height="52" rx="8"/>
+  <text class="b" x="30" y="218">Tracker program</text>
+  <text x="30" y="236">takes scans, answers lookups</text>
+  <path class="line" d="M54 248V283" marker-end="url(#a)"/>
+  <text x="68" y="271">reads and writes scans</text>
+  <rect class="box" x="18" y="286" width="324" height="50" rx="8"/>
+  <text class="b" x="30" y="308">Database</text>
+  <text x="30" y="326">keeps every scan</text>
+
+  <!-- level 3, in words only -->
+  <text class="m" x="6" y="370">Level 3 would open one part and show its pieces.</text>
+  <text class="m" x="6" y="388">Draw it only if it adds value.</text>
+
+  <!-- legend -->
+  <text class="b" x="6" y="416">How to read this</text>
+  <path class="line" d="M6 432H44" marker-end="url(#a)"/>
+  <text x="54" y="437">what is sent, from sender to receiver</text>
+  <path class="zoom" d="M6 452H44" marker-end="url(#z)"/>
+  <text x="54" y="457">zoom: the box becomes the frame</text>
+  <rect class="frame" x="6" y="466" width="38" height="14" rx="4"/>
+  <text x="54" y="478">the edge of the box that was opened</text>
+  <text class="m" x="354" y="504" text-anchor="end">first design of step 6, assumed</text>
+</svg>

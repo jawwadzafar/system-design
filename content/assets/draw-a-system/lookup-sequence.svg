@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 538" role="img" aria-labelledby="t d">
+  <title id="t">One lookup traced through the parcel tracker, in order</title>
+  <desc id="d">One lookup in four messages, read downward. The customer browser asks the tracker program on machine 2 where parcel N is and waits. The program asks the database copy on the same machine for the scans of N and waits. The copy replies with the scans. The program replies with the place and history. The copy can be a little behind the main database, so the answer can lack the newest scan. The target is 1 second from message 1 to message 4 for 99% of lookups. All of it is assumed.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .sys { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 2.5; }
+    .frame { fill: none; stroke: #5B6268; stroke-width: 1.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .reply { fill: none; stroke: #1B1F23; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .zoom { fill: none; stroke: #5B6268; stroke-width: 1.5; }
+    .life { fill: none; stroke: #DAD5CB; stroke-width: 2; }
+    .head { fill: #1B1F23; }
+    .ohead { fill: none; stroke: #1B1F23; stroke-width: 1.6; }
+    .zhead { fill: #5B6268; }
+    .dot { fill: #B5411A; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; }
+    .t { font-size: 14.5px; font-weight: 700; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .sys { fill: #1C2024; stroke: #5AA5E6; }
+      .frame { stroke: #A3A8AD; }
+      .line { stroke: #ECE9E3; }
+      .reply { stroke: #ECE9E3; }
+      .zoom { stroke: #A3A8AD; }
+      .life { stroke: #343A40; }
+      .head { fill: #ECE9E3; }
+      .ohead { stroke: #ECE9E3; }
+      .zhead { fill: #A3A8AD; }
+      .dot { fill: #F0834F; }
+      .m { fill: #A3A8AD; }
+    }
+  </style>
+  <defs>
+    <!-- filled head: the sender waits -->
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+    <!-- open head: the sender does not wait -->
+    <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path class="ohead" d="M1 1L9 5L1 9"/>
+    </marker>
+    <!-- grey head: zoom, not a message -->
+    <marker id="z" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="zhead" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- title -->
+  <text class="t" x="6" y="18">One lookup, in order</text>
+  <text class="m" x="6" y="36">level 2 parts; time runs down the page</text>
+
+  <!-- the three parts, each with a line of time below it -->
+  <path class="life" d="M56 120V334"/>
+  <path class="life" d="M180 120V334"/>
+  <path class="life" d="M304 120V334"/>
+  <rect class="box" x="6" y="48" width="100" height="72" rx="8"/>
+  <text class="b" x="56" y="70" text-anchor="middle">Customer's</text>
+  <text class="b" x="56" y="88" text-anchor="middle">browser</text>
+  <text class="m" x="56" y="106" text-anchor="middle">outside</text>
+  <rect class="box" x="130" y="48" width="100" height="72" rx="8"/>
+  <text class="b" x="180" y="70" text-anchor="middle">Tracker</text>
+  <text class="b" x="180" y="88" text-anchor="middle">program</text>
+  <text class="m" x="180" y="106" text-anchor="middle">machine 2</text>
+  <rect class="box" x="254" y="48" width="100" height="72" rx="8"/>
+  <text class="b" x="304" y="70" text-anchor="middle">Database</text>
+  <text class="b" x="304" y="88" text-anchor="middle">copy</text>
+  <text class="m" x="304" y="106" text-anchor="middle">machine 2</text>
+
+  <!-- 1: the request -->
+  <text x="62" y="150" style="font-size:13px">1 where is N?</text>
+  <path class="line" d="M56 158H177" marker-end="url(#a)"/>
+  <!-- 2: the read -->
+  <text x="186" y="198" style="font-size:13px">2 read scans of N</text>
+  <path class="line" d="M180 206H301" marker-end="url(#a)"/>
+  <!-- the thing to notice: the copy may be behind -->
+  <circle class="dot" cx="304" cy="230" r="6"/>
+  <text class="b" x="316" y="235">a</text>
+  <!-- 3: the reply from the copy -->
+  <text x="186" y="254" style="font-size:13px">3 the scans of N</text>
+  <path class="reply" d="M304 262H183" marker-end="url(#a)"/>
+  <!-- 4: the reply to the customer -->
+  <text x="62" y="302" style="font-size:13px">4 place, history</text>
+  <path class="reply" d="M180 310H59" marker-end="url(#a)"/>
+
+  <!-- notes -->
+  <text x="6" y="358"><tspan class="b">a</tspan> The copy can be a little behind the main</text>
+  <text x="6" y="376">database, so 3 can lack the newest scan.</text>
+  <text x="6" y="400">Target: 1 to 4 within 1 second, for 99% of lookups.</text>
+
+  <!-- legend -->
+  <text class="b" x="6" y="430">How to read this</text>
+  <path class="line" d="M6 446H44" marker-end="url(#a)"/>
+  <text x="54" y="451">a request; the sender waits for the reply</text>
+  <path class="reply" d="M6 466H44" marker-end="url(#a)"/>
+  <text x="54" y="471">the reply</text>
+  <text x="6" y="493">N is a tracking number. Gaps between messages</text>
+  <text x="6" y="511">do not show how long anything takes.</text>
+  <text class="m" x="354" y="530" text-anchor="end">design and target assumed</text>
+</svg>
