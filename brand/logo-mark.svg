@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t">
+  <title id="t">Loadbearing mark: a load resting on a beam held up by two columns</title>
+  <style>
+    .ink { fill: #1B1F23; }
+    .load { fill: #B5411A; }
+    @media (prefers-color-scheme: dark) {
+      .ink { fill: #ECE9E3; }
+      .load { fill: #F0834F; }
+    }
+  </style>
+  <path class="load" d="M23 5h18l-9 13z"/>
+  <rect class="ink" x="7" y="22" width="50" height="9"/>
+  <rect class="ink" x="12" y="31" width="9" height="27"/>
+  <rect class="ink" x="43" y="31" width="9" height="27"/>
+</svg>

@@ -1,0 +1,92 @@
+# Sources
+
+How Loadbearing uses sources, how access is recorded, and the library the
+project draws on.
+
+## Rules
+
+1. **Own words, credited.** We write ideas in our own words and name where they
+   came from. No copied text, figures or transcripts. No chapter-by-chapter
+   summary of any book.
+2. **Legal access only.** Free official text, the publisher's own samples, a
+   copy the owner has bought, official video and official transcripts. No
+   pirated copies, no scraped paywalled text.
+3. **Record what was really accessed.** Every source used for a page gets an
+   access level from the table below, in the page's ledger and in the research
+   notes. Never imply a book was read or a talk was watched when it was not.
+4. **Memory is a lead, not evidence.** What a model remembers about a source
+   may point research in a direction. It cannot be the only support for a
+   factual claim on a page.
+5. **Mark what is unverified.** A claim that could not be checked is removed or
+   labelled as unverified on the page.
+6. **No invented numbers.** See [writing-standard.md](writing-standard.md).
+
+## Access levels
+
+Use exactly these labels.
+
+| Label | Meaning |
+|---|---|
+| `full text read` | The whole work, or the whole relevant chapter or paper, was opened and read |
+| `partial read` | An excerpt, sample chapter or part of the page was read. Say which part |
+| `transcript read` | The full official transcript of a talk was read. The video was not watched |
+| `slides read` | Only the slides were read |
+| `abstract only` | Abstract, description or table of contents |
+| `secondary summary` | A review or someone else's summary was read, not the work |
+| `model memory` | Nothing was opened. Recalled from training |
+| `could not access` | Tried and failed. Say why |
+
+Agents cannot watch video. A talk is therefore never recorded as "watched".
+The strongest honest level for a talk is `transcript read`.
+
+## How a talk or YouTube video is researched
+
+1. Confirm it exists: title, speaker, event, year, official URL.
+2. Look for an official transcript (InfoQ publishes them), the speaker's own
+   written version, or the slides. Fetch captions only where a tool returns
+   them from the official source.
+3. If none is available, record `abstract only` or `could not access`. The talk
+   can still be listed as a watch-next pick only if a reliable description
+   supports the recommendation, and the ledger says so.
+4. The owner can raise the access level by watching a talk and adding notes.
+   Record that as "watched by owner" with the date.
+
+## The ledger on each page
+
+The last section of every page is a table:
+
+| Source | Access | Used for |
+|---|---|---|
+| Author, *Title*, year, link | An access level | Which claims on the page rest on it |
+
+Research notes in `research/<slug>/` carry the longer log, including failed
+fetches.
+
+## The library
+
+The verified survey is in
+[../research/library-survey.md](../research/library-survey.md). It lists each
+book, paper, talk and channel with its confirmed URL, whether it is free, how
+its details were verified, and what it is strongest on. That file is the
+working list; this section states policy.
+
+### How sources are ranked
+
+| Tier | What | Use |
+|---|---|---|
+| 1 | Primary: papers, first-party engineering articles and postmortems, official docs, free official books | Can support any claim |
+| 2 | Respected books and talks by practitioners | Can support claims; cite the specific part |
+| 3 | Educational channels and curated lists | Leads and beginner-friendly watch options. Not sole support for a claim |
+
+### Paid books
+
+Several of the most valuable books are not free. Until the owner supplies a
+legally obtained copy, they are used at `abstract only`, `partial read` (the
+publisher's sample) or `model memory`, and the ledger says so. Which books to
+buy is an owner decision listed in [owner-decisions.md](owner-decisions.md).
+
+## Adding a source
+
+Add it to `research/library-survey.md` with a URL that was opened and
+confirmed, its availability, and its verification level. Do not add a source
+from memory without marking it `not confirmed (model memory)`.

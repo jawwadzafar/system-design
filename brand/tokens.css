@@ -1,0 +1,81 @@
+/* Loadbearing design tokens. The single source for colour, type and spacing.
+   Documented in docs/branding.md and docs/visual-standard.md.
+   Contrast ratios against the page surface are listed in docs/branding.md. */
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --lb-paper: #FAF8F4;        /* page background */
+  --lb-panel: #F1EDE5;        /* cards, code, the short-answer box */
+  --lb-rule: #DAD5CB;         /* hairlines, table borders, gridlines */
+
+  /* Text */
+  --lb-ink: #1B1F23;          /* body text, diagram strokes */
+  --lb-muted: #5B6268;        /* captions, secondary labels */
+
+  /* Brand */
+  --lb-oxide: #B5411A;        /* the load: links, the mark, the one thing to notice */
+
+  /* Diagram roles */
+  --lb-steel: #1F6FB2;        /* the normal path, the thing being added */
+  --lb-fail: #C01F45;         /* a failure. Always with a dashed line or a cross */
+  --lb-ok: #2E7D4F;           /* a defence working */
+  --lb-warn: #9A5B00;         /* a risk, not yet a failure */
+
+  /* Chart series, in this fixed order */
+  --lb-series-1: #1F6FB2;
+  --lb-series-2: #C8501E;
+  --lb-series-3: #0E9384;
+
+  /* Type */
+  --lb-font-text: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --lb-font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  --lb-size-body: 1.0625rem;  /* 17px on a phone */
+  --lb-line-body: 1.6;
+  --lb-measure: 34rem;        /* maximum text width */
+
+  /* Space: a 4px grid */
+  --lb-space-1: 0.25rem;
+  --lb-space-2: 0.5rem;
+  --lb-space-3: 0.75rem;
+  --lb-space-4: 1rem;
+  --lb-space-6: 1.5rem;
+  --lb-space-8: 2rem;
+  --lb-radius: 6px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --lb-paper: #14171A;
+    --lb-panel: #1C2024;
+    --lb-rule: #343A40;
+    --lb-ink: #ECE9E3;
+    --lb-muted: #A3A8AD;
+    --lb-oxide: #F0834F;
+    --lb-steel: #5AA5E6;
+    --lb-fail: #F0668A;
+    --lb-ok: #5BBF86;
+    --lb-warn: #E0A030;
+    --lb-series-1: #4C97DB;
+    --lb-series-2: #E8793F;
+    --lb-series-3: #2FAA95;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --lb-paper: #14171A;
+  --lb-panel: #1C2024;
+  --lb-rule: #343A40;
+  --lb-ink: #ECE9E3;
+  --lb-muted: #A3A8AD;
+  --lb-oxide: #F0834F;
+  --lb-steel: #5AA5E6;
+  --lb-fail: #F0668A;
+  --lb-ok: #5BBF86;
+  --lb-warn: #E0A030;
+  --lb-series-1: #4C97DB;
+  --lb-series-2: #E8793F;
+  --lb-series-3: #2FAA95;
+}

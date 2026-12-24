@@ -112,6 +112,10 @@ def check_line(line: str, *, message: bool = False) -> list[tuple[str, str]]:
         if any(ip in net for net in SAFE_NETS):
             continue
         # A four-part version string after "v" or "version" is not an address.
+        # A product version that appears as a path segment of a URL on the same line
+        # (https://docs.example.com/product/<version>/page) is not an address either.
+        if re.search(r"[^/\s]/" + re.escape(m.group(0)) + r"(?:/|\b)", line):
+            continue
         before = line[max(0, m.start() - 12) : m.start()].lower()
         if before.endswith("v") or "version" in before or "chromium" in before:
             continue
