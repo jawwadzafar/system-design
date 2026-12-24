@@ -9,9 +9,9 @@ learned:
   - "Sort decisions by how hard they are to undo, and spend your care on the hard ones."
 summary: "System design is deciding how a system is put together so it meets its requirements within its limits; a design is those decisions with their reasons, written down so others can check them."
 minutes: 13
-status: in-review
-fact_check: pending
-comprehension: pending
+status: published
+fact_check: pass          # round 2, 2026-12-24, reviews/what-is-system-design/fact-check-2.md
+comprehension: pass       # round 1, 2026-12-24, reviews/what-is-system-design/comprehension-1.md
 last_reviewed: 2026-12-24
 ---
 
@@ -355,7 +355,7 @@ watched or listened to. Figures and diagrams in the sources were not seen.
 
 | Source | Access | Used for |
 |---|---|---|
-| Martin Fowler, [Who Needs an Architect?](https://martinfowler.com/ieeeSoftware/whoNeedsArchitect.pdf), IEEE Software, 2003 | full text read | "Architecture" as an overloaded word; Johnson's two definitions; Fowler's step to "hard to change"; the schema example; Johnson's warning that making everything changeable makes a system very complex; the rule of thumb on an architect's value, quoted; removing irreversibility as the architect's task |
+| Martin Fowler, [Who Needs an Architect?](https://martinfowler.com/ieeeSoftware/whoNeedsArchitect.pdf), IEEE Software, 2003 | full text read | "Architecture" as an overloaded word; Johnson's two definitions; Fowler's step to "hard to change"; the schema example; Johnson's warning that making everything changeable makes a system very complex; the rule of thumb on an architect's value, quoted; removing irreversibility as one of an architect's most important tasks |
 | ISO/IEC/IEEE 42010 website, [Defining architecture](http://www.iso-architecture.org/ieee-1471/defining-architecture.html) (undated; the standard itself is paid and was not opened, and its edition is not confirmed) | partial read: the definition as quoted on the page, the commentary on it, "Other definitions" | The structure family of definitions; architecture as abstract and its description as an artefact |
 | ISO 25000 portal, [ISO/IEC 25010](https://iso25000.com/index.php/en/iso-25000-standards/iso-25010) (a portal's rendering, footer 2024; the standard itself is paid and was not opened) | partial read: the definitions of the quality characteristics on both parts of the page | The standard's meaning of reliability, with availability under it; the wording our availability, performance and maintainability rows follow |
 | AWS, Well-Architected Framework, [Definitions](https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html) (current documentation, undated) | full text read | Availability listed apart from reliability; the wording our reliability row follows, the first half of our scalability row, and the starting point for durability |
@@ -397,8 +397,8 @@ watched or listened to. Figures and diagrams in the sources were not seen.
 - The six questions as a set, and their order. Each draws on a source
   named beside it; the list is ours.
 - That making a decision cheaper to undo is one answer to question 5. It
-  is our reading of Fowler's example. So are the advice to ask whether a
-  decision can wait, which applies Hohpe's point.
+  is our reading of Fowler's example. The advice to ask whether a
+  decision can wait is ours too; it applies Hohpe's point.
 - "The design is the decisions; the document is how other people check
   them."
 - The parcel tracker: every figure, target, limit and design question in
