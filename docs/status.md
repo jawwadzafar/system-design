@@ -19,7 +19,7 @@ Order of work: wave 1, the URL shortener drill, wave 2 and its drills, wave 3
 and its drills. Two pages at a time. Each finished page is its own commit.
 
 <!-- progress:start -->
-4 of 56 pages published.
+5 of 56 pages published.
 
 | Page | Wave | State |
 |---|---|---|
@@ -27,7 +27,7 @@ and its drills. Two pages at a time. Each finished page is its own commit.
 | estimate-load | 1 | **published** (3 fact-check rounds) |
 | which-database | 1 | **published** (3 fact-check rounds) |
 | add-a-cache | 1 | **published** (3 fact-check rounds) |
-| read-replicas | 1 | written, in review (round 2) |
+| read-replicas | 1 | **published** (2 fact-check rounds) |
 | how-consistent | 1 | written, in review (round 1) |
 | idempotency, sync-or-async, timeouts-and-retries, monolith-or-services, drill: url-shortener | 1 | planned |
 | reversible-or-not, choose-slos, shared-or-separate-database, denormalise, shard-a-database, scale-up-or-out, cross-service-transactions, queue-or-log, delivery-guarantees, overload, rate-limiting, redundancy, service-boundaries, where-state-lives, what-to-measure, safe-deploys, drill: rate-limiter, drill: notification-service | 2 | planned |

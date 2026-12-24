@@ -5,9 +5,9 @@ type: decision
 area: scaling
 summary: "Add read replicas only when a tuned database still cannot answer all its reads, send them only the reads that can be slightly old, and know whether the main database could cope with the replicas gone."
 minutes: 11
-status: in-review
-fact_check: pending
-comprehension: pending
+status: published
+fact_check: pass          # round 2, 2026-12-24, reviews/read-replicas/fact-check-2.md
+comprehension: pass       # round 2, 2026-12-24, reviews/read-replicas/comprehension-2.md
 last_reviewed: 2026-12-24
 ---
 
