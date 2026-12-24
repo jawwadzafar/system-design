@@ -1,0 +1,65 @@
+diff --git a/content/blocks/partitioning.md b/content/blocks/partitioning.md
+index 0fb8205..7bfbf6b 100644
+--- a/content/blocks/partitioning.md
++++ b/content/blocks/partitioning.md
+@@ -117,8 +117,7 @@ the map in three places.
+   2007 paper on Dynamo, Amazon's earlier key-value store, says this can skip
+   a forwarding step.
+ 
+-A copy of the map can be out of date. A wrong guess is then corrected when
+-it is made: a Redis node that no longer owns the slot answers `MOVED`
++A copy of the map can be out of date. In Redis Cluster a wrong guess is corrected when made: a node that no longer owns the slot answers `MOVED`
+ again. That costs one more trip, and does not stop the request reaching
+ the wrong machine first.
+ 
+@@ -190,16 +189,15 @@ slot from each: 3 ÷ 12 = 25%, the least possible.
+ drawing.*
+ 
+ **Ranges that split as they grow.** Here the rule is the list of
+-boundaries, and a new machine does not change it. Ranges are made by
++boundaries, and the machine count is not in it. Ranges are made by
+ splitting: a Bigtable table starts as one range and is split automatically
+ as it grows, and CockroachDB splits a range that reaches its size limit. A
+ split by itself sends nothing to another machine, as we read the Bigtable
+ paper: the server holding the range commits the split by recording the new
+ range in the table of locations.
+ 
+-Moving is separate work. MongoDB's background balancer migrates data one
+-range at a time, from the shard with the most data towards the shard with
+-the least. A new machine starts empty, so whole ranges go to it.
++Moving, in MongoDB: the background balancer migrates data one
++range at a time, to reach an even amount of data on each shard. A new machine starts empty, so whole ranges go to it.
+ 
+ ## What it costs
+ 
+@@ -360,13 +358,13 @@ are those the sites served in December 2026.
+ 
+ | Source | Access | Used for |
+ |---|---|---|
+-| DeCandia and others, [Dynamo: Amazon's Highly Available Key-value Store](https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf), 2007, an author's own copy | partial read: sections 4.2 and 6.2 in full, the first paragraphs of 4.3, 4.5 and 6.4; figures not seen | The ring and the first machine clockwise, with a position larger than the key's; each machine answering for the stretch between the machine before it and itself; only neighbours affected; uneven shares from random positions; many positions per machine and the name virtual nodes; the client library that skips a forwarding step; the move to fixed equal partitions, the scan and the file transfer |
++| DeCandia and others, [Dynamo: Amazon's Highly Available Key-value Store](https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf), 2007, an author's own copy | partial read: sections 4.2 and 6.2 in full, the first paragraphs of 4.3, 4.5 and 6.4; figures not seen | The ring and the first machine clockwise, with a position larger than the key's; each machine answering for the stretch between the machine before it and itself; only neighbours affected; uneven shares from random positions; many positions per machine and the name virtual nodes; a client library that can skip forwarding; the move to fixed equal partitions, the scan and the file transfer |
+ | Karger and others, [Consistent Hashing and Random Trees](https://people.csail.mit.edu/karger/Papers/web.pdf), 1997, an author's own copy | partial read: the abstract, the opening of section 4, the definitions in 4.1, the construction in 4.2 | The name consistent hashing; a key moving to a new bucket and not between old ones |
+ | Chang and others, [Bigtable: A Distributed Storage System for Structured Data](https://research.google.com/archive/bigtable-osdi06.pdf), 2006, Google's copy | partial read: "Rows" in section 2, the opening of section 5, section 5.1, the paragraphs of 5.2 on splits | Rows in key order cut into ranges called tablets; short range reads needing few machines; the client library caching locations; a table starting as one tablet and splitting; a split committed by recording the new tablet in the table of locations; 100 to 200 MB |
+ | Apache Cassandra documentation, [Dynamo](https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html) | partial read: the three parts on consistent hashing, the token ring and multiple tokens per node | The name vnode; a new machine taking roughly equal data from the others. It also says that under modulo, adding a node may invalidate almost all mappings, which our arithmetic works out |
+ | MongoDB manual, [Hashed Sharding](https://www.mongodb.com/docs/manual/core/hashed-sharding/), shown as 9.0 | partial read: from the top through the comparison of hashed and ranged sharding | Hashed keys recommended for fields that only grow; range queries more likely sent to all shards; the name shard |
+ | MongoDB manual, [Data Partitioning with Chunks](https://www.mongodb.com/docs/manual/core/sharding-data-partitioning/), shown as 9.0 | full text read | The 128 MB default |
+-| MongoDB manual, [Sharded Cluster Balancer](https://www.mongodb.com/docs/manual/core/sharding-balancer-administration/), shown as 9.0 | partial read: the introduction, the first point of the internals, the migration thresholds | The background balancer migrating data one range at a time, from the shard with the most data towards the one with the least |
++| MongoDB manual, [Sharded Cluster Balancer](https://www.mongodb.com/docs/manual/core/sharding-balancer-administration/), shown as 9.0 | partial read: the introduction, the first point of the internals, the migration thresholds, and the part on adding and removing shards (that part read by the fact checker) | The background balancer migrating data one range at a time, to even out the shards; a new shard having no data |
+ | MongoDB manual, [Router (mongos)](https://www.mongodb.com/docs/manual/core/sharded-cluster-query-router/), shown as 9.0 | partial read: the routing paragraphs | The router caching the map from the configuration servers |
+ | Redis, [Cluster specification](https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/) | partial read: the parts on roles, key distribution, hash tags, the two redirections and live reconfiguration | 16384 slots; the slot as a function of the key; `MOVED` and the retry; `MOVED` again after a change; adding a machine as moving slots; multi-key commands only within one slot |
+ | The Vitess Authors, [Vindexes](https://vitess.io/docs/24.0/reference/features/vindexes/), v24.0 | partial read: from the mapping of column values through the lookup types | The separate lookup table, its extra write and its rows on other shards; two-phase commit named |
+@@ -412,10 +410,10 @@ are those the sites served in December 2026.
+   fail alone, that a change across partitions should be treated as
+   restricted or costly, that one change then writes to two shards, and
+   that the key was chosen for the queries you had.
+-- The sentences that a split by itself sends nothing to another machine,
+-  and that a new machine starts empty so whole ranges go to it. Bigtable's
+-  paper says a split is recorded in its table of locations; MongoDB's
+-  manual says data is migrated a range at a time.
++- That the machine count is not in the rule, that a split alone sends nothing
++  elsewhere, and that whole ranges go to a new machine. Bigtable's paper: a split
++  goes in its table of locations. MongoDB's: a new shard has no data; data moves a
++  range at a time.
+ - The 2,048 ranges in a tebibyte, and the 4 hours 51 minutes. The divisions of 480 are written out by us; Notion states
+   the 15 and the 5.
+ - Reading 0.0997 and 0.0316 as about 10% and about 3%, and the customer
