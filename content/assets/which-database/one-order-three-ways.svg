@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 438" role="img" aria-labelledby="t d">
+  <title id="t">One order stored three ways</title>
+  <desc id="d">The same order, number 1001 from Ada for tea and a cup, stored three ways. A relational database splits it into rows in two tables linked by the order number. A document database keeps it as one nested record. A key-value store keeps it as a sealed value under the key order:1001, and does not look inside.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .mono { font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace; font-size: 13px; }
+    .h { font-size: 15px; font-weight: 700; }
+    .note { font-size: 13px; fill: #5B6268; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .grid { stroke: #1B1F23; stroke-width: 1; }
+    .rule { stroke: #DAD5CB; stroke-width: 1; }
+    .link { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .dot { fill: #1F6FB2; }
+    .sealed { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .b { font-weight: 700; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .box, .sealed { fill: #1C2024; stroke: #ECE9E3; }
+      .grid, .line { stroke: #ECE9E3; }
+      .rule { stroke: #343A40; }
+      .link { stroke: #5AA5E6; }
+      .dot { fill: #5AA5E6; }
+      .head { fill: #ECE9E3; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- 1. relational: two tables linked by the order number -->
+  <text class="h" x="6" y="20">Relational: rows in tables</text>
+  <text class="note" x="6" y="46">orders table</text>
+  <rect class="box" x="6" y="54" width="142" height="56" rx="4"/>
+  <line class="grid" x1="6" y1="82" x2="148" y2="82"/>
+  <line class="grid" x1="62" y1="54" x2="62" y2="110"/>
+  <text class="b" x="14" y="73">order</text>
+  <text class="b" x="70" y="73">customer</text>
+  <text x="14" y="101">1001</text>
+  <text x="70" y="101">Ada</text>
+
+  <text class="note" x="212" y="46">items table</text>
+  <rect class="box" x="212" y="54" width="142" height="84" rx="4"/>
+  <line class="grid" x1="212" y1="82" x2="354" y2="82"/>
+  <line class="grid" x1="212" y1="110" x2="354" y2="110"/>
+  <line class="grid" x1="268" y1="54" x2="268" y2="138"/>
+  <text class="b" x="220" y="73">order</text>
+  <text class="b" x="276" y="73">item</text>
+  <text x="220" y="101">1001</text>
+  <text x="276" y="101">tea</text>
+  <text x="220" y="129">1001</text>
+  <text x="276" y="129">cup</text>
+
+  <!-- the link: same order number in both tables -->
+  <path class="link" d="M148 96H212"/>
+  <path class="link" d="M180 96V124H212"/>
+  <circle class="dot" cx="148" cy="96" r="4"/>
+  <circle class="dot" cx="212" cy="96" r="4"/>
+  <circle class="dot" cx="212" cy="124" r="4"/>
+  <text class="note" x="6" y="160">Rows are linked by the order number.</text>
+
+  <line class="rule" x1="6" y1="176" x2="354" y2="176"/>
+
+  <!-- 2. document: one nested record -->
+  <text class="h" x="6" y="204">Document: one nested record</text>
+  <rect class="box" x="6" y="216" width="348" height="88" rx="4"/>
+  <text class="mono" x="16" y="240">{ order: 1001,</text>
+  <text class="mono" x="32" y="262">customer: "Ada",</text>
+  <text class="mono" x="32" y="284">items: ["tea", "cup"] }</text>
+
+  <line class="rule" x1="6" y1="322" x2="354" y2="322"/>
+
+  <!-- 3. key-value: a key pointing at a sealed value -->
+  <text class="h" x="6" y="350">Key-value: a key and a sealed value</text>
+  <rect class="box" x="6" y="364" width="112" height="62" rx="4"/>
+  <text class="note" x="16" y="386">key</text>
+  <text class="mono" x="16" y="410">order:1001</text>
+  <path class="line" d="M118 395H152" marker-end="url(#a)"/>
+  <rect class="sealed" x="154" y="364" width="200" height="62" rx="4"/>
+  <text x="166" y="390">value: the database</text>
+  <text x="166" y="410">does not look inside</text>
+</svg>
