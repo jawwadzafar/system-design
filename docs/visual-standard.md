@@ -42,6 +42,22 @@ Raster images are not used. If one would help, record the need in
   the chart is printed on it, and its numbers are given in the text or a small
   table beside it.
 
+### What the exemplar taught us
+
+Rendering the first page at 390px showed two things Mermaid does badly on a
+phone, and they are now rules:
+
+- **A flow with side exits becomes a hand-written SVG.** A Mermaid decision
+  flow with "no" branches grows wide, and is then scaled down until its text
+  is about 10px. The exemplar's three-question diagram is SVG for this reason.
+- **No diamonds.** A question goes in a rounded box. Diamonds waste most of
+  their area and shrink the text.
+- **No criss-crossing arrows.** If three boxes need five arrows, redraw it as
+  a single path from top to bottom.
+
+Mermaid remains right for a single top-to-bottom path with at most one fork,
+and for a loop.
+
 ## Colour roles
 
 From [branding.md](branding.md). Use the role, never a raw colour chosen for

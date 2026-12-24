@@ -28,9 +28,9 @@ things are, and can jump.
 | # | Section | Job | Budget |
 |---|---|---|---|
 | 0 | **Title** | The decision as a question a reader would ask | Under 60 characters |
-| 1 | **The short answer** | The verdict, and the condition that flips it | Under 90 words |
+| 1 | **The short answer** | The verdict, and the condition that flips it | Under 100 words |
 | 2 | **Before you read** | Up to three prerequisite links, each with the one fact needed | Under 60 words |
-| 3 | **In plain words** | What the thing is and why it exists, from everyday terms to the real name. One small diagram | 200 to 300 words |
+| 3 | **In plain words** | What the thing is and why it exists, from everyday terms to the real name. One small diagram | 150 to 300 words |
 | 4 | **When to choose what** | The options and the situation each fits. A table or decision flow | 300 to 400 words |
 | 5 | **What it costs** | The trade-offs you take on by choosing | 150 to 250 words |
 | 6 | **Rough numbers** | Orders of magnitude and the arithmetic that drives the decision | 150 to 250 words |
@@ -66,7 +66,7 @@ last_reviewed: 2026-12-24
 
 ## The short answer
 
-The most important 90 words on the page. It must contain:
+The most important hundred words on the page. It must contain:
 
 1. **The verdict**, as advice: "Not yet", "Yes, when", "Prefer X unless".
 2. **The default**, the option to pick when in doubt.
