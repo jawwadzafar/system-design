@@ -127,7 +127,7 @@ PostgreSQL's documentation says a column of JSON (JavaScript Object
 Notation, a text format for nested records) can be used beside ordinary
 columns in one application. The Guardian newspaper reports doing this in
 2018: it moved its publishing tool from MongoDB to Postgres and kept each
-document in a JSON column, so the shape of its data barely changed.
+document in a JSON column, to keep its data model nearly unchanged.
 
 ### Other kinds
 
@@ -242,8 +242,7 @@ before you depend on it.
 The Guardian managed its own MongoDB cluster (a group of database
 machines). By its 2018 account it had two outages from database problems, each stopping publication for at least an
 hour, and spent at least two months of engineering time a year managing
-the database. Its stated reasons for leaving were about running the
-database, not about documents.
+the database. Its stated reasons for leaving were upkeep work and fees, not documents.
 
 *Defence:* if nobody on the team wants to run a database, favour a
 **managed service**, where the provider runs it for you. The Guardian
@@ -261,14 +260,10 @@ gained a JSON type in 2016, and by the end of the 2010s almost every
 non-relational system had added a SQL-like language. That leaves the third
 as the real difference, in our reading.
 
-**Some migrations change engine, not kind.** The engine is the software
-underneath. Of the six published moves we read, two kept a relational or
-Cassandra-style engine. Uber's 2016 account of leaving Postgres gives an
-example: on a table with twelve indexes, an update to one indexed field
-must reach all twelve. It also reports upgrades that took many hours.
-Uber's answer was its own layer on MySQL, another relational database.
-Discord's 2022 move from Cassandra to ScyllaDB, a Cassandra-compatible
-database, kept the same model too.
+**A migration can change engine, not kind.** The engine is the software
+underneath. Of the five published moves we read, one changed only the
+engine: Discord's 2022 move from Cassandra to ScyllaDB, a
+Cassandra-compatible database, kept the same model.
 
 **The default is disputed, mildly.** Fowler wrote in 2011 that a new
 strategic application should no longer assume a relational store. He also
@@ -315,7 +310,7 @@ kept, if that is safe, and make the code skip empty ranges.
   minutes). Choosing from written requirements, then being surprised.
   [Read](https://discord.com/blog/how-discord-stores-billions-of-messages)
 - **The Guardian, "Bye bye Mongo, Hello Postgres"** (about 20 minutes). A
-  migration at ordinary scale, with the outages it caused.
+  migration at ordinary scale, and the outages around it.
   [Read](https://www.theguardian.com/info/2018/nov/30/bye-bye-mongo-hello-postgres)
 - **Dan McKinley, "Choose Boring Technology"** (about 10 minutes). Why
   every extra database has a price.
@@ -339,11 +334,10 @@ video and read no book for this page.
 |---|---|---|
 | DeCandia and others, [Dynamo: Amazon's Highly Available Key-value Store](https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html), SOSP 2007 | partial read: abstract, section 1, section 2 to the start of 2.2 | Why Amazon left relational databases for some services; no operation across items |
 | Stonebraker and Pavlo, [What Goes Around Comes Around... And Around...](https://sigmodrecord.org/publications/sigmodRecord/2406/pdfs/04_Surveys_Stonebraker.pdf), SIGMOD Record, 2024 | partial read: abstract, sections 2.2, 2.3 and 2.5, the discussions in 2.4 and 2.8, part of the closing comments. Read by research from a university course copy; the same passages were confirmed in the SIGMOD Record's own copy by the fact checker, round 1, who also read section 3.4 | What a key-value store offers and leaves to your code; relational standing in for the others; search engines and transactions; graphs as tables; convergence; advances in relational systems |
-| Elhemali and others, [Amazon DynamoDB: A Scalable, Predictably Performant, and Fully Managed NoSQL Database Service](https://www.usenix.org/system/files/atc22-elhemali.pdf), USENIX ATC 2022 | partial read: abstract, start of section 1, section 2 | Amazon's move from Dynamo to DynamoDB, counted among the six moves; Dynamo coming before DynamoDB; Amazon engineers preferring managed services |
+| Elhemali and others, [Amazon DynamoDB: A Scalable, Predictably Performant, and Fully Managed NoSQL Database Service](https://www.usenix.org/system/files/atc22-elhemali.pdf), USENIX ATC 2022 | partial read: abstract, start of section 1, section 2 | Amazon's move from Dynamo to DynamoDB, counted among the five moves; Dynamo coming before DynamoDB; Amazon engineers preferring managed services |
 | Discord, [How Discord Stores Billions of Messages](https://discord.com/blog/how-discord-stores-billions-of-messages), 2017 | full text read; images not seen | Writing down patterns first; MongoDB at 100 million messages; Cassandra as a "KKV store" with copies on several machines; 120 million messages a day; the edit and delete collision; the tombstone incident |
 | Discord, [How Discord Stores Trillions of Messages](https://discord.com/blog/how-discord-stores-trillions-of-messages), 2023 | full text read; images not seen | The move to ScyllaDB, a Cassandra-compatible database |
-| The Guardian, [Bye bye Mongo, Hello Postgres](https://www.theguardian.com/info/2018/nov/30/bye-bye-mongo-hello-postgres), 2018 | full text read by research; the site refused the fact checker's request, so these claims rest on the research read alone and were not re-checked | The move to Postgres with a JSON column; managing its own cluster; two outages; time spent managing the database; reasons for leaving; 2.3 million items and a few hundred users; the managed service |
-| Uber, [Why Uber Engineering Switched from Postgres to MySQL](https://www.uber.com/blog/postgres-to-mysql-migration/), 2016 | partial read: introduction, the write amplification passage, the ends of the corruption and upgrade passages, the conclusion | The twelve-index example; slow upgrades; the move to its own layer on MySQL |
+| The Guardian, [Bye bye Mongo, Hello Postgres](https://www.theguardian.com/info/2018/nov/30/bye-bye-mongo-hello-postgres), 2018 | full text read by research and, after one refused attempt in round 1, by the fact checker in round 2 | The move to Postgres with a JSON column; managing its own cluster; two outages; time spent managing the database; reasons for leaving; 2.3 million items and a few hundred users; the managed service |
 | Martin Fowler, [Polyglot Persistence](https://martinfowler.com/bliki/PolyglotPersistence.html), 2011 | full text read; diagram not seen | The cost of each extra store; the case against assuming relational; his guess that most projects stay relational |
 | Dan McKinley, [Choose Boring Technology](https://mcfunley.com/choose-boring-technology), 2015 | full text read | Boring technology and known failures; the question to ask before adding a store; long-run cost |
 | PostgreSQL documentation, [PostgreSQL Limits](https://www.postgresql.org/docs/current/limits.html) | full text read | The 1 GB field limit |
@@ -376,13 +370,13 @@ video and read no book for this page.
 - The advice to favour a managed service. The Guardian and Amazon report
   their own preference for one; the general advice is ours.
 - In "Going deeper": the three choices hidden in one, the reading that the
-  third is the real difference, the count of two moves in six, that
+  third is the real difference, the count of one move in five, that
   Amazon's 2007 claim looks dated, and "set safety options yourself".
 - The numbered sequence of the edit and delete collision is our ordering
   of what Discord describes.
 
 **Left out because we could not verify it:** any speed comparison between
-kinds, anything about time-series databases, and the cause of a data
-corruption bug that Uber's article describes in a passage we did not read.
+kinds, anything about time-series databases, and Uber's published account
+of moving from Postgres to MySQL, whose site refuses plain requests.
 The research notes and review reports for this page are kept in the project
 repository.
