@@ -2,12 +2,16 @@
 title: "How should a call fail? Timeouts, retries and backoff"
 slug: timeouts-and-retries
 type: decision
-area: failure
+stage: strategies
+learned:
+  - "Give every call to another machine a time limit, and choose the limit."
+  - "Decide when a retry helps, and wait a growing, partly random time between attempts."
+  - "Explain how retries can make an overload worse, and cap them."
 summary: "Put a time limit on every call to another machine, retry only failures that could pass on a second try and requests that are safe to repeat, make at most three attempts with a growing random wait, and cap how much of your traffic may be retries."
 minutes: 11
-status: in-review
-fact_check: pending
-comprehension: pending
+status: published
+fact_check: pass          # round 1, 2026-12-24, reviews/timeouts-and-retries/fact-check-1.md
+comprehension: pass       # round 1, 2026-12-24, reviews/timeouts-and-retries/comprehension-1.md
 last_reviewed: 2026-12-24
 ---
 
@@ -19,26 +23,24 @@ last_reviewed: 2026-12-24
 Without a limit, one slow service ties up everything that waits on it.
 
 When a call fails, try again only if the failure could be temporary and the
-request is safe to repeat. Make at most three attempts, in one place in your
-system, waiting a longer, partly random time before each.
+request is safe to repeat. Make at most three attempts, in only one of the
+programs a request passes through, waiting a longer, partly random time
+before each.
 
-The advice flips when the other side has more work than it can handle: extra
-attempts then add to the problem. So also cap the share of your traffic that
-may be retries.
+The advice flips when the other side is overloaded: extra attempts add to
+the problem. So also cap the share of your traffic that may be retries.
 
 ## Before you read
 
-- You know what a client, a server and a request are.
 - Optional: counting requests a second, and why the busiest moment matters,
   is in [How big is it? Estimating load](estimate-load.md)
-- Making a request safe to send twice is its own decision. That page, on
-  idempotency, is not published yet.
+- Making a request safe to send twice is its own decision:
+  [How do you make a retry safe?](idempotency.md)
 
 ## In plain words
 
-You ring a shop to ask whether something is in stock. Nobody picks up. You
-now have three choices to make: how long to let it ring, whether to ring
-again, and how soon.
+You ring a shop and nobody picks up. You have three choices to make: how
+long to let it ring, whether to ring again, and how soon.
 
 A program that calls another machine over a network makes the same three
 choices. Such a call can fail in ways a call inside one program cannot: the
@@ -59,17 +61,15 @@ waiting, the calling program itself runs out.
 
 The catch: every retry is extra work for the machine being called. The work
 arriving at a machine is its **load**, and a machine with more load than it
-can handle is **overloaded**. Retrying against an overloaded machine adds
-load at the worst moment. The rest of this page is about keeping the benefit
-of retries without that harm.
+can handle is **overloaded**. Retrying against it adds load at the worst
+moment.
 
 ## When to choose what
 
 ### A time limit on every call
 
 Set a timeout on every call that leaves your program. Do not rely on a
-default: gRPC, a toolkit for calls between services, sets no time limit
-unless you ask for one.
+default: gRPC, a toolkit for calls between services, sets none unless asked.
 
 To choose the value, measure how long the call takes when all is well. The
 time a call takes is its **latency**. Then decide how many healthy calls you
@@ -81,17 +81,21 @@ the internet need extra time added.
 
 Then compare that value with how long the person at the top will wait. In a
 2025 conference talk, the author Sam Newman advises letting the user's
-patience win over a more generous technical limit. He also advises keeping
-timeouts in configuration, so you can change them without releasing new code.
+patience win over a more generous technical limit. That patience has to
+cover the whole call: every attempt and the waits between them, not one
+attempt. He also advises keeping timeouts in configuration, so you can
+change them without releasing new code.
 
 ### Three questions before a retry
 
-1. **Could a second try succeed?** A brief fault, or one bad server among
-   many, yes. A request that is itself wrong, no: it will fail the same way.
+1. **Could a second try succeed?** Yes for a timeout, a brief fault, or one
+   bad server among many. No for a permanent error or a malformed request:
+   it will fail the same way. In HTTP, the usual guide is that a server
+   error may pass later and a client error will not pass unchanged.
 2. **Is the request safe to repeat?** A timeout does not mean the work was
    not done. Reading data is usually safe to repeat. Creating something, or
    taking a payment, is not, unless the server is built to recognise a
-   repeat.
+   repeat. Until it is, do not retry a write: return the error.
 3. **Are tries and retry budget left?** Both are explained next.
 
 If any answer is no, return the error to whoever called you.
@@ -102,16 +106,24 @@ If any answer is no, return the error to whoever called you.
 
 - **At most three attempts.** Google's book *Site Reliability Engineering*
   describes a limit of three attempts for each request at Google.
-- **Back off, with a ceiling.** Double the wait limit after each failure, up
-  to a maximum.
+- **Back off, with a ceiling.** Keep a wait limit. Double it after each
+  failure, up to a maximum.
 - **Add jitter.** Sleep for a random time between zero and the current wait
   limit.
-- **Retry in one place.** A request often passes through several programs,
+- **Retry in one layer.** A request often passes through several programs,
   each calling the next. We call each one a layer. If every layer retries,
-  the attempts multiply, as "Rough numbers" shows.
-- **Keep a retry budget.** Count your retries as a share of all your
-  requests, and stop retrying above a set share. Google's book uses 10%.
-- **Listen to the server.** If it says it is overloaded, do not retry.
+  the attempts multiply, as "Rough numbers" shows. Sources differ on which
+  layer. Our default: the layer that made
+  the failing call retries, and every layer above passes the error up.
+- **Keep a retry budget.** Cap retries as a share of your requests. Google's
+  book uses 10%, counted by each client. One way to build it is a **token
+  bucket**, as described by Marc Brooker, an AWS engineer: a counter with a
+  maximum, held in each process. Each success adds 0.1, each retry takes 1,
+  and with less than 1 left there is no retry. Ten successes pay for one
+  retry.
+- **Listen to the server.** Google's book has an overloaded server return
+  a distinct error status that means "overloaded, do not retry". Agree one
+  with the services you call, and treat it as not retryable.
 
 Together:
 
@@ -119,10 +131,12 @@ Together:
 limit = base              # say 100 ms
 for attempt in 1, 2, 3:
   r = send(request, timeout)
-  if r is ok: return r
+  if r is ok:
+    bucket.add(0.1)       # up to its maximum
+    return r
   if not retryable(r): return r
   if attempt == 3: return r
-  if not budget.allows(): return r
+  if not bucket.take(1): return r
   sleep(random(0, limit))
   limit = min(cap, limit * 2)
 ```
@@ -138,19 +152,16 @@ article's text.
   often.
 - **Extra load, at the worst time.** Retries are most numerous when the
   server is failing. Amazon's guidance calls retries selfish: the caller
-  spends more of the server's time to improve its own chances.
+  uses more of the server's time to improve its own chances.
 - **Repeated work.** A request that timed out may still be running on the
-  server. A retry can make it happen twice, so every retried request must be
-  safe to repeat.
+  server, so a retry can do the work twice.
 - **Slower failures.** Three attempts with waits between them take longer to
   fail than one. Suppose a 1 second timeout and waits of up to 100 ms and
   200 ms: the caller can wait 3 × 1 + 0.1 + 0.2 = 3.3 seconds before it
   reports an error.
 - **Hidden trouble.** A retry that succeeds hides the first failure. Count
-  retries and put them on a graph. Google's book warns that a rising retry
-  rate is easily read as a symptom when it is part of the cause.
-- **More settings.** Timeout, attempts, waits and budget must each match
-  how the call behaves.
+  retries and put them on a graph. Google's book warns that a retry-rate graph can be read as a symptom when it is part of
+  the cause.
 
 ## Rough numbers
 
@@ -165,10 +176,9 @@ One layer sends 3 calls. Two layers send 3 × 3 = 9. Three layers send
 
 Amazon's guidance works the five-layer case and reaches the same 243.
 
-**A budget bounds it.** Google's book gives the arithmetic. With three
+**A budget bounds it.** Google's book: with three
 attempts and no budget, a failing server can receive almost 3 times its
-normal traffic. With retries capped at 10% of requests, the worst case is
-about 1.1 times.
+normal traffic. With retries capped at 10% of requests, growth falls to about 1.1 times.
 
 **A long timeout spreads a small fault.** The same book works an example:
 1,000 requests a second, each taking 0.1 seconds, on servers that can
@@ -187,20 +197,20 @@ outage.
 ### A brief fault becomes a long outage
 
 A server slows down. Calls time out and are retried. The retries add load,
-so more calls time out. The fault that started it can end and the loop
-continues.
+so more calls time out. The first fault can end and the loop continues.
 
 A 2021 research paper, "Metastable Failures in Distributed Systems", gives
 an idealised example. A database is fast below 300 queries a second. The
-application sends 280 and retries once on a timeout. A 10 second network
-fault causes a surge, every query times out and is retried, and the database
-sees 2 × 280 = 560. It never recovers, though the fault is gone.
+application sends 280 and retries once on a timeout. During a 10 second
+network fault every query times out and is retried, so the database sees
+2 × 280 = 560. That is above 300, so queries stay slow and keep being
+retried. It stays stuck, though the fault is gone.
 
 Square, a payments company, reported this in 2017. Code in its sign-in
-service retried a failed database operation up to 500 times with no wait
-between tries. Merchants could not use the service for almost two hours.
-Restarting the sign-in service did not help. Recovery came with a change
-that let engineers turn the retries down.
+service retried a failed database operation up to 500 times with no backoff
+between tries. Merchants could not use Square for almost two hours.
+Restarting that service did not help. Recovery came with a change that let
+engineers turn the retries down.
 
 *Defence:* few attempts, backoff, and a retry budget. To recover, cut the
 load sharply or stop the retries.
@@ -209,8 +219,7 @@ load sharply or stop the retries.
 
 Callers that failed together and wait the same time return together.
 
-Cloudflare, a company that runs a large network for websites, described
-this in 2025. A bug made its dashboard call an internal service many times
+Cloudflare, a network company, described this in 2025. A bug made its dashboard call an internal service many times
 a page instead of once, retries included, and the service was overwhelmed.
 When the service restarted, every open dashboard signed in again at the
 same moment and made it unstable again.
@@ -231,31 +240,28 @@ be down.
 ### A short timeout cuts off healthy calls
 
 A small rise in latency can then make every call time out and retry. Amazon's
-guidance describes a timeout of about 20 ms that fired after each release:
+guidance describes a timeout of about 20 ms that hit a few calls after each release:
 the timer included opening a new secure connection, which took longer.
 
 *Defence:* measure before choosing, and check what the timer covers.
 
 ## Going deeper
 
-For readers with more experience.
-
 **Pass the time limit down.** If each layer invents its own timeout, lower
 layers keep working on requests the top caller has abandoned. Google's book
 describes **deadline propagation**: set one deadline at the top and send
 what remains with every call. In its example the top allows 30 seconds and
 uses 7, so the next server gets 23. That one uses 4, so the next gets 19.
-gRPC's documentation says this is on by default in Java and Go and must be
-switched on in C++. The server's own code still has to stop work it started.
+gRPC's documentation says this is on by default in Java and Go, not in
+C++. The server's own code still has to stop work it started.
 
 **Backoff is not a retry policy.** Google's book says to always use
 randomised exponential backoff. Marc Brooker, an AWS engineer, argued in
 2022 that backoff spreads out a short spike but, with a large population of
 independent callers, only delays work in a long overload. New callers have
-not heard the bad news. What limits total work is a cap on retries.
+not heard the bad news. What limits retry work is a cap on retries.
 
-**Token buckets.** One way to build the budget: each success adds a fraction
-of a token to a bucket, and each retry spends a whole one. AWS documents a
+**Token buckets in practice.** AWS documents a
 standard retry mode for its client libraries, opt-in when we read it in
 December 2026: three attempts, full jitter, waits capped at 20 seconds, and
 a bucket of 500 tokens. The weakness is that each client sees only its own
@@ -265,14 +271,14 @@ clients made the bucket drain too slowly.
 **Circuit breakers divide people.** A circuit breaker counts failures and,
 past a threshold, fails calls at once without sending them, testing again
 later. The software author Martin Fowler and Microsoft's documentation
-present it as a defence against failures that spread. Amazon's guidance says breakers add a second
-mode of behaviour that is hard to test and can slow recovery. Brooker's
+present it as a defence against failures that spread. Amazon's guidance
+says breakers add a second mode of behaviour that is hard to test and can slow recovery. Brooker's
 objection: real services often fail in part, and a breaker that opens then
 fails the requests that would have worked.
 
 **Which layer retries.** Amazon says one point in the stack. Google says
 the layer directly above the one that refused. Microsoft says the lower task
-should fail fast and let the higher one decide. All agree: not every layer.
+fails fast and the higher one decides.
 
 ## Check yourself
 
@@ -286,20 +292,20 @@ growing random wait, and never beyond your retry budget.
 </details>
 
 <details>
-<summary>2. Your web server calls a payment service, which calls a bank. Both callers retry three times. What would you change?</summary>
+<summary>2. Your web server calls a payment service, which calls a bank. Both make three attempts. What would you change?</summary>
 
-Retry in one layer only, since two layers of three attempts send up to
-3 × 3 = 9 calls to the bank. And check that a repeated payment request is
-safe, because a timeout does not mean the payment was not taken.
+Retry in one layer only: two layers of three attempts send up to
+3 × 3 = 9 calls to the bank. And check that a repeated payment is safe,
+because a timeout does not mean the payment was not taken.
 
 </details>
 
 <details>
-<summary>3. A database had a 10 second network fault an hour ago. It is still overloaded, and its callers show a high retry rate. What is happening?</summary>
+<summary>3. A database had a 10 second network fault an hour ago. It is still overloaded, and callers show a high retry rate. Why?</summary>
 
-The retry loop. Timeouts cause retries, retries add load, and the load
-causes more timeouts, so the overload outlasts the fault. Stop or cap the
-retries, or cut the load sharply, until the database catches up.
+The retry loop. Timeouts cause retries, retries add load, and load causes
+more timeouts, so the overload outlasts the fault. Stop the retries or cut
+the load sharply.
 
 </details>
 
@@ -309,17 +315,16 @@ retries, or cut the load sharply, until the database catches up.
   (about 10 minutes). The best single article on this decision.
   [Read](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)
 - **Google, *Site Reliability Engineering*, chapter 22**, the sections
-  "Retries" and "Latency and Deadlines" (about 15 minutes). The retry loop
-  and deadlines, with worked numbers.
+  "Retries" and "Latency and Deadlines" (about 15 minutes). Worked numbers.
   [Read](https://sre.google/sre-book/addressing-cascading-failures/)
 - **Square, "Incident Summary: 2017-03-16"** (a short read). A retry loop in
-  a real system, hour by hour.
+  a real system.
   [Read](https://developer.squareup.com/blog/incident-summary-2017-03-16/)
 - **Marc Brooker, "What is Backoff For?"** (about 5 minutes). What backoff
-  cannot do. We read most of it and did not see its charts.
+  cannot do. We did not see its charts.
   [Read](https://brooker.co.za/blog/2022/08/11/backoff.html)
 - **Sam Newman, "Timeouts, Retries and Idempotency In Distributed Systems"**
-  (talk, about 51 minutes). A plain walk through the whole subject. We read the
+  (talk, about 51 minutes). The whole subject in plain terms. We read the
   transcript and did not watch the video.
   [Watch or read](https://www.infoq.com/presentations/distributed-systems-resiliency/)
 
@@ -334,14 +339,14 @@ from a chart. We did not watch any video.
 | Source | Access | Used for |
 |---|---|---|
 | Amazon Builders' Library, [Timeouts, retries, and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/), 2019 | full text read | What a waiting caller holds; partial and brief failures; choosing a timeout from measured latency, and the limits of that method; retries as selfish; a timeout does not mean the work was not done; the five-layer example (243); retry at one point; capped backoff; the 20 ms timeout story; the reservation about circuit breakers |
-| Google, *Site Reliability Engineering*, [Handling Overload](https://sre.google/sre-book/handling-overload/), 2016 | full text read | Up to three attempts for each request; the 10% retry budget; the 3 times and 1.1 times figures; the layer above retries; "overloaded, do not retry" |
-| Google, *Site Reliability Engineering*, [Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/), 2016 | partial read: the sections "Retries" and "Latency and Deadlines" | The retry loop and how to recover; do not retry requests that cannot succeed; the retry-rate graph warning; the 5% and 100 second example; failing at once; deadline propagation and the 30, 23, 19 example; randomised exponential backoff |
+| Google, *Site Reliability Engineering*, [Handling Overload](https://sre.google/sre-book/handling-overload/) (no publication date on the page; its footer carries a 2017 copyright line) | full text read | Up to three attempts for each request; the 10% retry budget; the 3 times and 1.1 times figures; the layer above retries; "overloaded, do not retry" |
+| Google, *Site Reliability Engineering*, [Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/) (no publication date on the page; its footer carries a 2017 copyright line) | partial read: the sections "Retries" and "Latency and Deadlines" | The retry loop and how to recover; listen to the server (a specific status when overloaded); do not retry requests that cannot succeed; the retry-rate graph warning; the 5% and 100 second example; server errors and client errors; failing at once; deadline propagation and the 30, 23, 19 example; randomised exponential backoff |
 | gRPC, [Deadlines](https://grpc.io/docs/guides/deadlines/), documentation read in December 2026 | full text read | No time limit by default; propagation by language; the server must stop its own work |
 | Bronson and others, [Metastable Failures in Distributed Systems](https://sigops.org/s/conferences/hotos/2021/papers/hotos21-s11-bronson.pdf), HotOS 2021 | partial read: the request-retries case study and the passages on handling metastability | The 280, 300 and 560 example |
 | Marc Brooker, [Exponential Backoff And Jitter](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/), AWS Architecture Blog, 2015 | full text read; charts and printed formulas not seen | That jitter spreads retries out; the article that links to the simulator |
-| AWS, [backoff_simulator.py](https://raw.githubusercontent.com/aws-samples/aws-arch-backoff-simulator/master/src/backoff_simulator.py), the simulator linked from the article above | partial read: the first 90 of 159 lines, with all five backoff classes | The full jitter formula in the pseudocode |
-| Marc Brooker, [What is Backoff For?](https://brooker.co.za/blog/2022/08/11/backoff.html), 2022 | partial read: all but the last footnote; charts not seen | What backoff does and does not do |
-| Marc Brooker, [Fixing retries with token buckets and circuit breakers](https://brooker.co.za/blog/2022/02/28/retries.html), 2022 | full text read; charts not seen | How a retry token bucket works; the weakness with many clients |
+| AWS, [backoff_simulator.py](https://raw.githubusercontent.com/aws-samples/aws-arch-backoff-simulator/master/src/backoff_simulator.py), the simulator linked from the article above | full text read (the fact checker read the remainder on 2026-12-24) | The full jitter formula in the pseudocode |
+| Marc Brooker, [What is Backoff For?](https://brooker.co.za/blog/2022/08/11/backoff.html), 2022 | full text read (the fact checker read the remainder on 2026-12-24); charts not seen | What backoff does and does not do |
+| Marc Brooker, [Fixing retries with token buckets and circuit breakers](https://brooker.co.za/blog/2022/02/28/retries.html), 2022 | full text read; charts not seen | How a retry token bucket works (0.1 added for each success, 1 taken for each retry); the weakness with many clients |
 | Marc Brooker, [Will circuit breakers solve my problems?](https://brooker.co.za/blog/2022/02/16/circuit-breakers.html), 2022 | full text read | The partial-failure objection to circuit breakers |
 | AWS, [SDKs and Tools reference: Retry behavior](https://docs.aws.amazon.com/sdkref/latest/guide/feature-retry-behavior.html), documentation read in December 2026 | partial read: retry modes, settings, backoff formula, the retry quota section up to "When does the quota block retries" | The opt-in standard retry mode: three attempts, full jitter, 20 second cap, 500 tokens |
 | Martin Fowler, [CircuitBreaker](https://martinfowler.com/bliki/CircuitBreaker.html), 2014 | partial read: the opening explanation and the two examples | What a circuit breaker is and is for |
@@ -363,6 +368,11 @@ from a chart. We did not watch any video.
   own practice; applying it to any system is our judgement.
 - The pseudocode. Its jitter line follows the simulator code; the rest is
   our assembly of the advice above.
+- "Do not retry a write" until the server can recognise a repeat, "the
+  layer that made the failing call retries" as a default, "ten successes
+  pay for one retry", and that the user's patience must cover every attempt
+  and wait. Newman ties the number of retries to how long the user will
+  wait; the rest is our reasoning.
 - The 3.3 second example under "What it costs", with made-up inputs.
 - "Count retries and put them on a graph", drawn from the book's warning.
 - "Almost two hours" for Square: the report gives 10:02 to 11:55, which is
