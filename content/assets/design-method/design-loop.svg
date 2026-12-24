@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 540" role="img" aria-labelledby="t d">
+  <title id="t">The design method as a loop</title>
+  <desc id="d">The method is a loop. Frame the problem, estimate its size, and sketch the simplest design on one machine. Compare the numbers with the limits and ask what breaks first. If something breaks, change one thing and compare again. If nothing breaks, leave the loop: examine failure, operation and cost, then record what you decided and what you rejected.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .key { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 2.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .loop { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .loophead { fill: #1F6FB2; }
+    .b { font-weight: 700; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .key { fill: #1C2024; stroke: #5AA5E6; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+      .loop { stroke: #5AA5E6; }
+      .loophead { fill: #5AA5E6; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+    <marker id="r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path class="loophead" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- 1: frame -->
+  <rect class="box" x="50" y="6" width="250" height="40" rx="8"/>
+  <text x="62" y="31">Frame the problem</text>
+  <path class="line" d="M175 46V64" marker-end="url(#a)"/>
+
+  <!-- 2: estimate -->
+  <rect class="box" x="50" y="66" width="250" height="40" rx="8"/>
+  <text x="62" y="91">Estimate its size</text>
+  <path class="line" d="M175 106V124" marker-end="url(#a)"/>
+
+  <!-- 3: simplest design -->
+  <rect class="box" x="50" y="126" width="250" height="56" rx="8"/>
+  <text x="62" y="149">Sketch the simplest design:</text>
+  <text x="62" y="168">everything on one machine</text>
+  <path class="line" d="M175 182V200" marker-end="url(#a)"/>
+
+  <!-- 4: compare, the heart of the loop -->
+  <rect class="key" x="50" y="202" width="250" height="56" rx="8"/>
+  <text x="62" y="225">Compare numbers with limits</text>
+  <text class="b" x="62" y="244">What breaks first?</text>
+
+  <!-- something breaks: down to the change -->
+  <path class="line" d="M190 258V306" marker-end="url(#a)"/>
+  <text class="b" x="198" y="279">something</text>
+  <text class="b" x="198" y="296">breaks</text>
+
+  <!-- 5: change one thing -->
+  <rect class="box" x="50" y="308" width="250" height="56" rx="8"/>
+  <text x="62" y="331">Change one thing,</text>
+  <text x="62" y="350">then compare again</text>
+
+  <!-- the return path: back up to the comparison -->
+  <path class="loop" d="M300 336H328V230H305" marker-end="url(#r)"/>
+
+  <!-- nothing breaks: leave the loop, round the change box -->
+  <path class="line" d="M50 230H28V428H47" marker-end="url(#a)"/>
+  <text class="b" x="38" y="279">nothing</text>
+  <text class="b" x="38" y="296">breaks</text>
+
+  <!-- 6: examine -->
+  <rect class="box" x="50" y="400" width="250" height="56" rx="8"/>
+  <text x="62" y="423">Examine failure,</text>
+  <text x="62" y="442">operation and cost</text>
+  <path class="line" d="M175 456V474" marker-end="url(#a)"/>
+
+  <!-- 7: record -->
+  <rect class="box" x="50" y="476" width="250" height="56" rx="8"/>
+  <text x="62" y="499">Record what you decided</text>
+  <text x="62" y="518">and what you rejected</text>
+</svg>
