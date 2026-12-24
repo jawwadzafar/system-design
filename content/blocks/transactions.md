@@ -9,9 +9,9 @@ learned:
   - "Say what your database's default isolation level is called, and what it still lets through."
 summary: "A transaction makes a group of changes all-or-nothing and durable through the log, but isolation from other transactions comes in levels, and the default level is rarely the strongest."
 minutes: 14
-status: in-review
-fact_check: pending
-comprehension: pending
+status: published
+fact_check: pass          # round 2, 2026-12-24, reviews/transactions/fact-check-2.md
+comprehension: pass       # round 1, 2026-12-24, reviews/transactions/comprehension-1.md
 last_reviewed: 2026-12-24
 ---
 
@@ -146,8 +146,8 @@ The rule finds no row with two writers and lets both commit.
 | Snapshot isolation | Dirty read, non-repeatable read, lost update | Write skew, and some phantoms |
 | Serializable | All five | None of the five |
 
-The phantoms Berenson's paper still marks as possible under snapshot
-isolation are inserts: two transactions each add a row, and the two rows
+Berenson's example of a phantom still possible under snapshot isolation
+uses inserts: two transactions each add a row, and the two rows
 together break a rule.
 
 Your database may deliver something else under these names. "How it
@@ -198,14 +198,14 @@ This page chooses no level and no database; for the second see
   others.
 - **Deadlocks.** Two transfers update the same two account rows in opposite
   orders. Each holds the lock the other wants, and neither can go on. This
-  is a **deadlock**. PostgreSQL detects it and aborts one of the two. Our
-  researcher read the same of InnoDB, the storage engine of MySQL, in a
-  manual our fact check could not reach.
+  is a **deadlock**. PostgreSQL and InnoDB, the storage engine of MySQL,
+  both detect it and abort one of the two. InnoDB's detection can be
+  switched off.
 - **Refusals you must retry.** After a deadlock, or a **serialization
   failure** (a refusal by the commit rule or the check above), the
   database has aborted your transaction. PostgreSQL's manual says the
-  application must be ready to run it again; MySQL's, as our researcher
-  read it, says the same. PostgreSQL's adds that the retry repeats the whole transaction from the start, and
+  application must be ready to run it again; MySQL's says the same of
+  deadlocks. PostgreSQL's adds that the retry repeats the whole transaction from the start, and
   that anything read in the failed attempt must be discarded. If your
   transaction also did something outside the database, the retry does it
   again:
@@ -219,9 +219,8 @@ The defaults first, each from the vendor's own documentation.
 
 - **PostgreSQL**: read committed (manual for version 19, read December
   2026).
-- **MySQL with InnoDB**: repeatable read (manual for 8.4, read by our
-  researcher; the site refused our fact check. Jepsen's 2023 report says the
-  same of 8.0.34).
+- **MySQL with InnoDB**: repeatable read (manual for 8.4; Jepsen's 2023
+  report says the same of 8.0.34).
 - **Oracle Database**: read committed (manual for 19c).
 - **SQL Server**: read committed, built with locks (page updated November 2026; its views for SQL Server 2022 and 2025 agree).
 - **SQLite**: serializable, achieved by allowing one writer at a time (page last updated April 2022, read December 2026).
@@ -372,8 +371,8 @@ was version 19.
 | PostgreSQL manual, [Write-Ahead Logging](https://www.postgresql.org/docs/current/wal-intro.html), version 19, 2026 | full text read | The log flushed before the data files change; redo after a crash |
 | PostgreSQL manual, [Explicit Locking](https://www.postgresql.org/docs/current/explicit-locking.html), version 19, 2026 | partial read: the subsection on deadlocks only | Waiting with no time limit; the open transaction; the two transfers in opposite orders; detection; retry after a deadlock |
 | PostgreSQL manual, [tutorial: Transactions](https://www.postgresql.org/docs/current/tutorial-transactions.html), version 19, 2026 | partial read: the opening, up to the first example | All-or-nothing; unfinished work hidden from others; durability once acknowledged; a bank transfer as the example |
-| MySQL 8.4 manual, [Transaction Isolation Levels](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html) | full text read by the researcher; the site refused the fact checker's request on 2026-12-24 | The InnoDB default |
-| MySQL 8.4 manual, [Deadlocks in InnoDB](https://dev.mysql.com/doc/refman/8.4/en/innodb-deadlocks.html) | full text read by the researcher: the section page, not its three sub-pages; the site refused the fact checker's request on 2026-12-24 | Detection and abort of one transaction; being ready to retry |
+| MySQL 8.4 manual, [Transaction Isolation Levels](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html) | full text read by the researcher. The site refused fact check 1 and answered fact check 2, both on 2026-12-24; the passage on the default read | The InnoDB default |
+| MySQL 8.4 manual, [Deadlocks in InnoDB](https://dev.mysql.com/doc/refman/8.4/en/innodb-deadlocks.html) | full text read by the researcher: the section page, not its three sub-pages. The site refused fact check 1 and answered fact check 2, both on 2026-12-24; the passage on detection and retry read | Detection and abort of one transaction; being ready to retry |
 | Oracle Database 19c Concepts, [Data Concurrency and Consistency](https://docs.oracle.com/en/database/oracle/oracle-database/19/cncpt/data-concurrency-and-consistency.html) | partial read: the introduction, read consistency, the overview of levels and the prose on serializable; not the locking half | The default; the warning on throughput; that the manual does not call its serializable level snapshot isolation |
 | Microsoft, [SET TRANSACTION ISOLATION LEVEL](https://learn.microsoft.com/en-us/sql/t-sql/statements/set-transaction-isolation-level-transact-sql), updated November 2026 | partial read: the arguments section, in the views for SQL Server 2022 and 2025 | The default and its locks |
 | SQLite, [Isolation In SQLite](https://www.sqlite.org/isolation.html), last updated 2022-04-18, read 2026 | partial read: about the first half | Serializable by one writer at a time |
