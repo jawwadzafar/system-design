@@ -57,8 +57,7 @@ An out-of-date answer like the second one is called **stale**.
 
 A system can prevent this. It can send the read to the primary, which has
 every write. It can make the writer wait until every copy has the change
-before the write counts as done. Or it can ask several copies on each read
-and take the newest answer. Each means more load on one machine or waiting
+before the write counts as done. Or it can ask enough copies on each read that one must have it. Each means more load on one machine or waiting
 for more machines. So systems offer a choice of promises about what a read may
 return, from "always the latest" to "whatever this copy has". Each promise is
 called a **consistency level**. The stronger the promise, the more waiting
@@ -212,7 +211,7 @@ service once it is more than an hour behind.
 Twilio, which sells phone and messaging services, described a billing
 failure in 2013. This was not a lagging copy. The store holding
 customers' balances was restarted with a wrong configuration and came up
-empty and unable to accept writes. Every balance read as zero. Twilio can top up a low balance by charging the
+empty and unable to accept writes. Every balance read as zero. Twilio can top up a balance by charging the
 customer's card. Where automatic top-up was on, each billable event charged
 the customer's card, and the new balance could not be saved, so the next
 event charged again.
@@ -316,7 +315,7 @@ video, and no claim on this page rests on a talk.
 | Source | Access | Used for |
 |---|---|---|
 | Doug Terry, [Replicated Data Consistency Explained Through Baseball](https://www.microsoft.com/en-us/research/wp-content/uploads/2011/10/ConsistencyAndBaseballReport.pdf), Microsoft Research technical report, 2011 | full text read | The six levels and what each lets a reader see; the middle four not being ordered; the level depending on who reads; the scorekeeper and the reporter; the lost update on a stale read |
-| Werner Vogels, [Eventually Consistent - Revisited](https://www.allthingsdistributed.com/2008/12/eventually_consistent.html), 2008 | full text read | Why copies make a read stale; the definition of eventual; sending a user to the same copy; the W + R > N rule and calling the result strong |
+| Werner Vogels, [Eventually Consistent - Revisited](https://www.allthingsdistributed.com/2008/12/eventually_consistent.html), 2008 | full text read | Why copies make a read stale; the definition of eventual; a client carrying a version; the W + R > N rule and calling the result strong |
 | Daniel Abadi, [Consistency Tradeoffs in Modern Distributed Database System Design](https://www.cs.umd.edu/~abadi/papers/abadi-pacelc.pdf), IEEE Computer, 2012 | full text read | Why holding a write back, reading several copies or reading only the primary has a cost; latency growing with distance; PACELC; quorum overlap not meeting the formal definition |
 | Eric Brewer, [CAP Twelve Years Later: How the "Rules" Have Changed](https://www.infoq.com/articles/cap-twelve-years-later-how-the-rules-have-changed/), IEEE Computer, 2012 (InfoQ copy) | partial read: introduction, "Why 2 of 3 is misleading", the ACID sidebar, the latency section, parts of three further sections, the cash machine sidebar | The cash machine example; what CAP says; "two of three" as misleading; choosing per operation; sending a user's reads to the primary after a write |
 | Martin Kleppmann, [Please stop calling databases CP or AP](https://martin.kleppmann.com/2015/05/11/please-stop-calling-databases-cp-or-ap.html), 2015 | full text read | The informal definition of linearizability; CP and AP as labels; quorums |
