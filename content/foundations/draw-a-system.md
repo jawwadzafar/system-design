@@ -9,9 +9,9 @@ learned:
   - "Check a diagram as a claim: title, legend, one level of zoom, and whether a colleague could redraw the system from it."
 summary: "Draw several small pictures, each answering one question at one level of zoom, with every box and arrow labelled and a legend on each; keep them as text beside the design, and check each one as you would a claim."
 minutes: 13
-status: in-review
-fact_check: pending
-comprehension: pending
+status: published
+fact_check: pass          # round 2, 2026-12-24, reviews/draw-a-system/fact-check-2.md
+comprehension: pass       # round 2, 2026-12-24, reviews/draw-a-system/comprehension-2.md
 last_reviewed: 2026-12-24
 ---
 
