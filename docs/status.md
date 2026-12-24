@@ -19,12 +19,12 @@ Order of work: wave 1, the URL shortener drill, wave 2 and its drills, wave 3
 and its drills. Two pages at a time. Each finished page is its own commit.
 
 <!-- progress:start -->
-2 of 56 pages published.
+3 of 56 pages published.
 
 | Page | Wave | State |
 |---|---|---|
 | requirements-first | 1 | **published** (2 fact-check rounds) |
-| estimate-load | 1 | written, in review (round 2) |
+| estimate-load | 1 | **published** (3 fact-check rounds) |
 | which-database | 1 | researched, not written |
 | add-a-cache | 1 | **published** (3 fact-check rounds) |
 | read-replicas, how-consistent, idempotency, sync-or-async, timeouts-and-retries, monolith-or-services, drill: url-shortener | 1 | planned |

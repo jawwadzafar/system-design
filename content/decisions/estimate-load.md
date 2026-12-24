@@ -5,9 +5,9 @@ type: decision
 area: method
 summary: "Estimate requests, storage and network traffic to the nearest power of ten before you design, stop when the answer is clearly inside or outside what one machine can do, and measure when it is too close to call."
 minutes: 11
-status: in-review
-fact_check: pending
-comprehension: pending
+status: published
+fact_check: pass          # round 3, 2026-12-24, reviews/estimate-load/fact-check-3.md
+comprehension: pass       # round 2, 2026-12-24, reviews/estimate-load/comprehension-2.md
 last_reviewed: 2026-12-24
 ---
 
