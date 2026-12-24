@@ -1,0 +1,420 @@
+diff --git a/content/assets/which-database/three-questions.svg b/content/assets/which-database/three-questions.svg
+index 3fc7885..4618e56 100644
+--- a/content/assets/which-database/three-questions.svg
++++ b/content/assets/which-database/three-questions.svg
+@@ -1,6 +1,6 @@
+ <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 444" role="img" aria-labelledby="t d">
+   <title id="t">Three questions before leaving a relational database</title>
+-  <desc id="d">Ask three questions in order. If you do not know every question you will ask of the data, start relational. If not every question fetches records by a known key, start relational. If you have not written down why a relational database cannot do the job, stay relational, and use a JSON column for records with a loose shape. Only if all three answers are yes, use a narrower store: key-value for lookups by key, document for whole records.</desc>
++  <desc id="d">Ask three questions in order. If you do not know every question you will ask of the data, start relational. If not every question fetches records by a known key, start relational. If you have not written down why a relational database cannot do the job, stay relational, and use a JSON column if your records vary in what they hold. Only if all three answers are yes, use a narrower store: key-value if the database never needs to look inside a record, document if it does.</desc>
+   <style>
+     text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+     .q { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+@@ -68,14 +68,14 @@
+   <!-- solid blue: the default -->
+   <rect class="go" x="6" y="331" width="156" height="106" rx="8"/>
+   <text class="b" x="18" y="356">Stay relational</text>
+-  <text x="18" y="377">For records with a</text>
+-  <text x="18" y="396">loose shape, use</text>
++  <text x="18" y="377">If records vary in</text>
++  <text x="18" y="396">what they hold, use</text>
+   <text x="18" y="415">a JSON column</text>
+ 
+   <!-- dashed amber: a choice with costs to manage -->
+   <rect class="care" x="176" y="331" width="178" height="106" rx="8"/>
+   <text class="b" x="188" y="356">Use a narrower store</text>
+-  <text x="188" y="377">Key-value for lookups</text>
+-  <text x="188" y="396">by key. Document for</text>
+-  <text x="188" y="415">whole records</text>
++  <text x="188" y="377">Key-value if it never</text>
++  <text x="188" y="396">looks inside a record.</text>
++  <text x="188" y="415">Document if it does</text>
+ </svg>
+diff --git a/content/decisions/which-database.md b/content/decisions/which-database.md
+index d600c2e..7a04155 100644
+--- a/content/decisions/which-database.md
++++ b/content/decisions/which-database.md
+@@ -16,16 +16,16 @@ last_reviewed: 2026-12-24
+ ## The short answer
+ 
+ **Start relational.** A relational database keeps data in tables and can
+-answer questions you did not plan for. Pick it whenever you cannot yet list
+-every question you will ask of your data.
++answer questions you did not plan for. Pick it when you cannot yet list
++every question you will ask.
+ 
+-Leave it only when both are true: every question fetches records by
+-a known key, and you have written down why a relational database cannot do
+-the job. Then a key-value or document database, which does less and makes
+-you plan more, may fit.
++Leave it only when both are true: every question fetches a record by its
++**key**, the name it is stored under, and you have written down why a
++relational database cannot do the job. Then a key-value or document
++database, which does less, may fit.
+ 
+-For records with a loose shape, keep free-form records inside the
+-relational database. Every extra database is another system to run.
++If your records only vary in what they contain, a relational database can
++hold free-form records too. Every extra database is another system to run.
+ 
+ ## Before you read
+ 
+@@ -49,10 +49,10 @@ planned, such as "which customers bought tea last month?". It can also
+ change several rows as one all-or-nothing step, called a **transaction**.
+ 
+ A **document database** stores the whole order as one **document**: a
+-nested record with the items inside it. Two documents in the same
+-collection need not have the same fields.
++nested record with the items inside it. Two documents stored side by side
++need not have the same **fields**, the named parts of a record.
+ 
+-A **key-value store** files the order under a **key**, a name such as
++A **key-value store** files the order under its key, a name such as
+ `order:1001`. The stored value is sealed: the database does not look
+ inside it. Most such stores let you get, set or delete one value by its
+ key, and little more.
+@@ -68,33 +68,33 @@ the work moves into your own code.
+ 
+ ### First: list the questions
+ 
+-The choice turns on how you will read and write the data. To **read** is to
+-fetch data, and to **write** is to add or change it. Write down every
+-question the system must answer, such as "fetch an order by its number" or
+-"list a customer's orders, newest first". Discord, a chat service, began
+-choosing a database for its messages by writing down its read and write
+-patterns and a list of requirements.
++To **read** is to fetch data, and to **write** is to add or change it.
++Write down every question the system must answer, such as "fetch an order
++by its number" or "list a customer's orders, newest first". Discord, a chat
++service, began choosing a database for its messages by writing down its
++read and write patterns and a list of requirements.
+ 
+ ### The three kinds
+ 
+ | Kind | Choose it when | What you give up |
+ |---|---|---|
+-| **Relational** | Default. You cannot list every question yet, or some rules span several records | Per-query cost. A vendor of a rival kind says such queries do not scale well under high traffic |
+-| **Document** | Each record is a self-contained whole, read and written in one piece | Checked links between records. In MongoDB, a document database, your code keeps linked records consistent |
+-| **Key-value** | Every question is "fetch by key", at a volume your relational database cannot carry | Search by any other field, joins and rules across records. Your code does them |
++| **Relational** | Default. You cannot list every question yet, or a rule spans several records, such as "every order belongs to a real customer" | Some speed when very busy. Amazon, which sells a rival kind, says relational queries cost more each and cope poorly with heavy traffic |
++| **Document** | Every question fetches one whole record by its key, and the database must still read the fields inside it | Links between records are not checked. In MongoDB, a document database, your code must keep linked records in step |
++| **Key-value** | Every question fetches one whole record by its key, and the database never needs to look inside | Search by any other field, joins, and rules across records. Your code does them |
++
++Both narrower kinds share one test: "fetch by key". Whether the database
++must look inside the record picks between them.
+ 
+ ### Why relational is the default
+ 
+ **It lets you put off the questions.** Amazon's own guide to DynamoDB, its
+-key-value database service, says a relational design does not need the
+-questions in advance and can be extended when new ones arise. Its advice
+-for DynamoDB is the opposite: do not design the data until you know the
+-questions.
++key-value and document database service, says a relational design does not need the
++questions in advance and can be extended when new ones arise.
+ 
+-**It can stand in for the others.** A 2024 survey of database history by
++**It can stand in for the others.** A 2024 survey by
+ Michael Stonebraker and Andrew Pavlo notes that a relational database can
+ act as a key-value store and can hold documents. Growing a key-value store
+-into something richer is much harder, they say.
++into something richer is not trivial, they say.
+ 
+ **Its failures are well known.** Dan McKinley's 2015 essay "Choose Boring
+ Technology" calls MySQL and Postgres, two relational databases, boring in a
+@@ -103,41 +103,45 @@ good sense: how they fail is well understood.
+ ### When to leave it
+ 
+ A 2007 paper from Amazon describes Dynamo, a key-value store it built for
+-its own services. Many of those services only fetched items by key. For
++its own services before it sold DynamoDB. Many of those services only
++fetched items by key. For
+ them, the paper says, a relational database would be inefficient and would
+ limit **availability**, the share of the time a system can answer.
+ 
+-Discord's first message store was MongoDB. In November 2015, at about 100
+-million stored messages, the data and its **index** (a lookup structure
+-for finding records) no longer fitted in memory, and response times became
+-unpredictable. Discord moved to Cassandra, a
+-database that spreads data across many machines by key.
++Discord did not leave a relational database. Its first message store was
++MongoDB, a document database. Around November 2015, at about 100 million
++stored messages, the data and its **index** (a lookup structure for finding
++records) no longer fitted in memory, and response times became
++unpredictable. Discord moved to Cassandra, which it calls a "KKV store": a
++relative of key-value in which one key picks the machine that holds the
++data and a second key sorts the rows there.
+ 
+-Both had one narrow, known pattern at high volume. Before you follow them,
++Both show a general-purpose database outgrown by one narrow, known pattern
++at high volume. Before you follow them,
+ do what McKinley asks: work out how you would solve the problem with what
+ you already run, and write down what makes that too hard.
+ 
+-### A loose shape is not a reason to leave
++### Records that vary are not a reason to leave
+ 
+ PostgreSQL's documentation says a column of JSON (JavaScript Object
+ Notation, a text format for nested records) can be used beside ordinary
+-columns in one application. In 2018 the Guardian newspaper moved the tool its journalists
+-publish with from MongoDB to Postgres. It kept each document in a JSON
+-column, so the shape of its data barely changed.
++columns in one application. The Guardian newspaper reports doing this in
++2018: it moved its publishing tool from MongoDB to Postgres and kept each
++document in a JSON column, so the shape of its data barely changed.
+ 
+-### Other kinds, usually added later
++### Other kinds
+ 
+ - **Text search engines** such as Elasticsearch are good at searching
+-  text, with little or no support for transactions. The Guardian treats its
+-  search engine as a copy it can rebuild from the main database.
++  text, with little or no support for transactions.
+ - **Graph databases** store things and the links between them. A
+-  relational database can do this with one table for each.
+-- **Time-series databases**: we read no source on these, and give no
++  relational database can do this with one table for the things and one
++  for the links.
++- **Time-series databases**: we read no source, and give no
+   advice.
+ 
+ ### The decision in one picture
+ 
+-![Three questions in order. Do you know every question you will ask of this data? If no, start relational. Does every one fetch records by a known key? If no, start relational. Have you written down why a relational database cannot do the job? If no, stay relational, and use a JSON column for records with a loose shape. If yes, use a narrower store: key-value for lookups by key, document for whole records.](../assets/which-database/three-questions.svg)
++![Three questions in order. Do you know every question you will ask of this data? If no, start relational. Does every one fetch records by a known key? If no, start relational. Have you written down why a relational database cannot do the job? If no, stay relational, and use a JSON column if your records vary in what they hold. If yes, use a narrower store: key-value if the database never needs to look inside a record, document if it does.](../assets/which-database/three-questions.svg)
+ 
+ In words: a "no" to any of the three questions means relational.
+ 
+@@ -147,17 +151,16 @@ These are the costs of leaving the default.
+ 
+ - **Unplanned questions become expensive.** Amazon's DynamoDB guide says
+   that questions outside the ones you designed for can be slow and costly.
+-- **Rules across records move into your code.** Dynamo, by design, had no
+-  operation that touched more than one item. MongoDB does not check that a
+-  record another one points to exists.
++- **Rules across records move into your code.** Take "every order belongs
++  to a real customer". Dynamo, by design, had no operation that touched
++  more than one item. MongoDB does not check that the customer an order
++  points to exists.
+ - **One more system to run.** Martin Fowler, a software author who argued
+   in 2011 for using several kinds of database, named the cost himself: each
+   is a new interface to learn, and you must understand each one well.
+   McKinley adds that each must also be monitored and tested, and that
+   keeping a system reliable costs far more over the years than the
+   inconvenience met while building it.
+-- **Moving later is slow.** The Guardian's move took about ten months for
+-  2.4 million articles.
+ 
+ The default has costs too. PostgreSQL's documentation warns that an update
+ locks the whole row, so a large document changed by many users at once makes
+@@ -174,7 +177,7 @@ December 2026:
+ 
+ | Product | Largest single record |
+ |---|---|
+-| DynamoDB (key-value) | 400 KB for an item |
++| DynamoDB (key-value and document) | 400 KB for an item |
+ | MongoDB (document) | 16 mebibytes for a document, slightly more than 16 MB |
+ | PostgreSQL (relational) | 1 GB for one field |
+ 
+@@ -196,8 +199,7 @@ hardware it did not state. It is not a general limit of MongoDB.
+ ### A question you did not plan for
+ 
+ A new feature needs data fetched in a way the keys do not support. In a
+-key-value design that question is slow and costly. You spot it when a
+-feature request turns into a project to copy or reshape all the data.
++key-value design that question can be slow and costly.
+ 
+ *Defence:* list the questions before choosing. If the list keeps changing,
+ stay relational.
+@@ -207,24 +209,28 @@ stay relational.
+ Discord's 2017 account describes messages appearing with no author, a
+ field every message must have. In Cassandra, a write creates the row if it
+ is missing, and when two writes overlap, the later one wins column by
+-column. An edit that overlapped a delete brought the row back, holding
+-only its key and the edited text.
++column. So when an edit overlapped a delete:
++
++1. The delete removed the message's row.
++2. The edit wrote the new text, which is all an edit changes.
++3. That write brought the row back, holding only its key and the new
++   text. The author was gone.
+ 
+ *Defence:* Discord treated any message with no author as damaged and
+-deleted it when read. Where the database cannot make two writes one
+-all-or-nothing step, your code needs a rule like this for every pair of
+-writes that can overlap.
++deleted it. Where the database cannot join two writes into one step, your
++code needs such a rule for each pair that can overlap.
+ 
+ ### Deleting leaves work behind
+ 
+ The same account describes Cassandra becoming unresponsive about six months
+ after it became Discord's main message store. It kept stopping for 10
+-seconds at a time to reclaim memory. One channel took 20 seconds to load.
++seconds at a time to free memory it had used up. One channel took 20
++seconds to load.
+ 
+-In that channel, millions of messages had been deleted, leaving one. In
+-Cassandra a delete is itself a write: a marker called a **tombstone**, kept
+-for 10 days by default so it can reach copies of the data that were
+-offline. Loading the channel meant reading past millions of markers to
++In that channel, millions of messages had been deleted, leaving one.
++Cassandra keeps copies of the data on several machines. So a delete is
++itself a write: a marker called a **tombstone**, kept for 10 days by
++default so it can reach any copy whose machine was offline. Loading the channel meant reading past millions of markers to
+ find one message.
+ 
+ *Defence:* Discord cut the marker's lifetime to 2 days and changed its code
+@@ -233,8 +239,8 @@ before you depend on it.
+ 
+ ### Running it is the hard part
+ 
+-The Guardian ran its own MongoDB servers. By its 2018 account it had two
+-outages from database problems, each stopping publication for at least an
++The Guardian managed its own MongoDB cluster (a group of database
++machines). By its 2018 account it had two outages from database problems, each stopping publication for at least an
+ hour, and spent at least two months of engineering time a year managing
+ the database. Its stated reasons for leaving were about running the
+ database, not about documents.
+@@ -250,31 +256,26 @@ For readers with more experience.
+ **Three choices hide in one.** "Which database" mixes the data model
+ (tables, documents, sealed values), the query surface (any question, or a
+ few planned ones) and how the system spreads across machines. Stonebraker
+-and Pavlo argue the first two have largely converged. The SQL standard
++and Pavlo argue the first two are converging. The SQL standard
+ gained a JSON type in 2016, and by the end of the 2010s almost every
+ non-relational system had added a SQL-like language. That leaves the third
+ as the real difference, in our reading.
+ 
+-**Many migrations change engine, not kind.** Of the six published moves we
+-read, two kept the data model. Uber's 2016 account of leaving Postgres
+-names an update to one indexed field that had to be applied to all twelve
+-indexes on a table, and upgrades that took many hours. Uber's answer was
+-MySQL, another relational database. Discord's 2022 move from Cassandra to
+-ScyllaDB kept the same model too.
+-
+-**A specialised store does not end the story.** In 2017 Discord expected
+-Cassandra to need little upkeep. By early 2022 the same store had 177
+-machines, frequent alerts and upkeep work too costly to run.
++**Some migrations change engine, not kind.** The engine is the software
++underneath. Of the six published moves we read, two kept a relational or
++Cassandra-style engine. Uber's 2016 account of leaving Postgres gives an
++example: on a table with twelve indexes, an update to one indexed field
++must reach all twelve. It also reports upgrades that took many hours.
++Uber's answer was its own layer on MySQL, another relational database.
++Discord's 2022 move from Cassandra to ScyllaDB, a Cassandra-compatible
++database, kept the same model too.
+ 
+ **The default is disputed, mildly.** Fowler wrote in 2011 that a new
+ strategic application should no longer assume a relational store. He also
+ guessed that most projects are better off staying relational. Amazon's 2007
+-claim that relational databases limit scale is dated: Stonebraker and Pavlo
+-say the major advances since have been in relational systems.
+-
+-**Is storing together faster than joining?** MongoDB's and Amazon's
+-documentation say yes. Stonebraker and Pavlo say not necessarily. Nothing
+-we read measures it.
++claim that relational databases limit scale looks dated to us: Stonebraker
++and Pavlo argue the major advances since 2005 have been in relational
++systems.
+ 
+ **Check the defaults.** Jepsen, a series of published database tests by
+ Kyle Kingsbury, reported in 2020 that MongoDB 4.2.6 with default settings
+@@ -295,8 +296,7 @@ you have written down why a relational database cannot do the job.
+ <summary>2. Your team wants a document database because each product has different fields. What do you suggest first?</summary>
+ 
+ A JSON column in the relational database you already run. It holds
+-records with a loose shape, keeps joins and transactions for everything
+-else, and adds no new system to run.
++records with differing fields and adds no new system to run.
+ 
+ </details>
+ 
+@@ -312,7 +312,7 @@ kept, if that is safe, and make the code skip empty ranges.
+ ## Read or watch next
+ 
+ - **Discord, "How Discord Stores Billions of Messages"** (about 15
+-  minutes). Choosing from written requirements, and being surprised anyway.
++  minutes). Choosing from written requirements, then being surprised.
+   [Read](https://discord.com/blog/how-discord-stores-billions-of-messages)
+ - **The Guardian, "Bye bye Mongo, Hello Postgres"** (about 20 minutes). A
+   migration at ordinary scale, with the outages it caused.
+@@ -324,9 +324,9 @@ kept, if that is safe, and make the code skip empty ranges.
+   design reverses relational design.
+   [Read](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-general-nosql-design.html)
+ - **Stonebraker and Pavlo, "What Goes Around Comes Around... And
+-  Around..."** (a long paper). The strongest case for the relational
+-  default, and one side of the argument. We read parts of it.
+-  [Paper](https://db.cs.cmu.edu/papers/2024/whatgoesaround-sigmodrec2024.pdf)
++  Around..."** (a long paper). The case for the relational default, from
++  one side. We read parts of it.
++  [Paper](https://sigmodrecord.org/publications/sigmodRecord/2406/pdfs/04_Surveys_Stonebraker.pdf)
+ 
+ Reading times are our estimates.
+ 
+@@ -338,18 +338,19 @@ video and read no book for this page.
+ | Source | Access | Used for |
+ |---|---|---|
+ | DeCandia and others, [Dynamo: Amazon's Highly Available Key-value Store](https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html), SOSP 2007 | partial read: abstract, section 1, section 2 to the start of 2.2 | Why Amazon left relational databases for some services; no operation across items |
+-| Stonebraker and Pavlo, [What Goes Around Comes Around... And Around...](https://db.cs.cmu.edu/papers/2024/whatgoesaround-sigmodrec2024.pdf), SIGMOD Record, 2024 | partial read: abstract, sections 2.2, 2.3 and 2.5, the discussions in 2.4 and 2.8, part of the closing comments. Read from a university course copy, because the linked official copy timed out | What a key-value store offers and leaves to your code; relational standing in for the others; search engines and transactions; graphs as tables; convergence; storing together or joining; advances in relational systems |
+-| Discord, [How Discord Stores Billions of Messages](https://discord.com/blog/how-discord-stores-billions-of-messages), 2017 | full text read; images not seen | Writing down patterns first; MongoDB at 100 million messages; 120 million messages a day; the edit and delete collision; the tombstone incident; expecting little upkeep |
+-| Discord, [How Discord Stores Trillions of Messages](https://discord.com/blog/how-discord-stores-trillions-of-messages), 2023 | full text read; images not seen | 177 machines and the upkeep burden; the move to ScyllaDB |
+-| The Guardian, [Bye bye Mongo, Hello Postgres](https://www.theguardian.com/info/2018/nov/30/bye-bye-mongo-hello-postgres), 2018 | full text read | The move to Postgres with a JSON column; outages; time spent managing the database; ten months and 2.4 million articles; 2.3 million items and a few hundred users; the rebuildable search engine; the managed service |
+-| Uber, [Why Uber Engineering Switched from Postgres to MySQL](https://www.uber.com/blog/postgres-to-mysql-migration/), 2016 | partial read: introduction, the write amplification passage, the ends of the corruption and upgrade passages, the conclusion | Twelve indexes; slow upgrades; the move to MySQL |
++| Stonebraker and Pavlo, [What Goes Around Comes Around... And Around...](https://sigmodrecord.org/publications/sigmodRecord/2406/pdfs/04_Surveys_Stonebraker.pdf), SIGMOD Record, 2024 | partial read: abstract, sections 2.2, 2.3 and 2.5, the discussions in 2.4 and 2.8, part of the closing comments. Read by research from a university course copy; the same passages were confirmed in the SIGMOD Record's own copy by the fact checker, round 1, who also read section 3.4 | What a key-value store offers and leaves to your code; relational standing in for the others; search engines and transactions; graphs as tables; convergence; advances in relational systems |
++| Elhemali and others, [Amazon DynamoDB: A Scalable, Predictably Performant, and Fully Managed NoSQL Database Service](https://www.usenix.org/system/files/atc22-elhemali.pdf), USENIX ATC 2022 | partial read: abstract, start of section 1, section 2 | Amazon's move from Dynamo to DynamoDB, counted among the six moves; Dynamo coming before DynamoDB; Amazon engineers preferring managed services |
++| Discord, [How Discord Stores Billions of Messages](https://discord.com/blog/how-discord-stores-billions-of-messages), 2017 | full text read; images not seen | Writing down patterns first; MongoDB at 100 million messages; Cassandra as a "KKV store" with copies on several machines; 120 million messages a day; the edit and delete collision; the tombstone incident |
++| Discord, [How Discord Stores Trillions of Messages](https://discord.com/blog/how-discord-stores-trillions-of-messages), 2023 | full text read; images not seen | The move to ScyllaDB, a Cassandra-compatible database |
++| The Guardian, [Bye bye Mongo, Hello Postgres](https://www.theguardian.com/info/2018/nov/30/bye-bye-mongo-hello-postgres), 2018 | full text read by research; the fact checker could not open it in round 1 (the site refused the request), so these claims rest on the research read alone until round 2 | The move to Postgres with a JSON column; managing its own cluster; two outages; time spent managing the database; reasons for leaving; 2.3 million items and a few hundred users; the managed service |
++| Uber, [Why Uber Engineering Switched from Postgres to MySQL](https://www.uber.com/blog/postgres-to-mysql-migration/), 2016 | partial read: introduction, the write amplification passage, the ends of the corruption and upgrade passages, the conclusion | The twelve-index example; slow upgrades; the move to its own layer on MySQL |
+ | Martin Fowler, [Polyglot Persistence](https://martinfowler.com/bliki/PolyglotPersistence.html), 2011 | full text read; diagram not seen | The cost of each extra store; the case against assuming relational; his guess that most projects stay relational |
+ | Dan McKinley, [Choose Boring Technology](https://mcfunley.com/choose-boring-technology), 2015 | full text read | Boring technology and known failures; the question to ask before adding a store; long-run cost |
+ | PostgreSQL documentation, [PostgreSQL Limits](https://www.postgresql.org/docs/current/limits.html) | full text read | The 1 GB field limit |
+ | PostgreSQL documentation, [JSON Types](https://www.postgresql.org/docs/current/datatype-json.html) | partial read: introduction and "Designing JSON Documents" | JSON beside ordinary columns; the whole-row lock |
+-| MongoDB Manual, [Data Modeling](https://www.mongodb.com/docs/manual/data-modeling/) | partial read: overview, use cases, document relationships, comparison table | Documents need not share fields; links not checked; storing together |
++| MongoDB Manual, [Data Modeling](https://www.mongodb.com/docs/manual/data-modeling/) | partial read: overview, use cases, document relationships, comparison table | Documents need not share fields; links not checked |
+ | MongoDB Manual, [Limits and Thresholds](https://www.mongodb.com/docs/manual/reference/limits/) | partial read: the document size entry | The 16 mebibyte limit |
+-| AWS, [NoSQL design for DynamoDB](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-general-nosql-design.html) | full text read | Relational flexibility and its cost under traffic; knowing the questions first; unplanned questions; storing together |
++| AWS, [NoSQL design for DynamoDB](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-general-nosql-design.html) | full text read | Relational flexibility and its cost under traffic; unplanned questions |
+ | AWS, [Constraints in Amazon DynamoDB](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Constraints.html) | partial read: the item size entry | The 400 KB limit |
+ | Kyle Kingsbury, [Jepsen: MongoDB 4.2.6](https://jepsen.io/analyses/mongodb-4.2.6), 2020 | partial read: abstract, section 1, start of section 2, section 5 | Default settings losing confirmed writes |
+ 
+@@ -357,23 +358,28 @@ video and read no book for this page.
+ 
+ - The verdict: relational as the default, and the two conditions for
+   leaving it. The sources disagree; this is our synthesis of them.
+-- The "Choose it when" column of the table, including when a document
+-  database fits.
+-- "Both had one narrow, known pattern at high volume", about Amazon and
+-  Discord.
++- The "Choose it when" column of the table, and the test that picks
++  between document and key-value: whether the database must look inside
++  the record.
++- The plain definitions of table, join, transaction, field, read and
++  write, and the example rule "every order belongs to a real customer".
++- "A general-purpose database outgrown by one narrow, known pattern at
++  high volume", about Amazon and Discord, and calling Cassandra a relative
++  of key-value.
+ - The order example, and the line that the less a database understands,
+   the more your code does.
+ - The arithmetic in "Rough numbers", the comparison of the Guardian with
+   Discord, and the warning about a list that grows without end.
+-- How to spot an unplanned question, and "if the list keeps changing, stay
+-  relational".
+-- "Your code needs a rule like this for every pair of writes that can
+-  overlap", and "learn how your database deletes".
++- "If the list keeps changing, stay relational".
++- "Your code needs such a rule for each pair that can overlap", and
++  "learn how your database deletes".
+ - The advice to favour a managed service. The Guardian and Amazon report
+   their own preference for one; the general advice is ours.
+ - In "Going deeper": the three choices hidden in one, the reading that the
+-  third is the real difference, the count of two moves in six, and "set
+-  safety options yourself".
++  third is the real difference, the count of two moves in six, that
++  Amazon's 2007 claim looks dated, and "set safety options yourself".
++- The numbered sequence of the edit and delete collision is our ordering
++  of what Discord describes.
+ 
+ **Left out because we could not verify it:** any speed comparison between
+ kinds, anything about time-series databases, and the cause of a data
