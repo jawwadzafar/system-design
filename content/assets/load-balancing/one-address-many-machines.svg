@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 296" role="img" aria-labelledby="t d">
+  <title id="t">One shared address in front of a pool of machines</title>
+  <desc id="d">Clients send every request to one shared address. The load balancer there passes each request to one machine of its pool. A machine that has failed its health check receives nothing, and the others share the traffic, so clients never learn which machine served them or that one is out.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .new { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 2.5; }
+    .bad { fill: #F1EDE5; stroke: #C01F45; stroke-width: 2; stroke-dasharray: 5 4; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .lost { fill: none; stroke: #C01F45; stroke-width: 2; stroke-dasharray: 5 4; }
+    .head { fill: #1B1F23; }
+    .x { fill: none; stroke: #C01F45; stroke-width: 2.5; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .new { fill: #1C2024; stroke: #5AA5E6; }
+      .bad { fill: #1C2024; stroke: #F0668A; }
+      .line { stroke: #ECE9E3; }
+      .lost { stroke: #F0668A; }
+      .head { fill: #ECE9E3; }
+      .x { stroke: #F0668A; }
+      .m { fill: #A3A8AD; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- clients -->
+  <rect class="box" x="115" y="8" width="130" height="36" rx="8"/>
+  <text x="180" y="31" text-anchor="middle">Clients</text>
+  <path class="line" d="M180 44V82" marker-end="url(#a)"/>
+  <text x="190" y="68">one shared address</text>
+
+  <!-- the balancer -->
+  <rect class="new" x="85" y="84" width="190" height="56" rx="8"/>
+  <text class="b" x="180" y="107" text-anchor="middle">Load balancer</text>
+  <text x="180" y="127" text-anchor="middle">chooses a machine</text>
+
+  <!-- arrows to the pool -->
+  <path class="line" d="M135 140L64 196" marker-end="url(#a)"/>
+  <path class="line" d="M180 140V196" marker-end="url(#a)"/>
+  <path class="lost" d="M225 140L296 196"/>
+  <path class="x" d="M253 160l14 14M267 160l-14 14"/>
+
+  <!-- the pool -->
+  <rect class="box" x="8" y="198" width="104" height="40" rx="8"/>
+  <text x="60" y="223" text-anchor="middle">Machine A</text>
+  <rect class="box" x="128" y="198" width="104" height="40" rx="8"/>
+  <text x="180" y="223" text-anchor="middle">Machine B</text>
+  <rect class="bad" x="248" y="198" width="104" height="40" rx="8"/>
+  <text x="300" y="223" text-anchor="middle">Machine C</text>
+
+  <!-- what to notice -->
+  <text class="b" x="8" y="266">C failed its health check: no traffic.</text>
+  <text x="8" y="286">A and B share what C would have taken.</text>
+</svg>

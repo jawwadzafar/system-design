@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 332" role="img" aria-labelledby="t d">
+  <title id="t">Chance that a request lands on a busy machine, one random pick against the better of two</title>
+  <desc id="d">A bar chart of derived arithmetic. With 1 of 10 machines busy, one random pick lands on a busy machine 10% of the time and the better of two picks 1%. With 3 of 10 busy, 30% against 9%. With 5 of 10 busy, 50% against 25%. The better of two lands on a busy machine only when both picks are busy, so its chance is the single chance multiplied by itself.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .title { font-size: 15px; font-weight: 700; fill: #1B1F23; }
+    .value { font-size: 13.5px; font-weight: 700; fill: #1B1F23; }
+    .lab { font-size: 13.5px; fill: #1B1F23; }
+    .note { font-size: 13px; fill: #5B6268; }
+    .axis { stroke: #5B6268; stroke-width: 1; }
+    .s1 { fill: #1F6FB2; }
+    .s2 { fill: #C8501E; }
+    @media (prefers-color-scheme: dark) {
+      .title, .value, .lab { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .axis { stroke: #A3A8AD; }
+      .s1 { fill: #4C97DB; }
+      .s2 { fill: #E8793F; }
+    }
+  </style>
+
+  <!-- title -->
+  <text class="title" x="8" y="22">Chance a request lands on a busy machine</text>
+
+  <!-- zero line, one piece per group so it does not cross the group labels -->
+  <line class="axis" x1="112" y1="63" x2="112" y2="111"/>
+  <line class="axis" x1="112" y1="143" x2="112" y2="191"/>
+  <line class="axis" x1="112" y1="223" x2="112" y2="271"/>
+
+  <!-- 1 of 10 machines busy -->
+  <text class="value" x="8" y="58">1 of 10 machines busy</text>
+  <text class="lab" x="8" y="80">one pick</text>
+  <rect class="s1" x="112" y="67" width="38.0" height="16" rx="2"/>
+  <text class="value" x="157.0" y="80">10%</text>
+  <text class="lab" x="8" y="104">better of two</text>
+  <rect class="s2" x="112" y="91" width="3.8" height="16" rx="2"/>
+  <text class="value" x="122.8" y="104">1%</text>
+  <!-- 3 of 10 machines busy -->
+  <text class="value" x="8" y="138">3 of 10 machines busy</text>
+  <text class="lab" x="8" y="160">one pick</text>
+  <rect class="s1" x="112" y="147" width="114.0" height="16" rx="2"/>
+  <text class="value" x="233.0" y="160">30%</text>
+  <text class="lab" x="8" y="184">better of two</text>
+  <rect class="s2" x="112" y="171" width="34.2" height="16" rx="2"/>
+  <text class="value" x="153.2" y="184">9%</text>
+  <!-- 5 of 10 machines busy -->
+  <text class="value" x="8" y="218">5 of 10 machines busy</text>
+  <text class="lab" x="8" y="240">one pick</text>
+  <rect class="s1" x="112" y="227" width="190.0" height="16" rx="2"/>
+  <text class="value" x="309.0" y="240">50%</text>
+  <text class="lab" x="8" y="264">better of two</text>
+  <rect class="s2" x="112" y="251" width="95.0" height="16" rx="2"/>
+  <text class="value" x="214.0" y="264">25%</text>
+
+  <!-- how it was worked out -->
+  <text class="note" x="8" y="300">Derived: both picks busy = chance × chance.</text>
+  <text class="note" x="8" y="320">Illustrative inputs. Not a measurement.</text>
+</svg>

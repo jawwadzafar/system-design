@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 456" role="img" aria-labelledby="t d">
+  <title id="t">Four places on a request's path where a machine can be chosen</title>
+  <desc id="d">One request passes from the client through the name lookup, a connection balancer and a request balancer to the machines. Each of the four can choose a machine, and each sees less or more: the client only its own requests, the name lookup a resolver and not the user, the connection balancer addresses and ports, and the request balancer the request itself.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .new { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 2.5; }
+    .bad { fill: #F1EDE5; stroke: #C01F45; stroke-width: 2; stroke-dasharray: 5 4; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .lost { fill: none; stroke: #C01F45; stroke-width: 2; stroke-dasharray: 5 4; }
+    .head { fill: #1B1F23; }
+    .x { fill: none; stroke: #C01F45; stroke-width: 2.5; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .new { fill: #1C2024; stroke: #5AA5E6; }
+      .bad { fill: #1C2024; stroke: #F0668A; }
+      .line { stroke: #ECE9E3; }
+      .lost { stroke: #F0668A; }
+      .head { fill: #ECE9E3; }
+      .x { stroke: #F0668A; }
+      .m { fill: #A3A8AD; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- 1 the client -->
+  <rect class="box" x="8" y="8" width="344" height="70" rx="8"/>
+  <text class="b" x="20" y="30">The client</text>
+  <text x="20" y="50">Can choose for itself, per request.</text>
+  <text x="20" y="68">Sees only its own requests.</text>
+  <path class="line" d="M60 78V106" marker-end="url(#a)"/>
+  <text class="m" x="74" y="97">looks up the name</text>
+
+  <!-- 2 the name lookup -->
+  <rect class="box" x="8" y="108" width="344" height="70" rx="8"/>
+  <text class="b" x="20" y="130">Name lookup (DNS)</text>
+  <text x="20" y="150">Chooses per lookup; the answer is cached.</text>
+  <text x="20" y="168">Sees a resolver, not the user.</text>
+  <path class="line" d="M60 178V206" marker-end="url(#a)"/>
+  <text class="m" x="74" y="197">client opens a connection</text>
+
+  <!-- 3 the connection balancer -->
+  <rect class="box" x="8" y="208" width="344" height="70" rx="8"/>
+  <text class="b" x="20" y="230">Connection balancer (layer 4)</text>
+  <text x="20" y="250">Chooses once per connection.</text>
+  <text x="20" y="268">Sees addresses and ports, not requests.</text>
+  <path class="line" d="M60 278V306" marker-end="url(#a)"/>
+  <text class="m" x="74" y="297">packets forwarded</text>
+
+  <!-- 4 the request balancer -->
+  <rect class="box" x="8" y="308" width="344" height="70" rx="8"/>
+  <text class="b" x="20" y="330">Request balancer (layer 7)</text>
+  <text x="20" y="350">Chooses for every request.</text>
+  <text x="20" y="368">Sees the request itself.</text>
+  <path class="line" d="M60 378V406" marker-end="url(#a)"/>
+  <text class="m" x="74" y="397">request passed on</text>
+
+  <!-- the machines -->
+  <rect class="box" x="8" y="408" width="104" height="40" rx="8"/>
+  <text x="60" y="433" text-anchor="middle">Machine A</text>
+  <rect class="box" x="128" y="408" width="104" height="40" rx="8"/>
+  <text x="180" y="433" text-anchor="middle">Machine B</text>
+  <rect class="box" x="248" y="408" width="104" height="40" rx="8"/>
+  <text x="300" y="433" text-anchor="middle">Machine C</text>
+</svg>
