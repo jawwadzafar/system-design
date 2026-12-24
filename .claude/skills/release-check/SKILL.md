@@ -27,7 +27,7 @@ Read first: `docs/release-checklist.md` and `docs/leak-protection.md`.
 3. **Read what a scanner cannot judge.** Skim every file that will be public
    for private project or employer details, real people's personal data, and
    internal names. Check commit messages and author details across the history.
-4. **Content gates.** Every page marked `published` or `approved` has a passing
+4. **Content gates.** Every page marked `published` has a passing
    fact check and comprehension review on its current text, and an honest
    ledger.
 5. **Licences and attribution.** No copied text or figures. A licence file

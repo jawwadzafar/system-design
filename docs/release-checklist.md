@@ -60,9 +60,16 @@ repository made from the clean current tree.
 
 ## 5. Owner actions (never done by an agent)
 
-- [ ] Owner has read the release report and says go.
-- [ ] Owner changes repository visibility.
-- [ ] Owner enables hosting and the deploy workflow.
+Release is one decision and three clicks, all the owner's:
+
+- [ ] Owner has read the release report (`reviews/release/<date>.md`) and
+      says go.
+- [ ] Settings > General > Change repository visibility > Public.
+- [ ] Settings > Pages > Source: **GitHub Actions**.
+- [ ] Actions > "Deploy site to GitHub Pages" > Run workflow, typing
+      `release` to confirm. The workflow repeats the full-history leak scan
+      and the content checks, builds the site for its public address, and
+      deploys it. It has no other trigger and has never been run.
 
 ## After release
 

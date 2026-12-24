@@ -2,7 +2,7 @@
 title: "Should you add a cache?"
 slug: add-a-cache
 type: decision
-area: scaling-reads
+area: scaling
 summary: "Add a cache only after the slow thing is as fast as you can make it, start with cache-aside and an expiry on every entry, and know whether your database could survive the cache being empty."
 minutes: 11
 status: in-review

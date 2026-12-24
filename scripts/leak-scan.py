@@ -90,6 +90,7 @@ def load_denylist() -> list[tuple[str, re.Pattern[str]]]:
 
 
 DENYLIST = load_denylist()
+NPM_CHECKSUM = re.compile(r'^\s*"integrity": "sha(1|256|384|512)-[A-Za-z0-9+/=]+",?\s*$')
 
 
 def check_line(line: str, *, message: bool = False) -> list[tuple[str, str]]:
@@ -132,9 +133,13 @@ def check_line(line: str, *, message: bool = False) -> list[tuple[str, str]]:
             found.append(("internal-hostname", m.group(0)))
     if message and AI_ATTRIBUTION.search(line):
         found.append(("ai-attribution", line.strip()[:40]))
-    for term, rx in DENYLIST:
-        if rx.search(line):
-            found.append(("denylist-term", mask(term)))
+    # A package checksum is random letters, so a short private term can occur
+    # in one by chance. Only the denylist rule is skipped, only on such lines.
+    if not NPM_CHECKSUM.match(line):
+        for term, rx in DENYLIST:
+            if rx.search(line):
+                # Never print the term: scanner output ends up in logs.
+                found.append(("denylist-term", f"a private term, {len(term)} chars"))
     return found
 
 

@@ -1,0 +1,83 @@
+---
+import Base from '../layouts/Base.astro';
+import { decisions, drills, topicMap, url } from '../lib/pages';
+
+const base = import.meta.env.BASE_URL;
+const live = new Map((await decisions()).map((p) => [p.data.slug, p.data]));
+const liveDrills = new Map((await drills()).map((p) => [p.data.slug, p.data]));
+const total = topicMap.areas.reduce((n, a) => n + a.pages.length, 0);
+const first = topicMap.areas.flatMap((a) => a.pages).find((p) => live.has(p.slug));
+---
+<Base
+  title="Loadbearing"
+  description="A system design handbook. One decision per page, answer first, about ten minutes each, made to be read on a phone."
+  current="home"
+>
+  <section class="hero">
+    <h1>The decisions that hold a system up</h1>
+    <p>
+      A system design handbook. One decision per page. The answer comes first,
+      then what it costs, how it fails, and how to check you understood.
+      About ten minutes each, made for a phone.
+    </p>
+    {first && (
+      <a class="start" href={url(base, 'decisions', first.slug)}>
+        <small>Start here</small>{first.title}
+      </a>
+    )}
+    <p class="count">
+      {live.size} of {total} decisions and {liveDrills.size} of {topicMap.drills.length} drills
+      are written and reviewed. The rest are listed in grey and are not written yet.
+    </p>
+  </section>
+
+  {topicMap.areas.map((area) => (
+    <section class="area">
+      <h2>{area.title}</h2>
+      <ul class="list">
+        {area.pages.map((p) => {
+          const d = live.get(p.slug);
+          return (
+            <li>
+              {d ? (
+                <a href={url(base, 'decisions', p.slug)} data-slug={p.slug}>
+                  <span class="t">{d.title}</span><span class="m">{d.minutes} min</span>
+                </a>
+              ) : (
+                <span class="planned"><span class="t">{p.title}</span><span class="m">not written yet</span></span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  ))}
+
+  <section class="area">
+    <h2>Drills: design it yourself, then compare</h2>
+    <ul class="list">
+      {topicMap.drills.map((p) => {
+        const d = liveDrills.get(p.slug);
+        return (
+          <li>
+            {d ? (
+              <a href={url(base, 'drills', p.slug)} data-slug={p.slug}>
+                <span class="t">{d.title}</span><span class="m">{d.minutes} min</span>
+              </a>
+            ) : (
+              <span class="planned"><span class="t">{p.title}</span><span class="m">not written yet</span></span>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+  <script is:inline>
+    try {
+      JSON.parse(localStorage.getItem('lb-read') || '[]').forEach(function (slug) {
+        var a = document.querySelector('.list a[data-slug="' + slug + '"]');
+        if (a) a.classList.add('read');
+      });
+    } catch (e) {}
+  </script>
+</Base>

@@ -1,0 +1,72 @@
+name: Deploy site to GitHub Pages
+
+# RELEASE IS THE OWNER'S STEP. This workflow never runs by itself: it has no
+# push trigger. The owner runs it by hand after docs/release-checklist.md says
+# GO, having made the repository public and set Settings > Pages > Source to
+# "GitHub Actions". Until then a run fails harmlessly at "configure-pages".
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "release" to deploy the site publicly'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: ${{ inputs.confirm == 'release' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Leak scan over the full history
+        run: |
+          python3 scripts/leak-scan.py --history
+          python3 scripts/leak-scan.py --tree
+          docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.30.1 \
+            git /repo --config /repo/.gitleaks.toml --redact --no-banner
+      - run: python3 scripts/check-content.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - id: pages
+        uses: actions/configure-pages@v5
+      - run: npm ci
+        working-directory: site
+      - run: npx playwright install --with-deps chromium
+        working-directory: site
+      - run: npm run build
+        working-directory: site
+        env:
+          SITE_URL: ${{ steps.pages.outputs.origin }}
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+      - run: python3 scripts/check-site-links.py site/dist "${{ steps.pages.outputs.base_path }}"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

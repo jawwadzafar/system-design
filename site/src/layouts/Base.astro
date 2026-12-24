@@ -1,0 +1,72 @@
+---
+import '../styles/tokens.css';
+import '../styles/site.css';
+
+interface Props {
+  title: string;
+  description: string;
+  current?: 'home' | 'about' | 'search';
+}
+const { title, description, current } = Astro.props;
+const base = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+const full = title === 'Loadbearing' ? title : `${title} · Loadbearing`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#FAF8F4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#14171A" media="(prefers-color-scheme: dark)" />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="article" />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <link rel="manifest" href={`${base}manifest.webmanifest`} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <a class="brand" href={base} aria-label="Loadbearing, home">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <path class="load" d="M23 5h18l-9 13z" />
+          <rect class="ink" x="7" y="22" width="50" height="9" />
+          <rect class="ink" x="12" y="31" width="9" height="27" />
+          <rect class="ink" x="43" y="31" width="9" height="27" />
+        </svg>
+        Loadbearing
+      </a>
+      <nav aria-label="Site">
+        <a href={base} aria-current={current === 'home' ? 'page' : undefined}>Pages</a>
+        <a href={`${base}search/`} aria-current={current === 'search' ? 'page' : undefined}>Search</a>
+        <a href={`${base}about/`} aria-current={current === 'about' ? 'page' : undefined}>About</a>
+      </nav>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="foot">
+      <p>
+        Loadbearing: the decisions that hold a system up. Text is licensed
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>;
+        code is MIT. <a href={`${base}about/`}>How these pages are made</a>.
+      </p>
+    </footer>
+    <script is:inline define:vars={{ base }}>
+      // Optional extras. Every page reads fully without this script.
+      if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        navigator.serviceWorker.register(base + 'sw.js', { scope: base });
+      }
+      document.querySelectorAll('.jump a').forEach(function (a) {
+        a.addEventListener('click', function () {
+          a.closest('details').removeAttribute('open');
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,69 @@
+---
+import Base from './Base.astro';
+import { areaTitle, ordered, url, type Page } from '../lib/pages';
+
+interface Props {
+  page: Page;
+  headings: { depth: number; slug: string; text: string }[];
+  kind: 'decisions' | 'drills';
+}
+const { page, headings, kind } = Astro.props;
+const d = page.data;
+const base = import.meta.env.BASE_URL;
+const sections = headings.filter((h) => h.depth === 2);
+const all = kind === 'decisions' ? await ordered() : [];
+const i = all.findIndex((p) => p.data.slug === d.slug);
+const prev = i > 0 ? all[i - 1] : null;
+const next = i >= 0 && i < all.length - 1 ? all[i + 1] : null;
+const reviewed = d.last_reviewed.toISOString().slice(0, 10);
+const passed = d.fact_check === 'pass' && d.comprehension === 'pass';
+---
+<Base title={d.title} description={d.summary}>
+  <p class="eyebrow">
+    {kind === 'drills' ? 'Drill' : areaTitle(d.area)} · {d.minutes} min read
+    {d.status !== 'published' && <span> · in review, not published</span>}
+  </p>
+  <article class="prose" data-pagefind-body data-slug={d.slug}>
+    <slot />
+  </article>
+
+  <p class="record" data-pagefind-ignore>
+    {passed ? (
+      <span><strong>Reviewed twice.</strong> Every claim was checked against its source, and a
+      reader with only the basics was able to follow the page. Last reviewed {reviewed}.</span>
+    ) : (
+      <span>This page is still in review. Last reviewed {reviewed}.</span>
+    )}
+  </p>
+
+  <nav class="pager" aria-label="More pages" data-pagefind-ignore>
+    {prev && <a href={url(base, 'decisions', prev.data.slug)}><small>Previous</small>{prev.data.title}</a>}
+    {next && <a href={url(base, 'decisions', next.data.slug)}><small>Next</small>{next.data.title}</a>}
+    <a href={base}><small>All pages</small>The topic map</a>
+  </nav>
+
+  <div class="jump" data-pagefind-ignore>
+    <details>
+      <summary>Sections</summary>
+      <ol>
+        {sections.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+      </ol>
+    </details>
+  </div>
+  <script is:inline define:vars={{ slug: d.slug }}>
+    // Remember on this device that the page was opened to its end.
+    try {
+      var end = document.querySelector('.record');
+      if (end && 'IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries, obs) {
+          if (entries[0].isIntersecting) {
+            var read = JSON.parse(localStorage.getItem('lb-read') || '[]');
+            if (read.indexOf(slug) < 0) read.push(slug);
+            localStorage.setItem('lb-read', JSON.stringify(read));
+            obs.disconnect();
+          }
+        }).observe(end);
+      }
+    } catch (e) {}
+  </script>
+</Base>

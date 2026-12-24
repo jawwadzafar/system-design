@@ -117,3 +117,15 @@ gitleaks git . --config .gitleaks.toml --redact
 Scanners match patterns. They do not know that a paragraph describes a private
 system. That is why the agent rules above come first, and why the release
 check includes a human read.
+
+## Two scanner rules added in Phase 2
+
+- **Package checksums.** The denylist rule skips lines of the form
+  `"integrity": "sha512-…"` in a package lock file. A checksum is random
+  letters, and a short private term matched inside two of them by chance.
+  Every other rule still applies to those lines, and the denylist applies to
+  every other line of the same file.
+- **Private terms are never printed.** A denylist finding reports only the
+  file, the line and the length of the term, because scanner output is copied
+  into logs and review reports. No agent reads, quotes or copies
+  `.leak-denylist`.

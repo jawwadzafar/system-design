@@ -8,7 +8,7 @@ where the real decision lies.
 
 - Each row is one **decision page**, titled as the question it answers.
 - **Wave** is the writing order. Wave 1 is the first release.
-- **Status**: `planned`, `researching`, `drafting`, `in review`, `approved`,
+- **Status**: `planned`, `researching`, `drafting`, `in review`,
   `published`.
 - Slugs are the file names under `content/decisions/`.
 
@@ -147,7 +147,8 @@ The URL shortener is the first drill on purpose: Zero to Prod builds one
 | **4. Steady growth** | Wave 2, then wave 3, a few pages at a time. Each goes through the full workflow | Ongoing |
 | **5. Upkeep** | Re-check published pages on a schedule: links, numbers, new incidents | Ongoing |
 
-Phases 2 and later start only after the owner approves Phase 1.
+The owner approved Phase 1 and all three waves on 2026-12-24. Writing proceeds
+in wave order; release stays the owner's step. Progress is in [status.md](status.md).
 
 ## Why wave 1 is these nine
 

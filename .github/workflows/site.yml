@@ -1,0 +1,36 @@
+name: Site
+
+# Checks the content against the standards and builds the site on every push.
+# It does not deploy. Deployment is .github/workflows/deploy.yml, run by hand.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Content checks and site build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Content checks (anatomy, budgets, gates, ledger, links, images)
+        run: python3 scripts/check-content.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+        working-directory: site
+      - name: Browser for build-time diagrams
+        run: npx playwright install --with-deps chromium
+        working-directory: site
+      - run: npm run build
+        working-directory: site
+      - name: Internal links in the built site
+        run: python3 scripts/check-site-links.py site/dist

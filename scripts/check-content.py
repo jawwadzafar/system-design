@@ -1,0 +1,271 @@
+#!/usr/bin/env python3
+"""Check every content page against the standards in docs/.
+
+    python3 scripts/check-content.py            all pages
+    python3 scripts/check-content.py <slug>     one page, with its word counts
+
+Standard library only. Exit status 1 if any page has an error. The rules come
+from docs/writing-standard.md, docs/visual-standard.md and docs/sources.md;
+change the document and this script together.
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CONTENT = ROOT / "content"
+MAP = json.loads((CONTENT / "topic-map.json").read_text())
+
+FIELDS = ["title", "slug", "type", "area", "summary", "minutes", "status",
+          "fact_check", "comprehension", "last_reviewed"]
+STATUS = {"draft", "in-review", "approved", "published"}
+GATE = {"pending", "pass", "fail"}
+ACCESS = ["full text read", "partial read", "transcript read", "slides read",
+          "abstract only", "secondary summary", "model memory",
+          "could not access"]
+DECISION_SECTIONS = [
+    "The short answer", "Before you read", "In plain words",
+    "When to choose what", "What it costs", "Rough numbers", "How it fails",
+    "Going deeper", "Check yourself", "Read or watch next", "Sources"]
+DRILL_SECTIONS = [
+    "The brief", "Before you start", "Your turn", "A worked answer",
+    "Where designs go wrong", "Going deeper", "Check yourself",
+    "Read or watch next", "Sources"]
+# section: (minimum, maximum) words. None means no limit on that side.
+BUDGET = {
+    "The short answer": (None, 100),
+    "Before you read": (None, 60),
+    "In plain words": (150, 300),
+    "When to choose what": (400, 650),
+    "What it costs": (150, 250),
+    "Rough numbers": (150, 250),
+    "How it fails": (300, 450),
+    "Going deeper": (250, 400),
+    "Check yourself": (None, 200),
+    "Read or watch next": (None, 150),
+}
+TOTAL = {"decision": (1700, 2300), "drill": (2400, 4200)}
+AVOID = ["simply", "obviously", "of course", "basically", "leverage",
+         "robust", "seamless", "blazing"]
+
+
+def front_matter(text):
+    m = re.match(r"---\n(.*?)\n---\n", text, re.S)
+    if not m:
+        return None, text
+    data = {}
+    for line in m.group(1).splitlines():
+        if ":" in line:
+            key, value = line.split(":", 1)
+            value = re.sub(r"\s+#.*$", "", value).strip().strip('"')
+            data[key.strip()] = value
+    return data, text[m.end():]
+
+
+def count_words(md):
+    """Words a reader reads: no code, diagram source, alt text or addresses."""
+    md = re.sub(r"```.*?```", " ", md, flags=re.S)
+    md = re.sub(r"!\[[^\]]*\]\([^)]*\)", " ", md)
+    md = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", md)
+    md = re.sub(r"<[^>]+>", " ", md)
+    md = re.sub(r"^\s*\|[-| :]+\|\s*$", " ", md, flags=re.M)
+    md = re.sub(r"[#*_`|>]", " ", md)
+    return len(re.findall(r"[A-Za-z0-9][A-Za-z0-9'’%.,:/×÷-]*", md))
+
+
+def sections(body):
+    parts = re.split(r"^## (.+)$", body, flags=re.M)
+    return [(parts[i].strip(), parts[i + 1]) for i in range(1, len(parts), 2)]
+
+
+def known_slugs():
+    out = {}
+    for area in MAP["areas"]:
+        for page in area["pages"]:
+            out[page["slug"]] = ("decision", area["id"])
+    for drill in MAP["drills"]:
+        out[drill["slug"]] = ("drill", "drills")
+    return out
+
+
+def check_svg(path, errors):
+    svg = path.read_text()
+    if "prefers-color-scheme: dark" not in svg:
+        errors.append(f"{path.name}: no dark-mode styles")
+    for size in re.findall(r"font-size:\s*([0-9.]+)px", svg):
+        if float(size) < 13:
+            errors.append(f"{path.name}: text at {size}px, under 13px")
+    for size in re.findall(r'font-size="([0-9.]+)"', svg):
+        if float(size) < 13:
+            errors.append(f"{path.name}: text at {size}px, under 13px")
+    m = re.search(r'viewBox="0 0 ([0-9.]+) ', svg)
+    if not m:
+        errors.append(f"{path.name}: no viewBox")
+    elif float(m.group(1)) > 400:
+        errors.append(f"{path.name}: viewBox wider than 400; draw for a phone")
+    if "<title" not in svg:
+        errors.append(f"{path.name}: no <title>")
+
+
+def check_page(path, verbose=False):
+    errors, notes = [], []
+    text = path.read_text()
+    data, body = front_matter(text)
+    if data is None:
+        return ["no front matter"], notes
+    for field in FIELDS:
+        if field not in data:
+            errors.append(f"front matter: missing {field}")
+    if errors:
+        return errors, notes
+    slug, kind = data["slug"], data["type"]
+    known = known_slugs()
+    if slug != path.stem:
+        errors.append("slug does not match the file name")
+    if slug not in known:
+        errors.append("slug is not in content/topic-map.json")
+    elif known[slug] != (kind, data["area"]):
+        errors.append(f"type and area should be {known[slug]}")
+    if data["status"] not in STATUS:
+        errors.append(f"unknown status {data['status']}")
+    for gate in ("fact_check", "comprehension"):
+        if data[gate] not in GATE:
+            errors.append(f"unknown {gate} value {data[gate]}")
+    if data["status"] == "published":
+        if data["fact_check"] != "pass" or data["comprehension"] != "pass":
+            errors.append("published without both reviews passing")
+        reviews = ROOT / "reviews" / slug
+        for name in ("fact-check", "comprehension"):
+            if not list(reviews.glob(f"{name}-*.md")):
+                errors.append(f"published with no {name} report in reviews/")
+    if len(data["title"]) > 60:
+        errors.append("title over 60 characters")
+    if not body.lstrip().startswith(f"# {data['title']}"):
+        errors.append("the first heading is not the title")
+
+    secs = sections(body)
+    names = [name for name, _ in secs]
+    wanted = DECISION_SECTIONS if kind == "decision" else DRILL_SECTIONS
+    if names != wanted:
+        errors.append(f"sections are {names}; the standard asks for {wanted}")
+    total = 0
+    for name, content in secs:
+        if name == "Sources":
+            continue
+        words = count_words(content)
+        total += words
+        low, high = BUDGET.get(name, (None, None)) if kind == "decision" else (None, None)
+        if name in ("The short answer", "The brief") and words > 100:
+            errors.append(f"{name}: {words} words, over 100")
+        elif high and words > high * 1.1:
+            errors.append(f"{name}: {words} words, budget {low or 0} to {high}")
+        elif (high and words > high) or (low and words < low):
+            notes.append(f"{name}: {words} words, budget {low or 0} to {high}")
+        if verbose:
+            print(f"  {words:5d}  {name}")
+    low, high = TOTAL.get(kind, (0, 10 ** 6))
+    if not low <= total <= high:
+        errors.append(f"{total} words; a {kind} is {low} to {high}")
+    minutes = max(1, round(total / 200))
+    if str(minutes) != data["minutes"]:
+        errors.append(f"minutes should be {minutes} ({total} words / 200)")
+    if verbose:
+        print(f"  {total:5d}  total, {minutes} minutes")
+
+    above = body.split("\n## Sources")[0]
+    for line in body.splitlines():
+        if line.startswith("|") and not re.match(r"^\|[-| :]+\|$", line):
+            cells = re.sub(r"\\\|", "", line).strip().strip("|").split("|")
+            if len(cells) > 3:
+                errors.append(f"table with {len(cells)} columns: {line[:50]}")
+                break
+    for block in re.findall(r"```(\w*)\n(.*?)```", body, re.S):
+        if block[0] == "mermaid":
+            if not re.match(r"\s*(flowchart|graph) TD", block[1]):
+                errors.append("Mermaid is only for a top-to-bottom flowchart")
+            continue
+        for line in block[1].splitlines():
+            if len(line) > 48:
+                errors.append(f"code line over 48 characters: {line[:40]}")
+    for word in AVOID:
+        if re.search(rf"\b{word}\b", above, re.I):
+            errors.append(f'word to avoid: "{word}"')
+    if re.search(r"\bholds? (the |a |your )?\w* ?up\b", above, re.I):
+        notes.append('"holds up" can be read as "delays"; reword')
+    if "—" in body:
+        notes.append("em dash; the house style uses commas, colons or full stops")
+
+    for alt, target in re.findall(r"!\[([^\]]*)\]\(([^)]+)\)", body):
+        if not alt.strip():
+            errors.append(f"image without alt text: {target}")
+        file = (path.parent / target).resolve()
+        if not file.is_file():
+            errors.append(f"image not found: {target}")
+        elif file.suffix == ".svg":
+            check_svg(file, errors)
+        else:
+            errors.append(f"image is not SVG: {target}")
+    for target in re.findall(r"(?<!!)\[[^\]]*\]\(([^)\s]+)\)", body):
+        if re.match(r"https?://", target) or target.startswith("#"):
+            continue
+        m = re.match(r"^(?:\./|\.\./(decisions|drills)/)?([a-z0-9-]+)\.md(#.*)?$", target)
+        if not m:
+            errors.append(f"link is neither a web address nor a page: {target}")
+            continue
+        folder = m.group(1) or path.parent.name
+        other = CONTENT / folder / f"{m.group(2)}.md"
+        if not other.is_file():
+            errors.append(f"link to a page that is not written: {target}")
+        elif data["status"] == "published":
+            other_data, _ = front_matter(other.read_text())
+            if other_data.get("status") != "published":
+                errors.append(f"published page links to an unpublished one: {target}")
+
+    ledger = dict(secs).get("Sources", "")
+    rows = [r for r in ledger.splitlines() if r.startswith("|")][2:]
+    if not rows:
+        errors.append("no source ledger table")
+    strong = 0
+    for row in rows:
+        cells = [c.strip() for c in row.strip().strip("|").split("|")]
+        access = cells[1] if len(cells) > 1 else ""
+        if not any(access.startswith(label) for label in ACCESS):
+            errors.append(f"ledger: unknown access level '{access[:30]}'")
+        if access.startswith(("full text read", "partial read", "transcript read")):
+            strong += 1
+    if rows and strong < 3:
+        errors.append("ledger: fewer than three sources read in full or in part")
+    if kind == "decision" and len(re.findall(r"<details>", body)) != 3:
+        errors.append("Check yourself needs exactly three <details> questions")
+    return errors, notes
+
+
+def main():
+    only = sys.argv[1] if len(sys.argv) > 1 else None
+    failed = 0
+    pages = sorted(CONTENT.glob("decisions/*.md")) + sorted(CONTENT.glob("drills/*.md"))
+    if only:
+        pages = [p for p in pages if p.stem == only]
+        if not pages:
+            sys.exit(f"no page with slug {only}")
+    for path in pages:
+        if only:
+            print(f"{path.relative_to(ROOT)}")
+        errors, notes = check_page(path, verbose=bool(only))
+        for note in notes:
+            print(f"note   {path.stem}: {note}")
+        for error in errors:
+            print(f"ERROR  {path.stem}: {error}")
+        failed += bool(errors)
+    brand = (ROOT / "brand/tokens.css").read_text()
+    site = ROOT / "site/src/styles/tokens.css"
+    if site.is_file() and site.read_text() != brand:
+        print("ERROR  site/src/styles/tokens.css differs from brand/tokens.css")
+        failed += 1
+    print(f"check-content: {len(pages)} pages, {failed} with errors")
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()

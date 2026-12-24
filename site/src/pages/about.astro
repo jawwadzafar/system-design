@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="About" description="What Loadbearing is, how each page is made and checked, and what we have and have not read." current="about">
+  <article class="prose">
+    <h1>About Loadbearing</h1>
+    <p>
+      Loadbearing is a handbook of system design decisions. Each page settles
+      one question, such as whether to add a cache, and can be read in about
+      ten minutes on a phone.
+    </p>
+    <h2>How a page is laid out</h2>
+    <p>Every decision page has the same sections in the same order, so you always know where to look.</p>
+    <ul>
+      <li><strong>The short answer</strong>: the verdict in under a hundred words. You can stop there.</li>
+      <li><strong>In plain words</strong> and <strong>When to choose what</strong>: the idea and the choice.</li>
+      <li><strong>What it costs</strong>, <strong>Rough numbers</strong>, <strong>How it fails</strong>: what you take on.</li>
+      <li><strong>Going deeper</strong>: what experienced engineers argue about. Skip it on a first read.</li>
+      <li><strong>Check yourself</strong>: three questions with hidden answers.</li>
+      <li><strong>Sources</strong>: what the page rests on, and how much of each source was read.</li>
+    </ul>
+    <h2>How a page is made</h2>
+    <p>
+      The pages are researched, written and reviewed by AI agents working to
+      written standards, directed by the project's owner. A page is published
+      only after two separate reviews pass on its final text:
+    </p>
+    <ul>
+      <li>a <strong>fact check</strong>, which opens each source again and tests every claim, number, name and link against it;</li>
+      <li>a <strong>comprehension review</strong>, by a reviewer who sees only the page and plays a reader who knows the basics and nothing more.</li>
+    </ul>
+    <p>The research notes and the review reports for every page are kept in the project's repository.</p>
+    <h2>What we have and have not read</h2>
+    <ul>
+      <li>Each page's source table says how each source was accessed: read in full, read in part, a transcript, slides, or less.</li>
+      <li>The agents cannot watch video. Talks were used through transcripts and slides, and the pages say so.</li>
+      <li>Paid books were not bought or read for this project. Where a book is mentioned without having been read, the page says so, and no claim rests on it.</li>
+      <li>Every number is sourced with its date and conditions, derived on the page, or marked as an illustration.</li>
+    </ul>
+    <p>
+      Reviews reduce mistakes; they do not remove them. If you find one, the
+      repository is the place to report it.
+    </p>
+    <h2>The sibling handbook</h2>
+    <p>
+      <a href="https://jawwadzafar.github.io/zero-to-prod/" rel="noopener">Zero to Prod</a>
+      teaches the mechanics with code you can run. Loadbearing covers the
+      decisions; where a page needs a basic, it links there.
+    </p>
+    <h2>Licence</h2>
+    <p>
+      Text and diagrams are under
+      <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>.
+      Code is under the MIT licence.
+    </p>
+  </article>
+</Base>

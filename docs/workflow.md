@@ -36,8 +36,8 @@ flowchart TD
     G -- "no" --> H["Revise"]
     H --> E
     H --> F
-    G -- "yes" --> I["Owner approval"]
-    I --> J["Release check"]
+    G -- "yes" --> I["Published<br/>in the repository"]
+    I --> J["Release check<br/>then the owner releases"]
 ```
 
 ### 1. Pick
@@ -121,10 +121,14 @@ notes had right, so the fact checker must check the page against the source,
 not against the notes. And each revision creates new small confusions, so a
 fresh comprehension reviewer each round is worth its cost.
 
-### 7. Owner approval
+### 7. Publish
 
-The orchestrator sets the page to `approved` only when the owner says so.
-Until the project is released, approved pages stay in the private repo.
+On 2026-12-24 the owner removed the per-page approval step: review is done by
+agents. When both reviews pass on the final text, the orchestrator sets
+`fact_check: pass`, `comprehension: pass` and `status: published`, runs
+`python3 scripts/check-content.py`, builds the site, and commits and pushes
+that one page. "Published" means shown by the site build. The site itself is
+not public until the owner releases it.
 
 ### 8. Release
 
@@ -132,6 +136,31 @@ The release checker runs the checklist in
 [release-checklist.md](release-checklist.md), including the leak scan over the
 full git history. Publication and any change of repository visibility are done
 by the owner, never by an agent.
+
+## How the pipeline is run from wave 1 on
+
+The exemplar used the full cast. With 47 pages and 8 drills to write under a
+usage limit, the same gates are kept with fewer agent runs:
+
+| Stage | Who | Notes |
+|---|---|---|
+| Research | One agent runs both research skills, written sources first | Two notes files, as before. Budget about 12 to 16 sources opened |
+| Write and draw | One agent runs `write-page` then `make-diagram` | It runs `check-content.py <slug>` and looks at its own phone screenshots before handing over |
+| Review, round 1 | A fact checker and a comprehension reviewer, in parallel, both fresh | The comprehension reviewer is given the page file and phone screenshots only |
+| Revise | The writer agent is resumed with both reports | Small wording fixes may be applied by the orchestrator |
+| Confirming round | A fresh fact checker scoped to the changes; a fresh comprehension reviewer on the whole page | Skipped only if round 1 passed and asked for no change at all |
+
+Two pages are in progress at a time, and never more than three agents run at
+once. A page that fails twice gets a third round; after three it is re-scoped.
+
+**Links between pages.** A page links to another page only if that page's
+file exists, with a relative link (`other-slug.md`). The check fails on a link
+to an unwritten page, and on a published page linking to an unpublished one.
+Unwritten pages are mentioned in words, without a link.
+
+**Phone screenshots.** `cd site && LB_SHOW_DRAFTS=1 npm run build && npm run
+shots -- decisions/<slug>` writes numbered slices of the page at 390 pixels
+wide to `site/.shots/`, which git ignores. Add `--dark` for the dark theme.
 
 ## Rules for running agents
 
@@ -162,7 +191,8 @@ research/library-survey.md the source library
 reviews/<slug>/            fact-check and comprehension reports, by round
 .claude/agents/            agent definitions
 .claude/skills/            procedures
-scripts/                   leak scan, setup, preview
+scripts/                   leak scan, content checks, setup
+site/                      the Astro site; reads content/ and brand/
 .githooks/                 pre-commit and commit-msg hooks
 ```
 

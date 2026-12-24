@@ -1,7 +1,7 @@
 # Build plan
 
-How the site will be built. Nothing here is built yet: Phase 1 delivers the
-standards and one page. The site is Phase 2, after the owner approves.
+How the site is built. **The site exists**, in `site/`, since 2026-12-24. See
+"What was built" at the end for where it differs from the plan below.
 
 ## Goals, in priority order
 
@@ -144,3 +144,46 @@ During Phase 1 a page is previewed two ways:
 - A printable or e-reader edition.
 - Audio versions of pages, for listening on the go. This needs a text-to-speech
   service and is an owner decision.
+
+## What was built (2026-12-24)
+
+```text
+cd site
+npm ci
+npm run build                 # static site in site/dist, with search index
+npm run preview               # serve it locally
+LB_SHOW_DRAFTS=1 npm run build   # also show pages still in review
+npm run shots -- decisions/<slug> [--dark]   # phone screenshots
+python3 ../scripts/check-content.py [slug]   # the standards as tests
+```
+
+| Piece | State |
+|---|---|
+| Astro 7, static output, content read from `content/` | Built. Versions pinned in `site/package.json` |
+| Decision and drill template, home page as the topic map, about, search, 404 | Built |
+| Unwritten pages | Listed on the home page in grey as "not written yet", with no link. Only `published` pages are built |
+| Mermaid at build time | Built with `rehype-mermaid`; recoloured from the tokens by CSS, so it follows light and dark |
+| Search | Pagefind, loaded only on the search page |
+| Offline | A small service worker: visited pages and the page list |
+| Read marks | Kept on the device in local storage; no account |
+| Checks | `scripts/check-content.py` and `scripts/check-site-links.py`, run in CI (`.github/workflows/site.yml`) |
+| Deploy | `.github/workflows/deploy.yml`, manual only, never run. Release is the owner's step |
+
+Differences from the plan, and why:
+
+- **No manual light and dark switch.** The site follows the device. Page
+  images are SVG files that follow the device setting, so a manual switch
+  would leave pictures in the wrong theme.
+- **JavaScript.** No script is needed to read a page. Three small optional
+  scripts exist: closing the sections menu after a tap, read marks, and the
+  service worker. Search needs script and says so.
+- **Hand-written SVG is linked, not inlined.** Simpler, and cached separately.
+- **Screenshot tests** are a script for reviewers (`npm run shots`), which
+  fails if a page scrolls sideways; there is no pixel comparison.
+- **External links** are checked by the fact checker per page, not in CI, so
+  a build does not fail when someone else's site is down.
+- **Build-time Mermaid needs a browser.** CI installs Playwright's Chromium.
+  Locally, run `npx playwright install chromium` once, or point `LB_CHROMIUM`
+  at an installed Chromium binary.
+- **Page weight** is not yet an automated check. Measured by hand: see
+  [status.md](status.md).

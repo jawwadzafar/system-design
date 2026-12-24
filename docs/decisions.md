@@ -46,3 +46,15 @@ changed. Later choices are appended at the bottom, dated.
 | 2026-12-24 | Two leak scanners | gitleaks for credential formats; a small project scanner for IPs, e-mail addresses, home paths, attribution and private terms, which gitleaks does not look for |
 | 2026-12-24 | A commit-msg hook rejects attribution lines and session links | The project rule is that commits carry no such lines; a hook makes it hold for every session |
 | 2026-12-24 | Only the orchestrator runs git | One history, no races between agents |
+
+## Choices made in Phase 2
+
+| Date | Choice | Why |
+|---|---|---|
+| 2026-12-24 | Owner approved all recommendations and removed the per-page owner gate | Recorded in [owner-decisions.md](owner-decisions.md). A page is published when both agent reviews pass on its final text |
+| 2026-12-24 | One research agent per page runs both research skills; one agent writes and draws | 47 pages and 8 drills under a usage limit. The two review gates, the fresh reviewers and the confirming round are unchanged |
+| 2026-12-24 | The site follows the device theme; no manual switch | Page images are SVG files that follow the device, so a switch would leave them in the wrong theme |
+| 2026-12-24 | The standards are tests: `scripts/check-content.py` | Anatomy, budgets, gates, ledger labels, links and images are checked on every push, so quality does not rest on memory |
+| 2026-12-24 | Pages link only to pages whose file exists | The site must be complete at every commit; a link to an unwritten page would be broken |
+| 2026-12-24 | The deploy workflow has only a manual trigger with a typed confirmation | Release is a single step that only the owner takes |
+| 2026-12-24 | Area ids live in `content/topic-map.json`, which the site and the checks read | One machine-readable map; `docs/topic-map.md` stays the readable plan |

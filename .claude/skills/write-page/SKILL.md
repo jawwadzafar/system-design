@@ -32,7 +32,8 @@ Read first, in full: `docs/writing-standard.md`, `docs/audience.md`,
 8. **Write the source ledger.** One row per source the page rests on, with the
    access level copied from the research log. Do not raise a level. State
    which parts of the page are the project's own inference.
-9. **Count.** Word count per section against the budget; reading time.
+9. **Count.** Run `python3 scripts/check-content.py <slug>` and fix every
+   error. It prints the word count per section and the `minutes` value to use.
 10. **On a revision**, answer every finding in the review reports: fix it, or
     say in your reply why not.
 
@@ -41,6 +42,9 @@ Read first, in full: `docs/writing-standard.md`, `docs/audience.md`,
 - Own words. At most two quotations, under 25 words each.
 - No recommendation in "Read or watch next" for a source nobody accessed. Say
   what was read and what was not.
+- Link to another Loadbearing page only if its file exists (`other-slug.md`).
+  Mention unwritten pages in words. Never write "holds up".
+- `area` is the area id from `content/topic-map.json`.
 - Plain Markdown and YAML front matter only. Tables of at most three columns.
   Code lines under 48 characters.
 - Words to avoid are listed in the standard. No hype.

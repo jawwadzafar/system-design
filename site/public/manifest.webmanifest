@@ -1,0 +1,11 @@
+{
+  "name": "Loadbearing",
+  "short_name": "Loadbearing",
+  "description": "The decisions that hold a system up.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "minimal-ui",
+  "background_color": "#FAF8F4",
+  "theme_color": "#FAF8F4",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

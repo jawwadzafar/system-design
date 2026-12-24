@@ -48,6 +48,31 @@ Sections 1 to 7 are the page for the reader with basics. Section 8 is for
 seniors. A page may leave out section 6 only if the decision has no meaningful
 numbers, and must say so.
 
+### Anatomy of a drill
+
+A drill has these fixed headings, in this order. It is 2,400 to 4,200 words.
+
+| # | Section | Job |
+|---|---|---|
+| 1 | **The brief** | What to design, with the numbers given. At most 100 words |
+| 2 | **Before you start** | The decision pages the drill leans on, as links |
+| 3 | **Your turn** | The questions to answer on paper before reading on, and how long to spend |
+| 4 | **A worked answer** | One reasonable design, step by step: requirements, estimates, the design, each choice linked to its decision page |
+| 5 | **Where designs go wrong** | Common mistakes in this exercise, and how the design fails in production |
+| 6 | **Going deeper** | What changes at ten times the scale; what seniors would push on |
+| 7 | **Check yourself** | Three questions with hidden answers |
+| 8 | **Read or watch next** | As on a decision page |
+| 9 | **Sources** | The ledger |
+
+A worked answer is one good design, not the only one, and says so.
+
+### Links to other pages
+
+Link to another Loadbearing page with a relative file link, `other-slug.md`
+(or `../drills/slug.md`), and only if that file exists. Mention an unwritten
+page in words, without a link. `python3 scripts/check-content.py` enforces
+this, the anatomy and the budgets; run it before handing a page over.
+
 ### Front matter
 
 Every page starts with this block. It is plain YAML so any site generator can
@@ -58,10 +83,10 @@ read it.
 title: "Should you add a cache?"
 slug: add-a-cache
 type: decision            # decision | drill | reference
-area: scaling-reads       # an area from docs/topic-map.md
+area: scaling             # an area id from content/topic-map.json
 summary: "One sentence for search results and link previews."
 minutes: 10
-status: draft             # draft | in-review | approved | published
+status: draft             # draft | in-review | published
 fact_check: pending       # pending | pass | fail, with date
 comprehension: pending    # pending | pass | fail, with date
 last_reviewed: 2026-12-24
@@ -171,4 +196,4 @@ A page is done when:
 2. the fact check passes ([workflow.md](workflow.md));
 3. the comprehension review passes;
 4. the leak scan is clean;
-5. the owner has approved it for publication.
+5. `python3 scripts/check-content.py` reports no error for it.
