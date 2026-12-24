@@ -127,7 +127,12 @@ no claim, unless the owner rules otherwise for that site.
 
 A robots file with no rule against the path, for anyone, is not a refusal,
 even if it carries a preamble that sets no value. A path the file disallows
-is not opened, whatever the page says it holds. Check it
+is not opened, whatever the page says it holds.
+
+When an author's own page links to a host that refuses, and the same file
+sits unchallenged in the author's own directory beside that page, the copy
+in the author's directory is the author's copy and may be read. The ledger
+names it and says the linked host refused. The refusing host is not retried. Check it
 before fetching from a personal site. If a page was fetched before the
 refusal was noticed, its text is deleted and nothing from it is used; the
 notes record that this happened.
