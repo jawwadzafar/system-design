@@ -63,3 +63,5 @@ be listed.
 
 - If a site refuses your request, do not work around the refusal. Log the
   source as `could not access` (see `docs/sources.md`).
+
+- Requests to outside sites carry nothing about this project or its owner: use the tool's default client name, and put no project, repository or personal name in a header, URL or query.

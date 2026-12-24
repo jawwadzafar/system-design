@@ -132,7 +132,19 @@ is not opened, whatever the page says it holds.
 When an author's own page links to a host that refuses, and the same file
 sits unchallenged in the author's own directory beside that page, the copy
 in the author's directory is the author's copy and may be read. The ledger
-names it and says the linked host refused. The refusing host is not retried. Check it
+names it and says the linked host refused. The refusing host is not retried.
+
+The same holds for documentation whose authors publish its source in their
+own public repository: when the documentation site answers with a bot
+challenge, the files in the authors' repository may be read. The ledger
+names the repository and branch, and says the branch may describe a newer
+release than the site. This does not apply when the site's robots file
+refuses AI clients: then the authors have said no, and no copy of theirs is
+read.
+
+Requests to outside sites carry nothing about this project or its owner:
+no project name, repository name, person's name or email in the client
+name, a header, a URL or a query. Use the tool's default client name. Check it
 before fetching from a personal site. If a page was fetched before the
 refusal was noticed, its text is deleted and nothing from it is used; the
 notes record that this happened.
