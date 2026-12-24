@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 424" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 444" role="img" aria-labelledby="t d">
   <title id="t">Three questions before adding a cache</title>
-  <desc id="d">Ask three questions in order. If the same answers are not read far more often than they change, do not cache. If a slightly old answer is not acceptable, do not cache. If the database could carry the full load with the cache empty, use cache-aside with a TTL on every entry. If it could not, add database capacity or run the cache as a critical system.</desc>
+  <desc id="d">Ask three questions in order. If the same answers are not read far more often than they change, do not cache. If a slightly old answer is not acceptable, do not cache. If the database could carry the full load with the cache empty, the cache is a speed-up: use cache-aside with an expiry time on every entry. If it could not, the cache is holding the system up: do the same, and also protect the database as described under How it fails.</desc>
   <style>
     text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
     .q { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
@@ -9,7 +9,7 @@
     .care { fill: none; stroke: #9A5B00; stroke-width: 2.5; stroke-dasharray: 6 4; }
     .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
     .head { fill: #1B1F23; }
-    .yn { font-size: 13px; fill: #5B6268; }
+    .yn { font-size: 13.5px; font-weight: 700; fill: #1B1F23; }
     .b { font-weight: 700; }
     @media (prefers-color-scheme: dark) {
       text { fill: #ECE9E3; }
@@ -19,7 +19,7 @@
       .care { stroke: #E0A030; }
       .line { stroke: #ECE9E3; }
       .head { fill: #ECE9E3; }
-      .yn { fill: #A3A8AD; }
+      .yn { fill: #ECE9E3; }
     }
   </style>
   <defs>
@@ -67,13 +67,16 @@
   <path class="line" d="M272 280V328" marker-end="url(#a)"/>
   <text class="yn" x="280" y="309">no</text>
 
-  <rect class="go" x="6" y="331" width="164" height="86" rx="8"/>
-  <text class="b" x="18" y="356">A speed-up</text>
-  <text x="18" y="377">Cache-aside, with a</text>
-  <text x="18" y="396">TTL on every entry</text>
+<rect class="go" x="6" y="331" width="164" height="106" rx="8"/>
+  <text class="b" x="18" y="356">It is a speed-up</text>
+  <text x="18" y="377">Use cache-aside, with</text>
+  <text x="18" y="396">an expiry time on</text>
+  <text x="18" y="415">every entry</text>
 
-  <rect class="care" x="190" y="331" width="164" height="86" rx="8"/>
-  <text class="b" x="202" y="356">Holding you up</text>
-  <text x="202" y="377">Add database capacity,</text>
-  <text x="202" y="396">or run it as critical</text>
+  <!-- dashed amber: a risk to manage, not a stop -->
+  <rect class="care" x="190" y="331" width="164" height="106" rx="8"/>
+  <text class="b" x="202" y="356">It holds you up</text>
+  <text x="202" y="377">The same, and also</text>
+  <text x="202" y="396">protect the database:</text>
+  <text x="202" y="415">see "How it fails"</text>
 </svg>

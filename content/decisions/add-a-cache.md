@@ -4,7 +4,7 @@ slug: add-a-cache
 type: decision
 area: scaling-reads
 summary: "Add a cache only after the slow thing is as fast as you can make it, start with cache-aside and an expiry on every entry, and know whether your database could survive the cache being empty."
-minutes: 10
+minutes: 11
 status: in-review
 fact_check: pending
 comprehension: pending
@@ -16,21 +16,22 @@ last_reviewed: 2026-12-24
 ## The short answer
 
 **Not first.** A cache makes repeated reads fast by keeping a second copy of
-the answers. That copy can be out of date, and it can disappear.
+the answers, which can be out of date and can vanish.
 
-Add one when the same answers are read far more often than they change, a
-slightly old answer is acceptable, and you have already tried to make the slow
-thing fast. Start with **cache-aside**, and give every
-entry an expiry time.
+Add one when the same answers are read far more often than they change,
+slightly old answers are acceptable, and you have tried to fix the slowness.
+Start with **cache-aside**, where your code asks the database only if the
+cache has no answer. Give every cached answer an expiry time.
 
-Then ask: **could your database carry the full load if the cache were
-empty?** If not, the cache is holding the system up, and must be run that way.
+Ask: **could your database carry the full load with the cache empty?** If not,
+the cache holds the system up, and the database needs protecting.
 
 ## Before you read
 
 - You know what a database query is, and that some are slow.
-- New to caching? [Redis and caching in Zero to Prod](https://jawwadzafar.github.io/zero-to-prod/learn/data/redis-and-caching)
-  teaches the mechanics with code you can run. This page is about the decision.
+- Optional: for the mechanics, with code you can run, see
+  [Redis and caching](https://jawwadzafar.github.io/zero-to-prod/learn/data/redis-and-caching)
+  in our sibling handbook, Zero to Prod.
 
 ## In plain words
 
@@ -40,7 +41,8 @@ the counter in seconds. Only unusual requests send someone to the warehouse.
 A **cache** is the counter: a small, fast store of recent answers, usually
 held in memory. Your application asks the cache first. If the answer is there,
 that is a **hit**. If not, that is a **miss**: the application asks the
-database, then puts the answer in the cache for next time.
+database, then puts the answer in the cache for next time. Each stored answer
+is called an **entry**.
 
 ```mermaid
 flowchart TD
@@ -54,35 +56,42 @@ flowchart TD
 The share of requests that are hits is the **hit ratio**. It is the number
 that tells you whether the cache is earning its place.
 
-The catch: there are now two copies of the data. The
-database holds the truth, and the cache holds a copy of what was true when it
-was saved. Everything hard about caching comes from that.
+The catch: there are now two copies of the data. The database holds the truth,
+and the cache holds a copy of what was true when it was saved. Everything hard
+about caching comes from that.
 
 ## When to choose what
 
 ### First: whether
 
-A cache is worth considering when all three hold:
+Two conditions must both hold:
 
-1. The thing behind it is slow, or expensive to make bigger.
-2. Many requests ask for the same answers, so hits are likely.
-3. Readers can live with an answer that is a little out of date.
+1. **The same answers are read far more often than they change.**
+2. **A slightly old answer is acceptable.**
 
-Leave it out when most requests would miss, when each request needs its own
-unique answer, or when a wrong answer is costly (a balance, a permission
-check). And try the cheaper fix first: a missing index or a wasteful query is
-often the real problem, and a cache would only hide it.
+If each request needs its own unique answer, or a wrong answer is costly (a
+bank balance, a permission check), leave the cache out.
+
+And one thing to do first: **make the slow thing fast.** Often the real
+problem is a wasteful query, or a missing **index** (a lookup structure that
+lets a database find rows without reading them all). A cache would only hide
+it. A cache earns its place when the thing behind it is still slow, or
+expensive to make bigger, after that.
 
 ### Then: which kind
 
 | Pattern | What happens | Choose it when |
 |---|---|---|
 | **Cache-aside** | Your code checks the cache, and on a miss reads the database and saves a copy | Default. Works with any cache |
-| **Read-through** | Your code asks only the cache. The cache fetches on a miss | The cache product offers it, or many clients share one data source |
-| **Write-through** | A write goes to the cache, which writes the database before replying | A read right after a write must see the new value |
-| **Write-behind** | The cache replies at once and writes the database later | Almost never. It can lose writes it has already confirmed |
+| **Read-through** | Your code asks only the cache. The cache fetches on a miss | Your cache product offers it. Caching logic stays out of your code |
+| **Write-through** | A write goes to the cache, which writes the database before replying | Your cache product offers it, and a read straight after a write must be fresh |
+| **Write-behind** | The cache replies at once and writes the database later | Almost never, in our judgement. Writes it has confirmed can be lost |
 
-Cache-aside in full:
+Some documentation uses "write-through" differently, to mean that your code
+writes both the database and the cache.
+
+Cache-aside in full. A **key** is the name an answer is stored under,
+such as `user:42`. `ttl` is how long to keep the entry, explained below.
 
 ```text
 read(key):
@@ -97,29 +106,46 @@ write(key, v):
   cache.delete(key)
 ```
 
-Two details in the write matter. Write the database first, then the cache.
-And **delete** the cached entry; do not overwrite it. A deleted entry is
-refilled by the next read. Repeating a delete does no harm.
+Two details in `write` matter:
+
+- **Database first, then cache.** If you clear the cache first, a read can
+  arrive in between, fetch the old value from the database, and save it again.
+- **Delete the entry. Do not replace it with the new value.** If two writes
+  overlap, their cache updates can land in the opposite order to their
+  database writes, and the older value stays. A deleted entry cannot be wrong.
+  The next read refills it.
 
 ### Where it lives
 
+Most applications run as several copies, on several servers.
+
 - **Inside each server's memory.** Fastest, and nothing new to run. But every
-  server has its own copy, so two servers can give different answers, and a
-  new or restarted server starts empty.
+  server has its own copy, so two servers can give different answers. And a
+  new or restarted server starts empty, so each release briefly sends more
+  load to the database.
 - **A shared cache on the network** (Redis and Memcached are common choices).
-  One copy for all servers, and it survives your deployments. But it is one
-  more system to run, and one more thing that can fail.
+  One copy for all servers, and it survives releases of your code. But it is
+  one more system to run, and one more thing that can fail.
 
 ### How entries stay fresh
 
-Give every entry a **TTL (time to live)**: a time after which the cache
-discards it. A TTL does not make an entry correct. It limits how long it can
-be wrong. Add delete-on-write, as above, when people must see their own
-changes straight away.
+Give every entry a **TTL (time to live)**. This is the expiry time from the
+short answer: after it, the cache discards the entry. A TTL does not make an
+entry correct. It limits how long it can be wrong.
 
-### The three questions, in order
+We found no trustworthy rule for choosing the value. Start from how old an
+answer your readers can accept. The delete in `write` above is what lets
+people see their own changes straight away.
 
-![Three questions in order. Read far more often than changed? If no, do not cache. Slightly old answer acceptable? If no, do not cache. Could the database carry the full load with the cache empty? If yes, the cache is a speed-up: use cache-aside with a TTL on every entry. If no, the cache is holding the system up: add database capacity or run the cache as a critical system.](../assets/add-a-cache/three-questions.svg)
+### The decision in one picture
+
+![Three questions in order. Are the same answers read far more often than they change? If no, do not cache. Is a slightly old answer acceptable? If no, do not cache. Could the database carry the full load with the cache empty? If yes, the cache is a speed-up: use cache-aside with an expiry time on every entry. If no, it holds the system up: do the same, and also protect the database.](../assets/add-a-cache/three-questions.svg)
+
+If the answer to question 3 is no, you have two options. Add database
+capacity until the answer is yes. Or keep the cache and protect the database
+with the defences under "How it fails": limit how many requests may reach the
+database at once, never empty the whole cache at once, and refill it
+gradually.
 
 ## What it costs
 
@@ -137,15 +163,17 @@ changes straight away.
 
 ## Rough numbers
 
-**Speed.** A shared in-memory cache on the same network answers in under a
-millisecond. Facebook measured a median of 333 microseconds and a 95th
-percentile of 1.135 ms for a cache round trip in production, published in
-2013, including time spent in the client.
+**Speed.** A shared in-memory cache on the same network typically answers in
+under a millisecond. Facebook reported that half of its cache requests took
+under a third of a millisecond (333 microseconds), and the slowest 5% took
+more than 1.135 milliseconds. That was measured on its live systems,
+published in 2013, and includes time spent in the application's own code.
 
-**Hit ratio and speed.** Average time per read is the cache time plus the miss
-share times the database time. Suppose the cache takes 1 ms and the database
-50 ms. With 90% hits, the average is 1 + 0.1 × 50 = 6 ms. With 99% hits it is
-1.5 ms. These inputs are illustrative, not measured.
+**Hit ratio and speed.** Average time per read is the cache time, plus the
+database time multiplied by the share of requests that miss. Suppose the cache
+takes 1 ms and the database 50 ms. With 90% hits, the average is
+1 + 0.1 × 50 = 6 ms. With 99% hits it is 1.5 ms. These inputs are
+illustrative, not measured.
 
 **Hit ratio and load.** With 90% hits the database sees one tenth of the
 reads. Turn that around: if the cache empties, the database gets ten times its
@@ -159,7 +187,8 @@ usual load at once.
 the database. Watch the number of misses per second, not only the hit ratio.
 
 **The slowest requests are not helped.** A miss is as slow as before, plus the
-cache lookup. With 5% misses, your slowest 1% of requests are all misses.
+cache lookup. If 5 in every 100 requests miss, the slowest 1 in 100 are almost
+certainly misses, so the cache has not made them faster.
 
 ## How it fails
 
@@ -175,91 +204,88 @@ result, or serve the old value while one request refreshes it.
 
 ### The cache empties and cannot refill
 
-This is the failure that takes sites down.
+This is the failure that takes sites down. It depends on one fact: a request
+that waits too long gives up (a **timeout**), and a request that gave up saves
+nothing in the cache.
 
-```mermaid
-flowchart TD
-    A["Cache is emptied<br/>(restart, deploy, failure)"] --> B["Every request<br/>goes to the database"]
-    B --> C["Database overloads,<br/>queries time out"]
-    C --> D["Timed-out queries<br/>fill nothing"]
-    D -.->|"cache stays empty"| B
-```
+![A loop. The cache is emptied. Every request goes to the database. The database overloads and requests give up waiting. A request that gave up saves nothing in the cache, so the cache stays empty and it goes round again.](../assets/add-a-cache/empty-cache-loop.svg)
 
 The loop feeds itself. It continues after the original cause is gone, and it
-usually takes cutting traffic to break it.
+usually takes turning away some traffic for a while to break it.
 
-Slack described exactly this in 2022. A routine upgrade restarted cache
-servers at a busy time, and the hit ratio fell. One query that was cheap when
-cached was very expensive on a miss. The database overloaded, queries timed
-out, and the cache could not refill. Recovery required limiting how many
-clients could connect.
+Slack described this in 2022. A routine upgrade of another program on its
+cache servers caused them to be swapped for empty ones at a busy time, and the
+hit ratio fell. One query that was cheap when cached was very expensive on a
+miss. The database overloaded, queries timed out, and the cache could not
+refill. To recover, Slack limited how many clients could connect and changed
+the query.
 
 *Defence:* keep enough database capacity to survive an empty cache, or limit
-how many requests may reach the database at once. Bring traffic back
-gradually after an outage. Test with the cache switched off.
+how many requests may reach the database at once. Empty or restart cache
+servers a few at a time. Bring traffic back gradually after an outage. Test
+with the cache switched off.
 
 ### An entry is wrong and stays wrong
 
-A read misses and fetches the value 42. Before it saves that copy, a write
-changes the value to 43 and deletes the cached entry. Then the slow read saves
-42. The database says 43, the cache says 42, and nothing will correct it.
+Two requests overlap:
+
+1. A read misses, and fetches the value 42 from the database.
+2. Before the read saves its copy, a write changes the value to 43 and
+   deletes the cached entry.
+3. The read, running late, saves 42.
+
+The database says 43, the cache says 42, and nothing will correct it.
 
 *Defence:* a TTL on every entry, so "wrong forever" becomes "wrong until it
 expires".
 
 ### An error empties the cache
 
-In 2010 Facebook was unreachable for about two and a half hours. Clients
-treated a database error as a sign that their cached value was bad, deleted
-it, and asked the database again, which caused more errors.
+In 2010 Facebook was down or unreachable for many users for about two and a
+half hours. Its software treated a database error as a sign that a cached
+value was bad. It deleted the value and asked the database again, which caused
+more errors.
 
 *Defence:* when the database is failing, keep serving the old value. Stale is
 usually better than empty.
 
-### A new server starts cold
-
-Caches inside each server are empty after every deployment or restart, so a
-deployment briefly sends more load to the database. With many servers
-restarting together, that is the empty-cache failure above.
-
 ## Going deeper
 
-**Latency cache or capacity cache.** Google's SRE book names the two cases
-behind the short answer. A latency cache makes things faster and the service
-still copes without it. A capacity cache is one the service cannot carry its
-load without. The paper "Metastable Failures in Distributed Systems" gives an
-idealised example: a database good for 300 queries a second behind a 90% cache
-appears to serve 3,000, and everything above 300 is at risk.
+For readers with more experience.
+
+**Latency cache or capacity cache.** Google's book *Site Reliability
+Engineering* names the two cases behind question 3. A latency cache makes
+things faster, and the service still copes without it. A capacity cache is one
+the service cannot carry its load without. The paper "Metastable Failures in
+Distributed Systems" gives an idealised example: a database good for 300
+queries a second behind a 90% cache appears to serve 3,000, and everything
+above 300 is at risk.
 
 **"It falls back to the database" is a benefit only for a latency cache.**
-Vendor documentation presents fallback as resilience. Accounts of real outages
-from Amazon, Google and Facebook present unlimited fallback as the cause. Both
-are right; they describe different caches.
+Vendor documentation presents falling back as resilience. Engineering guidance
+from Amazon and Google, and Facebook's account of its 2010 outage, present
+unlimited fallback as a cause of outages. Both are right; they describe
+different caches.
 
-**Cache-aside or read-through under failure.** A cache that sits in the
-request path makes its own outage look like an outage of the data source, and
-the caller cannot work around it. But it can keep filling an entry after the
-caller has given up, which is how a system climbs out of the empty-cache loop.
-With cache-aside the application does the filling, so when its queries time
-out, nothing is filled.
+**Cache-aside or read-through under failure.** With read-through, the cache
+sits between your code and the database. If the cache is down, your code sees
+the database as down and has no way round it. But a read-through cache can
+keep filling an entry after the request that asked for it has given up, which
+is how a system climbs out of the empty-cache loop. With cache-aside your code
+does the filling, so when its requests give up, nothing is filled.
 
-**Fixing the stale-entry race properly.** Facebook's memcache gives a reader
-that misses a token called a **lease**. The reader must present it to save a
-value, and a delete in the meantime cancels it. Leases also limit stampedes:
-on a set of keys prone to them, peak database queries fell from 17,000 to
-1,300 a second. Version numbers on entries are the other approach.
+**Fixing the stale-entry race properly.** Facebook's memcache paper describes
+a **lease**: a token given to a reader that misses. The reader must present it
+to save a value, and a delete in the meantime cancels it. Leases also limit
+stampedes. On a set of keys prone to them, peak database queries fell from
+17,000 to 1,300 a second. Version numbers are another approach: the cache
+refuses to replace a newer version of an entry with an older one.
 
-**Refreshing early at random.** Instead of locks, each reader can decide to
-refresh an entry slightly before it expires, with a probability that rises as
-expiry approaches. A 2015 paper shows a simple formula for this is the best
-choice among those that need no knowledge of the request rate.
-
-**Load tests miss it.** A cache behaves well under heavy, regular traffic. The
-dangerous change is in which keys are requested, not how many requests arrive.
-
-**The word "write-through" is used two ways.** Some documentation means the
-cache writes the database for you. Other documentation means your code writes
-both. Check which one a source means.
+**Refreshing early at random.** Another defence against stampedes needs no
+waiting. Each reader may refresh an entry slightly before it expires, with a
+chance that rises as expiry approaches. A 2015 paper shows that one simple
+formula gives the best trade-off between refreshing too early and letting a
+stampede form, among methods that need no knowledge of the request rate.
 
 ## Check yourself
 
@@ -267,8 +293,7 @@ both. Check which one a source means.
 <summary>1. In one sentence, when should you add a cache?</summary>
 
 When the same answers are read far more often than they change, slightly old
-answers are acceptable, and you have already tried to make the slow thing
-fast.
+answers are acceptable, and you have already tried to fix the slowness.
 
 </details>
 
@@ -276,16 +301,17 @@ fast.
 <summary>2. Your cache has a 95% hit ratio and is about to be restarted empty. What should you check first?</summary>
 
 Whether the database can carry twenty times its usual read load (1 ÷ 0.05). If
-it cannot, restart a part at a time or limit traffic while the cache refills.
+it cannot, restart the cache servers a few at a time, or limit traffic while
+the cache refills.
 
 </details>
 
 <details>
-<summary>3. After a brief database fault, the site stays down even though the database is healthy again. The cache is nearly empty. What is happening?</summary>
+<summary>3. A brief database fault has been fixed, but the site stays down and the cache is nearly empty. What is happening?</summary>
 
 The empty-cache loop. Every request misses and goes to the database, the
-database overloads, queries time out, and timed-out queries fill nothing.
-Reduce the traffic reaching the database until the cache refills.
+database overloads again, requests give up, and a request that gave up saves
+nothing. Reduce the traffic reaching the database until the cache refills.
 
 </details>
 
@@ -300,9 +326,9 @@ Reduce the traffic reaching the database until the cache refills.
 - **Amazon Builders' Library, "Caching challenges and strategies"** (about 15
   minutes). The most complete practical overview.
   [Read](https://aws.amazon.com/builders-library/caching-challenges-and-strategies/)
-- **"Scaling Memcache at Facebook"** (paper, about an hour). Where leases and
-  much of today's practice come from. The authors' conference talk is also
-  online; we read its slides and have not watched the video.
+- **"Scaling Memcache at Facebook"** (paper, about an hour). The source for
+  leases in caches and much of today's practice. The authors' conference talk
+  is also online; we read its slides and have not watched the video.
   [Paper](https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf),
   [talk](https://www.usenix.org/conference/nsdi13/technical-sessions/presentation/nishtala)
 
@@ -310,26 +336,38 @@ Reading times are our estimates from length.
 
 ## Sources
 
-What each source was used for, and how much of it was actually read. Nothing
-here was watched: for talks we read slides or transcripts only.
+What each source was used for, and how much of it we read. For talks we read
+slides or transcripts. We did not watch any video.
 
 | Source | Access | Used for |
 |---|---|---|
-| Amazon Builders' Library, [Caching challenges and strategies](https://aws.amazon.com/builders-library/caching-challenges-and-strategies/), 2019 | full text read | When a cache is worth it; local or shared; hidden dependency; two behaviours; fallback |
-| Marc Brooker, [Caches, Modes, and Unstable Systems](https://brooker.co.za/blog/2021/08/27/caches.html), 2021 | full text read | The self-feeding empty-cache loop; why load tests miss it |
-| Microsoft, [Cache-Aside pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside), Azure Architecture Center | full text read | Cache-aside; write the database first, then delete; when not to cache |
-| Nishtala and others, [Scaling Memcache at Facebook](https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf), NSDI 2013 | full text read (figures not seen) | Latency numbers; delete on write; leases and the 17,000 to 1,300 figure |
+| Amazon Builders' Library, [Caching challenges and strategies](https://aws.amazon.com/builders-library/caching-challenges-and-strategies/), 2019 | full text read | When a cache is worth it; local or shared; hidden dependency; two behaviours; fallback; a cache in the request path |
+| Marc Brooker, [Caches, Modes, and Unstable Systems](https://brooker.co.za/blog/2021/08/27/caches.html), 2021 | full text read | The self-feeding empty-cache loop |
+| Microsoft, [Cache-Aside pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside), Azure Architecture Center | full text read | Cache-aside; database first, then delete; a low hit ratio; fallback as resilience |
+| Nishtala and others, [Scaling Memcache at Facebook](https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf), NSDI 2013 | full text read; charts not seen | Speed figures; delete on write; the stale-entry race; leases and the 17,000 to 1,300 figure |
 | Bronson and others, [Metastable Failures in Distributed Systems](https://sigops.org/s/conferences/hotos/2021/papers/hotos21-s11-bronson.pdf), HotOS 2021 | full text read | The 300 and 3,000 example; cache-aside or read-through under failure |
 | Google, *Site Reliability Engineering*, [Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/), 2016 | partial read: the cold-caching section and other cache passages | Latency cache and capacity cache; gradual ramp-up; testing |
 | Vattani, Chierichetti and Lowenstein, [Optimal Probabilistic Cache Stampede Prevention](https://www.vldb.org/pvldb/vol8/p886-vattani.pdf), VLDB 2015 | partial read: introduction, model, results, pseudocode | Stampede size (10 a second for 3 seconds); early random refresh |
-| Meta Engineering, [Cache made consistent](https://engineering.fb.com/2022/06/08/core-infra/cache-made-consistent/), 2022 | partial read: first half | The 42 and 43 race; version numbers |
-| AWS, [Caching strategies for ElastiCache](https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Strategies.html) | partial read | The cost of a miss; what a TTL does; the second meaning of write-through |
+| Meta Engineering, [Cache made consistent](https://engineering.fb.com/2022/06/08/core-infra/cache-made-consistent/), 2022 | partial read: first half | The 42 and 43 example; version numbers |
+| AWS, [Caching strategies for Memcached](https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Strategies.html), ElastiCache documentation | partial read: lazy loading, write-through and TTL sections | The cost of a miss; what a TTL does; the second meaning of write-through; fallback as resilience |
 | Oracle, [Coherence: Caching Data Sources](https://docs.oracle.com/en/middleware/standalone/coherence/14.1.1.0/develop-applications/caching-data-sources.html) | partial read: the four pattern sections | Read-through, write-through, write-behind |
-| Slack Engineering, [Slack's Incident on 2-22-22](https://slack.engineering/slacks-incident-on-2-22-22/), 2022 | partial read: mechanism and recovery sections | The Slack incident |
+| Slack Engineering, [Slack's Incident on 2-22-22](https://slack.engineering/slacks-incident-on-2-22-22/), 2022 | partial read: all but the closing lessons | The Slack incident |
 | Facebook Engineering, [More Details on Today's Outage](https://engineering.fb.com/2010/09/23/uncategorized/more-details-on-today-s-outage/), 2010 | full text read | The 2010 outage |
 | Nishtala, [Scaling Memcache at Facebook, NSDI talk](https://www.usenix.org/conference/nsdi13/technical-sessions/presentation/nishtala), 2013 | slides read | Recommended as a talk; no claim rests on it alone |
 
-The arithmetic in "Rough numbers" is our own and is shown on the page. The TTL
-as a backstop for the stale-entry race is our own inference from the sources
-above, not a recommendation quoted from them. Research notes with the full
-access log are in `research/add-a-cache/`.
+**Our own reasoning, not taken from a source:**
+
+- The arithmetic in "Rough numbers", shown on the page.
+- "Make the slow thing fast first", and the examples of costly wrong answers.
+- The reason to delete an entry instead of replacing it (overlapping writes).
+  The memcache paper gives a different reason: repeating a delete is harmless.
+- "Almost never" for write-behind. Oracle's documentation describes the
+  conditions under which writes can be lost; the verdict is ours.
+- A TTL as the backstop for the stale-entry race.
+- "Empty or restart cache servers a few at a time."
+- The 42 and 43 example follows Meta's article, adapted to delete-on-write.
+  The race itself is described in the memcache paper as a "stale set".
+
+The Amazon link now redirects to a copy of the same article on another AWS
+site. The research notes and review reports for this page are kept in the
+project repository.

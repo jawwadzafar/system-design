@@ -13,12 +13,15 @@ when their situation differs, and notice when it is going wrong.
 
 | Type | Purpose | Length |
 |---|---|---|
-| **Decision** | Settles one design question | About 10 minutes: 1,600 to 2,200 words |
+| **Decision** | Settles one design question | About 10 minutes: 1,700 to 2,300 words |
 | **Drill** | The reader designs something, then compares with a worked answer | 15 to 25 minutes |
 | **Reference** | Numbers and definitions other pages link to | As short as possible |
 
 Word counts exclude the source ledger. Reading time is counted at 200 words a
-minute, because the material is technical and read on a phone.
+minute, because the material is technical and read on a phone. The `minutes`
+field is the word count divided by 200, rounded; it is not chosen by the writer.
+The exemplar came out at about 2,250 words and 11 minutes. The budgets below
+were adjusted to what it needed, and no further.
 
 ## Anatomy of a decision page
 
@@ -28,13 +31,13 @@ things are, and can jump.
 | # | Section | Job | Budget |
 |---|---|---|---|
 | 0 | **Title** | The decision as a question a reader would ask | Under 60 characters |
-| 1 | **The short answer** | The verdict, and the condition that flips it | Under 100 words |
+| 1 | **The short answer** | The verdict, and the condition that flips it | At most 100 words |
 | 2 | **Before you read** | Up to three prerequisite links, each with the one fact needed | Under 60 words |
 | 3 | **In plain words** | What the thing is and why it exists, from everyday terms to the real name. One small diagram | 150 to 300 words |
-| 4 | **When to choose what** | The options and the situation each fits. A table or decision flow | 300 to 400 words |
+| 4 | **When to choose what** | Whether, which kind, and the decision in one picture | 400 to 600 words |
 | 5 | **What it costs** | The trade-offs you take on by choosing | 150 to 250 words |
 | 6 | **Rough numbers** | Orders of magnitude and the arithmetic that drives the decision | 150 to 250 words |
-| 7 | **How it fails** | Failure modes, how to spot each, the usual defence. A real incident if one exists | 350 to 450 words |
+| 7 | **How it fails** | Failure modes, how to spot each, the usual defence. A real incident if one exists | 300 to 450 words |
 | 8 | **Going deeper** | What seniors argue about. May assume more | 250 to 400 words |
 | 9 | **Check yourself** | Three questions with answers hidden until opened | Under 200 words |
 | 10 | **Read or watch next** | Three to five picks, each with time cost and what you get | Under 150 words |
