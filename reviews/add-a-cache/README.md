@@ -45,7 +45,9 @@ a fourth round. They are the reviewer's three most useful suggestions.
 
 ## What the rounds cost
 
-Three research agents, three fact checks and three comprehension reviews:
-roughly 1.2 million tokens of agent work for this one page, most of it in
-research and fact checking. Later pages should need less, because the source
-library and the standards now exist.
+For this page: two research agents (about 290,000 tokens), three fact checks
+(about 380,000) and three comprehension reviews (about 170,000), so roughly
+840,000 tokens of agent work, as reported by the agent runs. The one-off
+source library survey took about 130,000 more. Later pages should need less
+research, because the library and the standards now exist; a comprehension
+review is the cheapest step and a fact check the most expensive.

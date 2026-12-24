@@ -57,27 +57,37 @@ through official transcripts and slides only. If you watch a recommended talk
 and add notes, the ledger can say "watched by owner". **Recommendation:**
 optional; do it for talks a page leans on.
 
+### 7. The tagline can be misread
+
+In round 3 the beginner reviewer read "the cache holds the system up" as "the
+cache delays the system", the opposite of what was meant. "Hold up" has both
+meanings, and the tagline is "The decisions that hold a system up". In context
+most readers will take the structural meaning, and the name supports it.
+**Recommendation:** keep the tagline, but avoid "holds up" in page text where
+no structural image is nearby. On the exemplar that means changing two
+phrases. They are left for your call, since both reviews passed with them.
+
 ## Needs an answer before release
 
-### 7. Licences
+### 8. Licences
 
 Zero to Prod uses CC BY-SA 4.0 for text and MIT for code.
 **Recommendation:** the same, for consistency. No licence file has been added.
 
-### 8. Should research notes and review reports become public?
+### 9. Should research notes and review reports become public?
 
 They show how each page was made, which fits the project's honesty. They are
 also long and rough. **Recommendation:** publish them in the repository, not on
 the site.
 
-### 9. How will history be handled at release?
+### 10. How will history be handled at release?
 
 Either publish this repository as it is, after the full-history scan, or
 publish a fresh repository made from the clean tree. **Recommendation:**
 decide at release time from the scan result. A fresh repository is the safer
 choice if there is any doubt.
 
-### 10. Wordmark and heading typeface
+### 11. Wordmark and heading typeface
 
 The logo's wordmark uses system fonts, so it looks slightly different on each
 device. **Recommendation:** keep system fonts for text. If you want a fixed
@@ -85,18 +95,19 @@ wordmark, choose a typeface and the letters will be converted to outlines.
 
 ## Open questions about scope
 
-### 11. Is the topic map the right 48?
+### 12. Is the topic map the right 48?
 
 See [topic-map.md](topic-map.md). **Recommendation:** approve wave 1 (nine
 pages) now and treat waves 2 and 3 as provisional.
 
-### 12. Pace
+### 13. Pace
 
-Each page took three research agents' worth of reading, one writing pass and
-two reviews per round. **Recommendation:** two pages in progress at a time,
+The exemplar took two research agents, and three rounds of two reviewers:
+about 840,000 tokens of agent work (see `reviews/add-a-cache/README.md`).
+**Recommendation:** two pages in progress at a time,
 which keeps parallel agents to three or fewer.
 
-### 13. Audio
+### 14. Audio
 
 Listening suits "on the go" as much as reading does. It would need a
 text-to-speech service. **Recommendation:** decide after the first release.
