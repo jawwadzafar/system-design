@@ -126,7 +126,9 @@ def check_line(line: str, *, message: bool = False) -> list[tuple[str, str]]:
     for m in HOME_PATH.finditer(line):
         found.append(("home-path", m.group(0)))
     for m in INTERNAL_HOST.finditer(line):
-        if m.group(0) not in SAFE_HOSTS:
+        host = m.group(0)
+        # Names under an "example" label are placeholders, as example.com is.
+        if host not in SAFE_HOSTS and ".example." not in f".{host}":
             found.append(("internal-hostname", m.group(0)))
     if message and AI_ATTRIBUTION.search(line):
         found.append(("ai-attribution", line.strip()[:40]))

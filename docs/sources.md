@@ -36,6 +36,12 @@ Use exactly these labels.
 | `model memory` | Nothing was opened. Recalled from training |
 | `could not access` | Tried and failed. Say why |
 
+A tool's summary of a page is not the page. If an agent read only a
+summarising tool's digest and did not see the source text, the level is
+`secondary summary`. If it checked some passages in the source text, the level
+is `partial read`, naming those passages. A reviewer who later reads more of a
+source may raise its level, and the ledger says who did.
+
 Agents cannot watch video. A talk is therefore never recorded as "watched".
 The strongest honest level for a talk is `transcript read`.
 
