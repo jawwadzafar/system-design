@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 464" role="img" aria-labelledby="t d">
+  <title id="t">Three questions before adding read replicas</title>
+  <desc id="d">Ask three questions in order. If your problem is not too many reads with the slow queries already fixed, replicas will not help. If few of those reads can use a slightly old answer, replicas will not help. If the primary could carry every read and write with the replicas gone, the replicas are headroom: add replicas for reads that can be slightly old. If it could not, you depend on them: do the same, and also keep a spare replica as described under How it fails.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .q { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .stop { fill: none; stroke: #5B6268; stroke-width: 1.5; }
+    .go { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .care { fill: none; stroke: #9A5B00; stroke-width: 2.5; stroke-dasharray: 6 4; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .b { font-weight: 700; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .q { fill: #1C2024; stroke: #ECE9E3; }
+      .stop { stroke: #A3A8AD; }
+      .go { stroke: #5AA5E6; }
+      .care { stroke: #E0A030; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- question 1 -->
+  <rect class="q" x="6" y="6" width="210" height="78" rx="8"/>
+  <text x="18" y="30"><tspan class="b">1.</tspan> Is your problem too many</text>
+  <text x="18" y="49">reads, with the slow queries</text>
+  <text x="18" y="68">already fixed?</text>
+  <path class="line" d="M216 45H246" marker-end="url(#a)"/>
+  <text class="b" x="222" y="38">no</text>
+  <rect class="stop" x="248" y="20" width="106" height="50" rx="8"/>
+  <text x="301" y="41" text-anchor="middle">Replicas</text>
+  <text x="301" y="59" text-anchor="middle">will not help</text>
+
+  <!-- yes, down to question 2 -->
+  <path class="line" d="M111 84V132" marker-end="url(#a)"/>
+  <text class="b" x="119" y="113">yes</text>
+
+  <!-- question 2 -->
+  <rect class="q" x="6" y="134" width="210" height="58" rx="8"/>
+  <text x="18" y="158"><tspan class="b">2.</tspan> Can many of those reads</text>
+  <text x="18" y="177">use a slightly old answer?</text>
+  <path class="line" d="M216 163H246" marker-end="url(#a)"/>
+  <text class="b" x="222" y="156">no</text>
+  <rect class="stop" x="248" y="138" width="106" height="50" rx="8"/>
+  <text x="301" y="159" text-anchor="middle">Replicas</text>
+  <text x="301" y="177" text-anchor="middle">will not help</text>
+
+  <!-- yes, down to question 3 -->
+  <path class="line" d="M111 192V240" marker-end="url(#a)"/>
+  <text class="b" x="119" y="221">yes</text>
+
+  <!-- question 3, full width -->
+  <rect class="q" x="6" y="242" width="348" height="58" rx="8"/>
+  <text x="18" y="266"><tspan class="b">3.</tspan> Could the primary carry every read</text>
+  <text x="18" y="285">and write with the replicas gone?</text>
+
+  <!-- two outcomes -->
+  <path class="line" d="M84 300V348" marker-end="url(#a)"/>
+  <text class="b" x="92" y="329">yes</text>
+  <path class="line" d="M265 300V348" marker-end="url(#a)"/>
+  <text class="b" x="273" y="329">no</text>
+
+  <rect class="go" x="6" y="351" width="156" height="106" rx="8"/>
+  <text class="b" x="18" y="376">They are headroom</text>
+  <text x="18" y="397">Add replicas for</text>
+  <text x="18" y="416">reads that can be</text>
+  <text x="18" y="435">slightly old</text>
+
+  <!-- dashed amber: a risk to manage, not a stop -->
+  <rect class="care" x="176" y="351" width="178" height="106" rx="8"/>
+  <text class="b" x="188" y="376">You depend on them</text>
+  <text x="188" y="397">The same, and also</text>
+  <text x="188" y="416">keep a spare replica:</text>
+  <text x="188" y="435">see "How it fails"</text>
+</svg>

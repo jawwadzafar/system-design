@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 318" role="img" aria-labelledby="t d">
+  <title id="t">A saved change that seems to vanish</title>
+  <desc id="d">Time runs downwards. A user saves a new name on the primary, then reads it back from a replica and gets the old name, because the change reaches the replica only afterwards. The gap between the save and the change arriving is the replication lag.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .life { stroke: #DAD5CB; stroke-width: 1.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .copy { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .bad { fill: none; stroke: #C01F45; stroke-width: 2.5; stroke-dasharray: 6 4; }
+    .head { fill: #1B1F23; }
+    .chead { fill: #1F6FB2; }
+    .bhead { fill: #C01F45; }
+    .b { font-weight: 700; }
+    .note { font-size: 13px; fill: #5B6268; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .life { stroke: #343A40; }
+      .line { stroke: #ECE9E3; }
+      .copy { stroke: #5AA5E6; }
+      .bad { stroke: #F0668A; }
+      .head { fill: #ECE9E3; }
+      .chead { fill: #5AA5E6; }
+      .bhead { fill: #F0668A; }
+      .note { fill: #A3A8AD; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+    <marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path class="chead" d="M0 0L10 5L0 10z"/>
+    </marker>
+    <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path class="bhead" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- three lifelines -->
+  <line class="life" x1="40" y1="40" x2="40" y2="262"/>
+  <line class="life" x1="180" y1="40" x2="180" y2="262"/>
+  <line class="life" x1="317" y1="40" x2="317" y2="262"/>
+  <rect class="box" x="6" y="6" width="68" height="34" rx="8"/>
+  <text class="b" x="40" y="28" text-anchor="middle">User</text>
+  <rect class="box" x="140" y="6" width="80" height="34" rx="8"/>
+  <text class="b" x="180" y="28" text-anchor="middle">Primary</text>
+  <rect class="box" x="280" y="6" width="74" height="34" rx="8"/>
+  <text class="b" x="317" y="28" text-anchor="middle">Replica</text>
+
+  <!-- 1: the write goes to the primary -->
+  <text x="48" y="78"><tspan class="b">1.</tspan> Save new name</text>
+  <path class="line" d="M40 86H177" marker-end="url(#a)"/>
+
+  <!-- 2: the read goes to the replica -->
+  <text x="190" y="128"><tspan class="b">2.</tspan> Read the name</text>
+  <path class="line" d="M40 136H314" marker-end="url(#a)"/>
+
+  <!-- 3: the old value comes back: a failure, red and dashed -->
+  <text x="190" y="178"><tspan class="b">3.</tspan> The old name</text>
+  <path class="bad" d="M317 186H44" marker-end="url(#f)"/>
+
+  <!-- 4: the change arrives too late -->
+  <text x="190" y="228"><tspan class="b">4.</tspan> Change arrives</text>
+  <path class="copy" d="M180 236H313" marker-end="url(#c)"/>
+
+  <!-- the lag -->
+  <text class="note" x="6" y="288">The change reached the replica after the read.</text>
+  <text class="note" x="6" y="306">The wait between steps 1 and 4 is the lag.</text>
+</svg>
