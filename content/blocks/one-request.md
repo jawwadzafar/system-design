@@ -9,9 +9,9 @@ learned:
   - "Place a delay or an error at its hop: name lookup, connection set-up, proxy, application or dependency."
 summary: "One request is a chain of hops in which each machine waits for the next; its time is counted in round trips, distance sets a floor under each one, and every hop has its own way of failing."
 minutes: 14
-status: in-review
-fact_check: pending
-comprehension: pending
+status: published
+fact_check: pass          # round 3, 2026-12-24, reviews/one-request/fact-check-3.md
+comprehension: pass       # round 1, 2026-12-24, reviews/one-request/comprehension-1.md
 last_reviewed: 2026-12-24
 ---
 
