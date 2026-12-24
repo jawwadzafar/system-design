@@ -123,7 +123,11 @@ ledgers: `estimate-load` cites an archived copy of one post.
 A site's robots file that refuses AI clients is a refusal too. This holds
 even when the file names particular AI clients and ours is not among them:
 the site's wish is plain. Such a source is `could not access` and supports
-no claim, unless the owner rules otherwise for that site. Check it
+no claim, unless the owner rules otherwise for that site.
+
+A robots file with no rule against the path, for anyone, is not a refusal,
+even if it carries a preamble that sets no value. A path the file disallows
+is not opened, whatever the page says it holds. Check it
 before fetching from a personal site. If a page was fetched before the
 refusal was noticed, its text is deleted and nothing from it is used; the
 notes record that this happened.
