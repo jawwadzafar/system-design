@@ -147,7 +147,7 @@
         },
         {
           "slug": "denormalise",
-          "title": "Should you copy data to make reads fast? (normalise or denormalise)",
+          "title": "Should you copy data to make reads fast?",
           "format": "decision",
           "folder": "decisions"
         },

@@ -22,7 +22,7 @@ Each finished page is its own commit. Pages written before the path existed
 sit at their new step numbers; the gaps before them are the next work.
 
 <!-- progress:start -->
-25 of 72 pages published.
+26 of 72 pages published.
 
 | # | Page | State |
 |---|---|---|
@@ -44,10 +44,10 @@ sit at their new step numbers; the gaps before them are the next work.
 | 16 | how-caches-work | **published** |
 | 17 | load-balancing | **published** |
 | 18 | queues-and-logs | **published** |
-| 19 | time-and-order | written, in review (round 1) |
-| 20 | agreement | written, awaiting review |
+| 19 | time-and-order | **published** |
+| 20 | agreement | written, in review (round 1) |
 | 21 | which-database | **published** |
-| 22 | denormalise | researched, not written |
+| 22 | denormalise | written, awaiting review |
 | 27 | add-a-cache | **published** |
 | 28 | read-replicas | **published** |
 | 32 | how-consistent | **published** |

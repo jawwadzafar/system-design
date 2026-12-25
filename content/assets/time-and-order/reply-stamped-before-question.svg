@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 318" role="img" aria-labelledby="t d">
+  <title id="t">A reply can carry an earlier timestamp than the question it answers</title>
+  <desc id="d">Machine A's clock runs 5 milliseconds fast and machine B's is correct. A sends a question at true time 100 and stamps it 105. B replies at true time 102 and stamps the reply 102. Sorted by timestamp, the reply comes before the question it answers.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; }
+    .life { fill: none; stroke: #5B6268; stroke-width: 1; }
+    .go { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .gohead { fill: #1F6FB2; }
+    .dot { fill: #1B1F23; }
+    .rule { stroke: #DAD5CB; stroke-width: 1; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .m { fill: #A3A8AD; }
+      .life { stroke: #A3A8AD; }
+      .go { stroke: #5AA5E6; }
+      .gohead { fill: #5AA5E6; }
+      .dot { fill: #ECE9E3; }
+      .rule { stroke: #343A40; }
+    }
+  </style>
+  <defs>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path class="gohead" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+  <!-- the two machines and their lifelines; time runs down -->
+  <text class="b" x="104" y="18" text-anchor="middle">Machine A</text>
+  <text class="m" x="104" y="37" text-anchor="middle">clock 5 ms fast</text>
+  <text class="b" x="256" y="18" text-anchor="middle">Machine B</text>
+  <text class="m" x="256" y="37" text-anchor="middle">clock correct</text>
+  <path class="life" d="M104 48V236"/>
+  <path class="life" d="M256 48V236"/>
+  <!-- A sends the question -->
+  <circle class="dot" cx="104" cy="82" r="4.5"/>
+  <text class="m" x="92" y="78" text-anchor="end">true 100</text>
+  <text class="b" x="92" y="97" text-anchor="end">stamp 105</text>
+  <path class="go" d="M104 82L250 120" marker-end="url(#g)"/>
+  <text x="246" y="94" text-anchor="end">question</text>
+  <!-- B receives, then replies -->
+  <circle class="dot" cx="256" cy="122" r="4.5"/>
+  <text class="m" x="268" y="126">true 101</text>
+  <circle class="dot" cx="256" cy="162" r="4.5"/>
+  <text class="m" x="268" y="158">true 102</text>
+  <text class="b" x="268" y="177">stamp 102</text>
+  <path class="go" d="M256 162L110 200" marker-end="url(#g)"/>
+  <text x="114" y="174">reply</text>
+  <!-- A receives the reply -->
+  <circle class="dot" cx="104" cy="202" r="4.5"/>
+  <text class="m" x="92" y="206" text-anchor="end">true 103</text>
+  <!-- the conclusion -->
+  <line class="rule" x1="8" y1="250" x2="352" y2="250"/>
+  <text x="8" y="272">The question is stamped 105, the reply 102.</text>
+  <text class="b" x="8" y="291">Sorted by stamp, the reply comes first.</text>
+  <text class="m" x="8" y="311">Illustrative. Times in milliseconds.</text>
+</svg>

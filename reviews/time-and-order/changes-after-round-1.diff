@@ -1,0 +1,509 @@
+--- reviews/time-and-order/before/time-and-order.md	2026-12-25 12:28:37.788245573 +0400
++++ content/blocks/time-and-order.md	2026-12-25 12:34:19.077637496 +0400
+@@ -22,8 +22,7 @@
+ **A timestamp is one machine's reading of its own clock, and no two clocks
+ agree.**
+ 
+-Each machine counts the ticks of its own crystal and is corrected over the
+-network. That leaves it wrong by milliseconds, sometimes by far more. So a
++Each machine keeps its own time and is corrected over the network. That leaves it wrong by milliseconds, sometimes by far more. So a
+ later timestamp from another machine does not prove a later event.
+ 
+ What a system can know is narrower. One event came before another only if
+@@ -43,18 +42,17 @@
+ 
+ Programs read the clock for two different jobs. One is a duration: how long
+ a call took, whether a time limit has passed, when a cache entry expires.
+-The other is an order: which of two events came first. Martin Kleppmann's
+-lecture notes on distributed systems, from the University of Cambridge,
+-list both among the uses of time.
+-
+-Across machines the second job goes wrong. Each machine keeps time from its
+-own clock device. An article by Cockroach Labs, the company behind the
+-database CockroachDB, says those clocks are rarely in step and there is no
++The other is an order: which of two events came first.
++
++Across machines the second job goes wrong. Machines keep time from their
++own clock devices. An article by Cockroach Labs, the company behind the
++database CockroachDB, says they are rarely exactly in step, with no
+ absolute time to check them against.
+ 
+-Kleppmann's notes give the smallest case. Machine A sends B a question,
+-stamped from A's clock. B replies, stamped from B's clock. If A's clock is
+-slightly ahead, the reply carries an earlier time than the question it
++Martin Kleppmann's lecture notes on distributed systems, from the
++University of Cambridge, give the smallest case. Machine A sends B a
++question, stamped from A's clock. B replies, stamped from B's clock. If A's
++clock is a little fast, the reply carries an earlier time than the question it
+ answers. In the picture, suppose A's clock runs 5 ms fast and each message
+ takes 1 ms.
+ 
+@@ -62,11 +60,6 @@
+ 
+ *An effect stamped before its cause. Illustrative; our own drawing.*
+ 
+-Leslie Lamport's 1978 paper on time and clocks, which most of this page
+-descends from, starts with order and not with time: "In a distributed
+-system, it is sometimes impossible to say that one of two events occurred
+-first."
+-
+ ## How it works
+ 
+ ### A machine has two clocks, for two jobs
+@@ -77,68 +70,56 @@
+ forwards or backwards.
+ 
+ The **monotonic clock** says how much time has passed. The same pages say it
+-cannot be set, it counts from an unspecified point in the past, and two
+-readings in a row never go backwards. Kleppmann's notes add that its value
+-means nothing by itself and cannot be compared between machines.
+-
+-A design document for the Go programming language, written by Russ Cox and
+-dated January 2017, puts the rule in one line: "The wall clock is for
+-telling time; the monotonic clock is for measuring time." Wall clock is
+-another name for the time-of-day clock.
++cannot be set, it counts from a start that is left undefined, and a later
++reading is never lower than an earlier one. Its value, by Kleppmann's
++notes, cannot be compared between machines.
+ 
+ ### Quartz drifts, and the correction comes over a network
+ 
+ A computer keeps time by counting the vibrations of a quartz crystal.
+-Kleppmann's notes give the reasons no two count alike: crystals differ from
+-the factory, and their rate changes with temperature. The rate at which a
+-clock runs fast or slow is its **drift**, measured in parts per million
+-(ppm). One ppm is a microsecond gained or lost every second.
++No two count alike, by Kleppmann's notes: crystals differ from
++the factory, and their rate changes with temperature. How quickly a clock gains or loses time is its **drift**, counted in parts
++per million (ppm). One ppm is a microsecond gained or lost every second.
+ 
+ To correct the drift, a background program, the time daemon, asks a server
+-with a better clock, using **NTP (Network Time Protocol)**. One exchange gives four readings: the client's clock when it sends (t1),
+-the server's when it receives (t2) and when it replies (t3), and the
+-client's when the reply lands (t4).
+-
+-```text
+-round trip on the network
+-  = (t4 − t1) − (t3 − t2)
+-```
+-
+-The client assumes half of that was spent in each direction. If the two
+-directions differ, the estimate is off, and the notes say the network gives
+-no way to tell. Suppose a 10 ms round trip that took 8 ms out and 2 ms
+-back. The client assumes 5 ms back, so it sets its clock (8 − 2) ÷ 2 = 3 ms
+-wrong. The FAQ of chrony, a time daemon, gives the worst case: half the
++with a better clock, using **NTP (Network Time Protocol)**. The client
++times the round trip, less the time the server held the request, and
++assumes half of it was spent in each direction. If the
++two directions differ, the estimate is off, and the notes say most networks
++give no sign of it.
++
++Suppose a 10 ms round trip that took 8 ms out and 2 ms back. The client
++assumes the reply took 5 ms, so it treats the server's reading as 5 ms old.
++It is 2 ms old. The client's clock ends up 5 − 2 = 3 ms ahead. The FAQ of chrony, a time daemon, gives the worst case: half the
+ round trip.
+ 
+ A small error is corrected by running the clock slightly fast or slow,
+ which is **slewing**. A large one is corrected by setting the clock, which
+-is **stepping**, and that is when the time-of-day clock jumps. In
+-Kleppmann's account of the reference NTP daemon the line between them is
+-125 ms. Above 1,000 seconds the daemon does nothing and leaves the clock to
++is **stepping**: the moment the time-of-day clock jumps. In
++Kleppmann's account of the NTP client the line between them is 125 ms. Above 1,000 seconds the daemon does nothing and leaves the clock to
+ an operator.
+ 
+ ### A later timestamp is not a later event
+ 
+ The replication step met the rule that keeps the write with the later
+ timestamp: **last write wins**. Cassandra, a database that uses it, stamps
+-each write from the client's clock, or from the clock of the node
+-coordinating the write if the client sends no timestamp.
++each write from the client's clock, or from a database server's if the client
++sends no timestamp.
+ 
+-The rule loses data in two different ways.
++The rule loses data in two ways.
+ 
+-- **Two writes made independently, neither aware of the other.** One is dropped whatever the
+-  clocks say. That is what the rule means.
++- **Two writes, neither aware of the other.** The rule keeps one and drops the other, even when every clock is right.
+ - **A later write from a slow clock.** It gets the lower timestamp, so the
+   newer value is dropped and the older one kept. No error is raised.
+ 
+ ### "Happened before" is defined by messages, not by clocks
+ 
+-Lamport defines order without a clock. Event a **happened before** event b
++Leslie Lamport's 1978 paper on time and clocks defines order without a
++clock. Event a **happened before** event b
+ in three cases.
+ 
+ 1. Both are on the same machine, and a came first there.
+-2. a is the sending of a message and b is its receipt.
++2. a is a message being sent and b is its arrival.
+ 3. a happened before some event that happened before b.
+ 
+ If neither of two events happened before the other, they are
+@@ -158,18 +139,22 @@
+ on receive:    t = max(t, t_message) + 1
+ ```
+ 
+-![Three machines number their events with counters. Machine A's events are 1 and 2, and the second sends a message carrying 2 to machine B. B's events are 1, then 3 when that message arrives, then 4, which sends a message carrying 4 to machine C. C's events are 1, then 5 when it arrives. Along every arrow the numbers rise. B's event 1 and A's event 2 are joined by no arrows: they are concurrent, although 1 is less than 2.](../assets/time-and-order/counters-on-messages.svg)
++![Three machines number their events with counters. Machine C's events are 1, 2 and 3, and the third sends a message carrying 3 to machine B. B's events are 1, then 4 when that message arrives. Machine A's only event is 1, which sends a message carrying 1 to B, where it arrives as event 5. Along every arrow the numbers rise. A's event 1 and C's event 3 are joined by no arrows: they are concurrent, although 1 is less than 3.](../assets/time-and-order/counters-on-messages.svg)
+ 
+ *Lamport's counters on three machines. Illustrative; our own drawing.*
+ 
++In the picture every counter starts at 0. C's message carries 3 and finds
++B at 1, so B moves to 3 + 1 = 4. A's carries 1 and finds B at 4, so B
++moves to 4 + 1 = 5.
++
+ If a happened before b, a has the lower number. The reverse does not
+-follow. In the picture, B's first event has 1 and A's send has 2, and the
+-two are concurrent. A lower number proves only that b did not happen
++follow. A's send has 1 and C's send has 3, yet the two are concurrent. So
++when a has the lower number, that proves only that b did not happen
+ before a.
+ 
+ Sorting by number, with ties broken by machine name, puts every pair of
+-events in one order that never contradicts happened-before. Concurrent events land in it
+-arbitrarily.
++events in one order that never contradicts happened-before. Concurrent
++events land in it arbitrarily.
+ 
+ ### One counter per machine tells concurrent from ordered
+ 
+@@ -178,29 +163,34 @@
+ attaches the whole list to each message. On receipt it takes the larger of
+ each pair of entries, then raises its own.
+ 
+-Comparing two lists gives the answer a single counter cannot. If every
+-entry of one is less than or equal to the other's, and the lists differ,
++If every entry of one list is less than or equal to the other's, and the
++lists differ,
+ the first event happened before the second. If each list is larger
+ somewhere, the events are concurrent.
+ 
+-Number the picture this way, as (A, B, C). A's send is (2, 0, 0) and B's
+-first event is (0, 1, 0): each is larger somewhere, so they are concurrent.
+-B's receipt is (2, 2, 0), which is after A's send.
++Number the picture this way, as (A, B, C). A's send is (1, 0, 0) and C's
++send is (0, 0, 3): each is larger somewhere, so they are concurrent. B
++holds (0, 1, 0) when C's message arrives. It takes the larger of each pair,
++(0, 1, 3), then raises its own entry: (0, 2, 3). No entry of C's send is
++larger than that, so C's send came first.
+ 
+ Dynamo, Amazon's key-value store, attaches such a list to every stored
+-version of an item, by its 2007 paper. The paper's example, redrawn:
++version of an item, by its 2007 paper. A version whose list is less than
++or equal in every entry is an ancestor: the other replaces it. A server
++with no entry counts as 0. The paper's example, redrawn, with servers X, Y and Z:
+ 
+ ```mermaid
+ flowchart TD
+-    D1["Version 1, written via X<br/>X: 1"] --> D2["Version 2, via X<br/>X: 2"]
++    D1["Version 1, via server X<br/>X: 1"] --> D2["Version 2, via X<br/>X: 2"]
+     D2 --> D3["Version 3, via Y<br/>X: 2, Y: 1"]
+     D2 --> D4["Version 4, via Z<br/>X: 2, Z: 1"]
+-    D3 --> D5["Merged, written via X<br/>X: 3, Y: 1, Z: 1"]
++    D3 --> D5["Merged, via X<br/>X: 3, Y: 1, Z: 1"]
+     D4 --> D5
+ ```
+ 
+-Versions 3 and 4 each have an entry the other lacks, so neither replaces
+-the other. Dynamo keeps both and returns both to the client, which merges
++Versions 3 and 4 were both written from version 2, through different
++servers. Version 3 is larger for Y and version 4 for Z, so neither
++replaces the other. Dynamo returns both to the client, which merges
+ them and writes the result. The list detects the conflict. It does not
+ resolve it.
+ 
+@@ -208,39 +198,37 @@
+ 
+ Each way of ordering events gives something up.
+ 
+-- **A time-of-day timestamp** is wrong whenever the clocks disagree by more
++- **A time-of-day timestamp** can mislead once the clocks differ by more
+   than the gap between the events. Under last write wins, the loss is
+   silent.
+ - **A Lamport counter** has no tie to the time of day. A 2014 paper on
+   hybrid clocks, by Kulkarni, Demirbas and colleagues, lists
+   that first among its objections: you cannot ask what the state was at a
+-  given time. It cannot tell concurrent from ordered, and it has to travel
+-  on every message.
++  given time. The counter also cannot tell concurrent from ordered, and it
++  has to travel on every message.
+ - **A vector clock** grows. Kleppmann's notes say every client or node
+-  needs an entry, and with many clients the list can take more space than
+-  the data. Dynamo drops the oldest entry once a list passes a threshold,
+-  for which its paper suggests 10. The paper says this can leave
+-  ancestry undecidable, and that it had not surfaced in production.
+-- **Concurrent versions** have to be merged by somebody. How is a later
+-  decision page, on ordering.
+-- **A clock with a stated error**, the route in "Going deeper", costs time
+-  infrastructure and a wait or a retry.
++  needs an entry, and with many clients the list can grow bigger than the
++  data. Dynamo drops the oldest entry once a list reaches a threshold; its
++  paper suggests 10. The paper says this can leave it unclear which
++  version is the ancestor, and that production had not yet shown it.
++- **Concurrent versions** have to be merged by somebody. A later decision
++  page, on ordering, covers how.
+ 
+ ## Rough numbers
+ 
+ | What | Figure | Where and when |
+ |---|---|---|
+ | Drift of a typical computer clock | Under 100 ppm; much more is possible, for example in some virtual machines | chrony's FAQ, undated; a rule of thumb, not a measurement |
+-| NTP over the public internet | Tens of milliseconds; 100 ms or more with uneven routes and congestion | The 2014 hybrid clocks paper, as background; not its own measurement |
+-| NTP inside one company | Generally within 10 ms with one daemon; an estimated error of hundreds of microseconds after moving to chrony | Facebook's own fleet, 2020 |
++| NTP over the public internet | Tens of milliseconds; at times 100 ms or more on uneven or busy routes | The 2014 hybrid clocks paper, as background; not its own measurement |
++| NTP inside one company | Mostly within 10 ms with one daemon; an estimated error of hundreds of microseconds after moving to chrony | Facebook's own tests, 2020 |
+ | A cloud time service | Designed for the low tens of microseconds | AWS (Amazon Web Services), 2023; a design target, on supported machine types |
+-| The error bound Google's database Spanner works with | About 1 to 7 ms, 4 ms on average | Google, in production, 2012 paper |
++| The worst-case clock error that Google's database Spanner works with | About 1 to 7 ms, 4 ms on average | Google, in production, 2012 paper |
+ 
+ **What 100 ppm implies.** A day has 86,400 seconds. 100 microseconds a
+ second × 86,400 = 8,640,000 microseconds, or 8.64 seconds a day if nothing
+ corrects the clock. That arithmetic is ours.
+ 
+-**What 10 ms implies.** Suppose two machines are 10 ms apart and each takes
++**What 10 ms implies.** Suppose the clocks of two machines are 10 ms apart and each takes
+ 1,000 writes a second. In any 10 ms each takes 1,000 × 0.01 = 10 writes
+ whose order against the other machine's writes a timestamp cannot settle.
+ 
+@@ -253,7 +241,8 @@
+ ### A duration taken from the time-of-day clock goes negative
+ 
+ UTC now and then gains a **leap second** to follow the Earth's rotation.
+-Cox's document says most systems handle it by setting the clock back to
++A design document for the Go language by Russ Cox, from January 2017,
++says most systems handle it by setting the clock back to
+ repeat a second.
+ 
+ Cloudflare's own account of 1 January 2017 shows the result. Its DNS
+@@ -270,33 +259,38 @@
+ Google's defence, by its own description, has been to hide the leap from
+ its machines since 2008. Its time servers run slightly slow for hours, so
+ the second is absorbed with no jump. This is a **leap smear**.
+-CockroachDB's documentation requires every node to use time sources that
+-smear the same way.
+ 
+ ### The newer write gets the older timestamp
+ 
+ Nothing fails visibly: a value changes back. Jepsen, which tests databases,
+ ran Scylla, a database compatible with Cassandra, with clocks pushed apart
+-on purpose in 2020. Writes the database had acknowledged were lost, and a
+-skew of one second was enough. Asking more replicas to confirm each write
+-did not prevent it. This is a hostile test. It shows the loss is possible,
++on purpose in 2020. Writes the database had acknowledged were lost, and
++clocks one second apart were enough. Waiting for most or all replicas does
++not prevent it. The write with the higher timestamp cancels the other,
++whichever was really made first. This is a hostile test. It shows the loss is possible,
+ not how often it happens.
+ 
+ ### The daemon reports a good clock that is wrong
+ 
+-chrony's FAQ says a clock whose measured offset is steady to nanoseconds
+-can still be off by milliseconds, because the two directions of the
++chrony's FAQ says a clock whose measured difference from its server is
++steady to nanoseconds can still be off by milliseconds, because the two directions of the
+ network differ. And a daemon that has refused a huge correction leaves the
+-clock wrong until somebody notices. Kleppmann's advice is that a system
+-relying on synchronised clocks must monitor how far apart they are.
++clock wrong until somebody notices. Kleppmann's advice: when a design depends on
++clocks agreeing, measure how far apart they are and watch that figure.
+ 
+ ### A paused machine does not know that time passed
+ 
+ A process can be stopped for a while and resume unaware. Kleppmann's
+ notes name scheduling and pauses to reclaim memory among the causes.
+-CockroachDB's documentation describes one case: a virtual
+-machine is suspended, moved to another host and resumed. For a short
+-period its clock is stale, and a client could read stale data.
++
++[The replication step](replication.md) met one result: a paused leader
++that wakes and carries on taking writes after another was promoted. The
++defence there was no clock: whoever receives a write checks a number that
++only rises.
++
++CockroachDB's documentation describes another case: a virtual machine is
++suspended, moved to another host and resumed. Briefly its clock is behind,
++and a client could be given out-of-date data.
+ 
+ ## Going deeper
+ 
+@@ -305,31 +299,30 @@
+ another machine. B may get the lower number, because the phone call is not
+ a message the system saw. He gives two cures: carry the number across by
+ hand, or use physical clocks synchronised tightly enough. The next two
+-designs take the second route.
++designs use physical clocks.
+ 
+ **A hybrid logical clock** is the subject of the 2014 paper. Its timestamp
+ has two parts: the largest physical time the machine has seen, on its own
+ clock or on a message, and a counter for events that share it. It respects
+ happened-before and stays close to the time of day. CockroachDB uses one
+ for every transaction, and still needs clocks roughly right. By its
+-documentation, read in December 2026, the allowed offset defaults to
++documentation, read in December 2026, the allowed difference between clocks defaults to
+ 500 ms, and a node that is 80% of it out of step with at least half the
+-others shuts itself down: 0.8 × 500 = 400 ms. Jepsen's 2017 analysis notes
+-a window of a few seconds before a node notices.
++others shuts itself down: 0.8 × 500 = 400 ms.
+ 
+ **Bound the error, then wait it out.** Spanner's clock, TrueTime, returns
+-an interval guaranteed to contain the true time. Time servers with
++a range it guarantees the true time lies in. Time servers with
+ satellite receivers and atomic clocks keep it narrow. Before a commit
+ becomes visible, Spanner waits until its timestamp has definitely passed,
+ so a transaction that starts afterwards always gets a later one.
+ The paper puts the expected wait at no less than twice the average bound.
+ Cockroach Labs' article says the wait needs no atomic clock, but waiting
+ out an NTP-sized error on every write is impractical. CockroachDB
+-sometimes retries reads instead.
++instead reruns some reads.
+ 
+ **Whether last write wins is ever acceptable.** The Dynamo paper offers it
+-as an option and names customers' session data as a fit. Riak, a
+-Dynamo-style database, recommends against it in its documentation and
++as an option and names customers' session data as a fit. Riak,
++another database, recommends against it in its documentation and
+ prefers to keep concurrent writes side by side.
+ 
+ **One order for everyone.** Lamport wanted the tie-broken order so that
+@@ -392,24 +385,23 @@
+ 
+ | Source | Access | Used for |
+ |---|---|---|
+-| Leslie Lamport, [Time, Clocks, and the Ordering of Events in a Distributed System](https://lamport.azurewebsites.net/pubs/time-clocks.pdf), Communications of the ACM, 1978 | partial read: the author's own copy, a scan; the abstract, the introduction, the sections on the partial ordering, logical clocks, ordering the events totally and anomalous behaviour, and physical clocks up to the start of the synchronisation algorithm; figures not seen | The quotation; happened-before in three rules and concurrency; a clock as a number given to each event; the lower number for the earlier event; the order made total by a fixed order on names; the telephone example and its two cures; the same commands in the same sequence, and one failure halting the method |
+-| Martin Kleppmann, [Distributed Systems lecture notes](https://www.cl.cam.ac.uk/teaching/2122/ConcDisSys/dist-sys-notes.pdf), University of Cambridge, 2021 | partial read: all of chapter 3 and section 4.1, and passages on pauses, last writer wins and commit timestamps; pictures on the slides not seen | The uses of time; the reply stamped before its question; the monotonic clock's value not comparable between machines; quartz, drift and 1 ppm; the four readings, the round trip, the half each way and no way to tell; slewing, stepping, 125 ms and 1,000 seconds; "concurrent" not meaning simultaneous; the three counter rules; the reverse not following; the vector clock, its comparison and its size; leap seconds in UTC; the daemon left wrong and the advice to monitor; a process paused unaware and two of its causes |
+-| Linux man-pages project, [clock_gettime(2)](https://man7.org/linux/man-pages/man2/clock_gettime.2.html), as served December 2026 | partial read: the descriptions of the clocks from the realtime clock to the boot-time clock, and the lines on setting the clock | The time-of-day clock counting from 1970, settable and subject to jumps; the monotonic clock not settable, its unspecified starting point, and readings that do not go backwards |
+-| Russ Cox, [Proposal: Monotonic Elapsed Time Measurements in Go](https://go.googlesource.com/proposal/+/master/design/12914-monotonic.md), last updated January 2017 | partial read: the abstract and the background sections on clocks, computer clocks and the start of the one on Go; the proposal itself not read | The quotation; a leap second handled by setting the clock back to repeat a second |
++| Leslie Lamport, [Time, Clocks, and the Ordering of Events in a Distributed System](https://lamport.azurewebsites.net/pubs/time-clocks.pdf), Communications of the ACM, 1978 | partial read: the author's own copy, a scan; the abstract, the introduction, the sections on the partial ordering, logical clocks, ordering the events totally and anomalous behaviour, and physical clocks up to the start of the synchronisation algorithm; figures not seen | Happened-before in three rules and concurrency; a clock as a number given to each event; the lower number for the earlier event; the order made total by a fixed order on names; the telephone example and its two cures; the same commands in the same sequence, and one failure halting the method |
++| Martin Kleppmann, [Distributed Systems lecture notes](https://www.cl.cam.ac.uk/teaching/2122/ConcDisSys/dist-sys-notes.pdf), University of Cambridge, 2021 | partial read: all of chapter 3 and section 4.1, and passages on pauses, last writer wins and commit timestamps; pictures on the slides not seen | The uses of time; the reply stamped before its question; the monotonic clock's value not comparable between machines; quartz, drift and 1 ppm; the round trip timed less the server's own time, the half each way and most networks giving no sign; slewing, stepping, 125 ms and 1,000 seconds; "concurrent" not meaning simultaneous; the three counter rules; the reverse not following; the vector clock, its comparison and its size; leap seconds in UTC; the daemon left wrong and the advice to monitor; a process paused unaware and two of its causes |
++| Linux man-pages project, [clock_gettime(2)](https://man7.org/linux/man-pages/man2/clock_gettime.2.html), as served December 2026 | partial read: the descriptions of the clocks from the realtime clock to the boot-time clock, and the lines on setting the clock | The time-of-day clock counting from 1970, settable and subject to jumps; the monotonic clock not settable, its undefined start, and readings that do not go backwards |
++| Russ Cox, [Proposal: Monotonic Elapsed Time Measurements in Go](https://go.googlesource.com/proposal/+/master/design/12914-monotonic.md), last updated January 2017 | partial read: the abstract and the background sections on clocks, computer clocks and the start of the one on Go; the proposal itself not read | A leap second handled by setting the clock back to repeat a second |
+ | chrony project, [Frequently Asked Questions](https://chrony-project.org/faq.html), undated | partial read: the paragraph on typical drift and the answer on how accurate the system clock is; the rest only scanned for keywords | Drift under 100 ppm and more in some virtual machines; half the round trip as the worst case; a steady measured offset that is still milliseconds wrong |
+-| Kimball and Sharif, Cockroach Labs, [Living Without Atomic Clocks](https://www.cockroachlabs.com/blog/living-without-atomic-clocks/), page dated January 2022 | full text read; one figure seen only as its caption | Each machine's own clock, rarely in step, with no absolute time; the wait needing no atomic clock and being impractical at NTP-sized error; retrying reads |
++| Kimball and Sharif, Cockroach Labs, [Living Without Atomic Clocks](https://www.cockroachlabs.com/blog/living-without-atomic-clocks/), page dated January 2022 | full text read; one figure seen only as its caption | Each machine's own clock, rarely exactly in step, with no absolute time; the wait needing no atomic clock and being impractical at NTP-sized error; rerunning some reads |
+ | Apache Cassandra documentation, [Dynamo](https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html), undated | partial read: the data versioning section and the sentence contrasting Cassandra with Dynamo's vector clocks | Whose clock stamps a write; last write wins |
+-| DeCandia and others, [Dynamo: Amazon's Highly Available Key-value Store](https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf), SOSP 2007 | partial read: section 4.4 on data versioning and one paragraph of section 6; its figure not seen | A list of counters on every version; the five versions of the example; both versions returned to the client to merge; dropping the oldest entry at a threshold of about 10, and its admitted risk; timestamp reconciliation and session data |
+-| Kulkarni, Demirbas, Madeppa, Avva and Leone, [Logical Physical Clocks and Consistent Snapshots in Globally Distributed Databases](https://cse.buffalo.edu/tech-reports/2014-04.pdf), technical report, 2014 | partial read: the abstract, section 1, the problem statement, the algorithm and its explanation, four corollaries as stated, the section on resilience and the opening results; proofs not read | A logical clock's lack of any tie to the time of day; NTP at tens of milliseconds and at 100 ms or more; the two parts of a hybrid timestamp and what it keeps |
++| DeCandia and others, [Dynamo: Amazon's Highly Available Key-value Store](https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf), SOSP 2007 | partial read: section 4.4 on data versioning and one paragraph of section 6; its figure not seen | A list of counters on every version; an ancestor as a version no entry of which is larger; the five versions of the example and their servers; both versions returned to the client to merge; dropping the oldest entry at a threshold of about 10, and its admitted risk; timestamp reconciliation and session data |
++| Kulkarni, Demirbas, Madeppa, Avva and Leone, [Logical Physical Clocks and Consistent Snapshots in Globally Distributed Databases](https://cse.buffalo.edu/tech-reports/2014-04.pdf), technical report, 2014 | partial read: the abstract, section 1, the problem statement, the algorithm and its explanation, four corollaries as stated, the section on resilience and the opening results; proofs not read | A logical clock's lack of any tie to the time of day; NTP at tens of milliseconds and at times 100 ms or more; the two parts of a hybrid timestamp and what it keeps |
+ | Oleg Obleukhov, Facebook, [Building a more accurate time service at Facebook scale](https://engineering.fb.com/2020/03/18/production-engineering/ntp-service/), 2020 | partial read: the introduction, the paragraphs on leap seconds and architecture, and the passages comparing the two daemons; charts not seen | Within 10 ms, and hundreds of microseconds after the move |
+ | Levinson and Ridoux, AWS, [It's About Time: Microsecond-Accurate Clocks on Amazon EC2 Instances](https://aws.amazon.com/blogs/compute/its-about-time-microsecond-accurate-clocks-on-amazon-ec2-instances/), 2023 | partial read: the first three paragraphs and the section on ClockBound | The design target of the cloud time service |
+-| Corbett and others, Google, [Spanner: Google's Globally-Distributed Database](https://static.googleusercontent.com/media/research.google.com/en//archive/spanner-osdi2012.pdf), OSDI 2012 | partial read: the abstract and introduction, section 3, parts of 4.1.2 and 4.2.1, one sentence of 5.1, section 5.3 and the close of section 7; one figure seen only as its caption | The bound of 1 to 7 ms and its average; the interval that contains the true time; the time servers; the commit wait and its expected length |
++| Corbett and others, Google, [Spanner: Google's Globally-Distributed Database](https://static.googleusercontent.com/media/research.google.com/en//archive/spanner-osdi2012.pdf), OSDI 2012 | partial read: the abstract and introduction, section 3, parts of 4.1.2 and 4.2.1, one sentence of 5.1, section 5.3 and the close of section 7; one figure seen only as its caption | The bound of 1 to 7 ms and its average; the range that contains the true time; the time servers; the commit wait and its expected length |
+ | John Graham-Cumming, Cloudflare, [How and why the leap second affected Cloudflare DNS](https://blog.cloudflare.com/how-and-why-the-leap-second-affected-cloudflare-dns/), 2017 | full text read; two charts not seen | The incident, the 0.2%, and the advice to check for a negative difference |
+ | Google, [Leap Smear](https://developers.google.com/time/smear), last updated October 2023 | full text read | Smearing since 2008, and clocks run slightly slow for hours |
+-| Cockroach Labs, [Operational FAQs](https://www.cockroachlabs.com/docs/stable/operational-faqs), documentation read December 2026 | partial read: the two answers on clock synchronisation | The same smear on every node; the suspended virtual machine; the 500 ms default and the shutdown at 80% |
++| Cockroach Labs, [Operational FAQs](https://www.cockroachlabs.com/docs/stable/operational-faqs), documentation read December 2026 | partial read: the two answers on clock synchronisation | The suspended virtual machine; the 500 ms default and the shutdown at 80% |
+ | Cockroach Labs, [Transaction Layer](https://www.cockroachlabs.com/docs/stable/architecture/transaction-layer), documentation read December 2026 | partial read: the parts on hybrid logical clocks, the enforcement of the maximum offset, reads inside the uncertainty window and non-blocking transactions | A hybrid logical clock on every transaction; the shutdown rule |
+-| Kyle Kingsbury, Jepsen, [Scylla 4.2-rc3](https://jepsen.io/analyses/scylla-4.2-rc3), 2020 | partial read: the background on last write wins, the first part of section 3.1 and one paragraph of the discussion | Acknowledged writes lost with clocks pushed apart; one second being enough; more confirming replicas not preventing it |
+-| Kyle Kingsbury, Jepsen, [CockroachDB beta-20160829](https://jepsen.io/analyses/cockroachdb-beta-20160829), 2017 | partial read: the opening, the comparison with Spanner, the summary of one test and the first four paragraphs of the discussion | The window of a few seconds before a node notices its clock |
++| Kyle Kingsbury, Jepsen, [Scylla 4.2-rc3](https://jepsen.io/analyses/scylla-4.2-rc3), 2020 | partial read: the background on last write wins, the first part of section 3.1 and one paragraph of the discussion | Acknowledged writes lost with clocks pushed apart; one second being enough; waiting for most or all replicas not preventing it; the higher timestamp cancelling the other write |
+ | Riak documentation, [Causal Context](https://docs.riak.com/riak/kv/latest/learn/concepts/causal-context/index.html), undated | partial read: from the top to the start of the section on usage | The recommendation against resolving by timestamp |
+ 
+ **Our own reasoning, not taken from a source:**
+@@ -421,21 +413,26 @@
+ - Splitting what last write wins loses into two cases. The first is in
+   Kleppmann's notes; the second follows from his example and is what
+   Jepsen's test shows.
+-- The numbers in the second picture, and the same events written as vector
+-  clocks. The rules are Lamport's and Kleppmann's.
++- The example in the second picture: its events, its two messages and
++  every number, and the same events written as vector clocks. The rules are
++  Lamport's and Kleppmann's.
++- The sentence that a time-of-day timestamp can mislead once clocks differ
++  by more than the gap between two events.
++- Reading a server with no entry in Dynamo's list as 0, so that the notes'
++  comparison of two lists applies to it.
+ - The arithmetic: 8.64 seconds a day, the ten writes in 10 ms, and 400 ms
+   as 80% of 500 ms.
+ - The wording of the short version, the headings, the sentence that a
+   vector clock detects a conflict and does not resolve it (Dynamo's paper
+   and Riak's documentation both leave the merge to the client), and the
+-  sentence that the two designs after Lamport's example take his second
+-  route. Kleppmann's notes make that link for Spanner's clock.
++  sentence that the two designs after Lamport's example use physical
++  clocks. Kleppmann's notes make that link for Spanner's clock.
+ - The three pictures, and the three self-check questions.
+ 
+ We could not open Justin Sheehy's article "There is No Now": its publisher
+ refused automated readers. We found no account by an affected company of
+ the leap second outages of June 2012, and no first-hand report from
+-production of data lost to clock skew, so the page cites a test and says
++production of data lost to clocks that disagreed, so the page cites a test and says
+ so. The current NTP FAQ gives 128 ms where Kleppmann's notes give 125 ms
+ for the step threshold; we cite the notes. The research notes for this
+ page are kept in the project repository.
+--- reviews/time-and-order/before/counters-on-messages.svg	2026-12-25 12:28:37.788291433 +0400
++++ content/assets/time-and-order/counters-on-messages.svg	2026-12-25 12:30:57.607275172 +0400
+@@ -1,6 +1,6 @@
+ <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 402" role="img" aria-labelledby="t d">
+   <title id="t">Counters carried on messages keep the order that messages create</title>
+-  <desc id="d">Three machines number their events with a counter. A's events are 1 and 2, and its second event sends a message carrying 2 to B. B's events are 1, then 3 on receiving that message, then 4, which sends a message carrying 4 to C. C's events are 1, then 5 on receiving it. Every event that happened before another has the lower number. But B's event 1 and A's event 2 are concurrent, so a lower number alone does not prove an earlier event.</desc>
++  <desc id="d">Three machines number their events with a counter. C's events are 1, 2 and 3, and the third sends a message carrying 3 to B. B's events are 1, then 4 on receiving that message, because the message's 3 is larger than its own 1. A's only event is 1, which sends a message carrying 1 to B. B receives it as event 5, because its own 4 is larger than the message's 1. Every event that happened before another has the lower number. But A's event 1 and C's event 3 are concurrent, so a lower number alone does not prove an earlier event.</desc>
+   <style>
+     text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+     .b { font-weight: 700; }
+@@ -34,35 +34,35 @@
+   <text class="b" x="304" y="18" text-anchor="middle">Machine C</text>
+   <path class="life" d="M56 30V296"/>
+   <path class="life" d="M180 30V296"/>
+-  <path class="life" d="M304 30V282"/>
+-  <!-- messages -->
+-  <path class="go" d="M70 124L164 168" marker-end="url(#g)"/>
+-  <text x="72" y="170">carries 2</text>
+-  <path class="go" d="M194 226L288 262" marker-end="url(#g)"/>
+-  <text x="196" y="268">carries 4</text>
+-  <!-- A's events -->
+-  <circle class="ev" cx="56" cy="62" r="14"/>
+-  <text class="n" x="56" y="67" text-anchor="middle">1</text>
+-  <circle class="look" cx="56" cy="118" r="14"/>
+-  <text class="n" x="56" y="123" text-anchor="middle">2</text>
++  <path class="life" d="M304 30V296"/>
++  <!-- messages: C to B, then A to B -->
++  <path class="go" d="M290 152L196 192" marker-end="url(#g)"/>
++  <text x="198" y="150">carries 3</text>
++  <path class="go" d="M70 233L164 258" marker-end="url(#g)"/>
++  <text x="72" y="276">carries 1</text>
++  <!-- C's events -->
++  <circle class="ev" cx="304" cy="62" r="14"/>
++  <text class="n" x="304" y="67" text-anchor="middle">1</text>
++  <circle class="ev" cx="304" cy="104" r="14"/>
++  <text class="n" x="304" y="109" text-anchor="middle">2</text>
++  <circle class="look" cx="304" cy="146" r="14"/>
++  <text class="n" x="304" y="151" text-anchor="middle">3</text>
+   <!-- B's events -->
+-  <circle class="look" cx="180" cy="84" r="14"/>
++  <circle class="ev" cx="180" cy="84" r="14"/>
+   <text class="n" x="180" y="89" text-anchor="middle">1</text>
+-  <circle class="ev" cx="180" cy="174" r="14"/>
+-  <text class="n" x="180" y="179" text-anchor="middle">3</text>
+-  <text class="m" x="200" y="179">max(1,2)+1</text>
+-  <circle class="ev" cx="180" cy="220" r="14"/>
+-  <text class="n" x="180" y="225" text-anchor="middle">4</text>
+-  <!-- C's events -->
+-  <circle class="ev" cx="304" cy="130" r="14"/>
+-  <text class="n" x="304" y="135" text-anchor="middle">1</text>
+-  <circle class="ev" cx="304" cy="268" r="14"/>
+-  <text class="n" x="304" y="273" text-anchor="middle">5</text>
+-  <text class="m" x="344" y="302" text-anchor="end">max(1,4)+1</text>
++  <circle class="ev" cx="180" cy="198" r="14"/>
++  <text class="n" x="180" y="203" text-anchor="middle">4</text>
++  <text class="m" x="160" y="203" text-anchor="end">max(1,3)+1</text>
++  <circle class="ev" cx="180" cy="262" r="14"/>
++  <text class="n" x="180" y="267" text-anchor="middle">5</text>
++  <text class="m" x="200" y="267">max(4,1)+1</text>
++  <!-- A's event -->
++  <circle class="look" cx="56" cy="228" r="14"/>
++  <text class="n" x="56" y="233" text-anchor="middle">1</text>
+   <!-- what to read off -->
+   <line class="rule" x1="8" y1="314" x2="352" y2="314"/>
+   <text x="8" y="336">Follow the arrows: the numbers only rise.</text>
+-  <text class="b" x="8" y="357">Thick rings: no arrows join B's 1 and A's 2.</text>
+-  <text class="b" x="8" y="376">They are concurrent, yet 1 is less than 2.</text>
++  <text class="b" x="8" y="357">Thick rings: no arrows join A's 1 and C's 3.</text>
++  <text class="b" x="8" y="376">They are concurrent, yet 1 is less than 3.</text>
+   <text class="m" x="8" y="396">Illustrative. Time runs down the page.</text>
+ </svg>
