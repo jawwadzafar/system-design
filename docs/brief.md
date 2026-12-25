@@ -17,7 +17,8 @@
 - Depth is layered: the top is readable with basics, lower sections reward seniors.
 - Design drills: the reader attempts a problem, then compares with a worked answer.
 - Link to `zero-to-prod` (https://jawwadzafar.github.io/zero-to-prod/) for basics.
-  It is a sibling clone at `../zero-to-prod`; read it, reuse what helps, don't edit it.
+  Read it online or clone it anywhere (github.com/jawwadzafar/zero-to-prod); nothing
+  here depends on it.
 
 ## Sources and honesty
 - Write ideas in our own words and credit them. No copied text, figures or
@@ -35,10 +36,10 @@
 Researchers, writers, a fact checker, and a beginner-comprehension reviewer who
 sees only the page, not the writer's notes. A page is done when both reviews pass.
 
-## Phase 1 (now), then stop for the owner's review
-1. `docs/`: vision, audience, branding (voice, colors, logo), topic map and roadmap,
-   writing standard, visual standard, source list, agent workflow, build plan.
-2. One exemplar page taken through the whole workflow, with diagrams.
-3. Report what needs the owner's decision. Do not mass-produce pages before approval.
+## Current phase
+
+Writing the path in order (see `status.md`). Phase 1 (design and exemplar) and the
+release are done; no per-page owner review is needed. Where older text in this file
+differs from `CLAUDE.md`, `status.md` or `workflow.md`, those win.
 
 Usage limits matter: keep parallel agents to a few at a time and commit often.

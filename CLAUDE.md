@@ -28,3 +28,6 @@ Carry on writing without asking questions.
 5. A number limits the run: "resume 5" means publish five pages, then stop.
 
 Use whichever model the session is running; no agent depends on a specific one.
+
+In a fork or without push access: commit on a branch and open a pull request instead,
+and skip the deploy check.

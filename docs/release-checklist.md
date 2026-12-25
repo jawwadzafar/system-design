@@ -62,7 +62,7 @@ repository made from the clean current tree.
 - [ ] Third-party tools and libraries are credited where their licences ask.
 - [ ] [status.md](status.md) is current.
 
-## 5. Owner actions (never done by an agent)
+## 5. First release (done on 2026-12-25, kept as history)
 
 Release is one decision and three clicks, all the owner's:
 

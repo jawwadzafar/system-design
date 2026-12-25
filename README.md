@@ -18,11 +18,24 @@ Status: public, being written in path order.
 - Where things stand: [docs/status.md](docs/status.md)
 - How the project is run: [docs/](docs/README.md)
 
-## Working in this repository
+## Continue the writing
+
+Anyone can clone this and carry on. The research method, writing standard,
+agents (`.claude/agents/`) and skills (`.claude/skills/`) are all in the repo.
+
+You need Git, Python 3, Node 24 and [Claude Code](https://claude.com/claude-code)
+with web search and fetch allowed. [gitleaks](https://github.com/gitleaks/gitleaks)
+is recommended.
 
 ```bash
-scripts/setup.sh    # once per clone: turns on the leak-scanning git hooks
+git clone https://github.com/jawwadzafar/system-design
+cd system-design
+scripts/setup.sh                       # turns on the leak-scanning git hooks
+(cd site && npm ci && npx playwright install chromium)
+claude                                 # then say: resume   (or: resume 5)
 ```
 
-Read [docs/brief.md](docs/brief.md) and
-[docs/leak-protection.md](docs/leak-protection.md) before committing anything.
+[CLAUDE.md](CLAUDE.md) says what "resume" does. Without push access, work in a
+fork and open a pull request; pushing to `main` here deploys the site.
+
+Read [docs/leak-protection.md](docs/leak-protection.md) before committing anything.
