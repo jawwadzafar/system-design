@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 492" role="img" aria-labelledby="t d">
+  <title id="t">Three questions before storing a copy</title>
+  <desc id="d">Ask three questions in order. If no known, measured read is still too slow after an index and a better query, keep one copy of each fact. If the value is not read far more often than it changes, keep one copy. If readers must always see the current value, update the copy in the same transaction as the write. If they need not, refresh it on a schedule or by a job, and write down how old it may be. Either way, keep a way to rebuild the copy.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .h { font-size: 15px; font-weight: 700; }
+    .note { font-size: 13px; fill: #5B6268; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .grid { stroke: #1B1F23; stroke-width: 1; }
+    .rule { stroke: #DAD5CB; stroke-width: 1; }
+    .q { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .stop { fill: none; stroke: #5B6268; stroke-width: 1.5; }
+    .go { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .gohead { fill: #1F6FB2; }
+    .fail { fill: none; stroke: #C01F45; stroke-width: 2.5; stroke-dasharray: 6 4; }
+    .cross { fill: none; stroke: #C01F45; stroke-width: 2.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .yn { font-weight: 700; }
+    .b { font-weight: 700; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .box, .q { fill: #1C2024; stroke: #ECE9E3; }
+      .grid, .line { stroke: #ECE9E3; }
+      .rule { stroke: #343A40; }
+      .stop { stroke: #A3A8AD; }
+      .go { stroke: #5AA5E6; }
+      .gohead { fill: #5AA5E6; }
+      .fail, .cross { stroke: #F0668A; }
+      .head { fill: #ECE9E3; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="gohead" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+  <!-- question 1 -->
+  <rect class="q" x="6" y="6" width="232" height="76" rx="8"/>
+  <text x="18" y="29"><tspan class="b">1.</tspan> Is one known, measured read</text>
+  <text x="18" y="48">still too slow after an index</text>
+  <text x="18" y="67">and a better query?</text>
+  <path class="line" d="M238 44H268" marker-end="url(#a)"/>
+  <text class="yn" x="244" y="37">no</text>
+  <rect class="stop" x="270" y="19" width="84" height="50" rx="8"/>
+  <text x="312" y="40" text-anchor="middle">Keep one</text>
+  <text x="312" y="58" text-anchor="middle">copy</text>
+
+  <path class="line" d="M122 82V130" marker-end="url(#a)"/>
+  <text class="yn" x="130" y="111">yes</text>
+
+  <!-- question 2 -->
+  <rect class="q" x="6" y="132" width="232" height="58" rx="8"/>
+  <text x="18" y="156"><tspan class="b">2.</tspan> Is the value read far more</text>
+  <text x="18" y="175">often than it changes?</text>
+  <path class="line" d="M238 161H268" marker-end="url(#a)"/>
+  <text class="yn" x="244" y="154">no</text>
+  <rect class="stop" x="270" y="136" width="84" height="50" rx="8"/>
+  <text x="312" y="157" text-anchor="middle">Keep one</text>
+  <text x="312" y="175" text-anchor="middle">copy</text>
+
+  <path class="line" d="M122 190V238" marker-end="url(#a)"/>
+  <text class="yn" x="130" y="219">yes</text>
+
+  <!-- question 3, full width -->
+  <rect class="q" x="6" y="240" width="348" height="58" rx="8"/>
+  <text x="18" y="264"><tspan class="b">3.</tspan> Must readers always see</text>
+  <text x="18" y="283">the current value?</text>
+
+  <!-- two outcomes: both store a copy -->
+  <path class="line" d="M84 298V346" marker-end="url(#a)"/>
+  <text class="yn" x="92" y="327">yes</text>
+  <path class="line" d="M265 298V346" marker-end="url(#a)"/>
+  <text class="yn" x="273" y="327">no</text>
+
+  <rect class="go" x="6" y="349" width="156" height="106" rx="8"/>
+  <text class="b" x="18" y="374">Same transaction</text>
+  <text x="18" y="395">Update the copy</text>
+  <text x="18" y="414">in the transaction</text>
+  <text x="18" y="433">that does the write</text>
+
+  <rect class="go" x="176" y="349" width="178" height="106" rx="8"/>
+  <text class="b" x="188" y="374">Refresh later</text>
+  <text x="188" y="395">On a schedule or by</text>
+  <text x="188" y="414">a job. Write down</text>
+  <text x="188" y="433">how old it may be</text>
+
+  <text class="note" x="180" y="480" text-anchor="middle">Either way, keep a way to rebuild the copy.</text>
+</svg>

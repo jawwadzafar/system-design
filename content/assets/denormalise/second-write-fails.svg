@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 320" role="img" aria-labelledby="t d">
+  <title id="t">The second of two writes fails</title>
+  <desc id="d">A scan is recorded in two writes. The first inserts the scan row saying delivered, and succeeds. The second updates the last place column on the parcel row, and fails. The scans table now says delivered while the parcel row still says Leeds depot, and nothing corrects it.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .h { font-size: 15px; font-weight: 700; }
+    .note { font-size: 13px; fill: #5B6268; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .grid { stroke: #1B1F23; stroke-width: 1; }
+    .rule { stroke: #DAD5CB; stroke-width: 1; }
+    .q { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .stop { fill: none; stroke: #5B6268; stroke-width: 1.5; }
+    .go { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .gohead { fill: #1F6FB2; }
+    .fail { fill: none; stroke: #C01F45; stroke-width: 2.5; stroke-dasharray: 6 4; }
+    .cross { fill: none; stroke: #C01F45; stroke-width: 2.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .yn { font-weight: 700; }
+    .b { font-weight: 700; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .box, .q { fill: #1C2024; stroke: #ECE9E3; }
+      .grid, .line { stroke: #ECE9E3; }
+      .rule { stroke: #343A40; }
+      .stop { stroke: #A3A8AD; }
+      .go { stroke: #5AA5E6; }
+      .gohead { fill: #5AA5E6; }
+      .fail, .cross { stroke: #F0668A; }
+      .head { fill: #ECE9E3; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="gohead" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+  <!-- step 1 succeeds -->
+  <rect class="q" x="6" y="6" width="348" height="44" rx="8"/>
+  <text x="18" y="33"><tspan class="b">1.</tspan> Insert scan: delivered</text>
+  <text class="b" x="342" y="33" text-anchor="end">succeeds</text>
+  <path class="line" d="M180 50V70" marker-end="url(#a)"/>
+
+  <!-- step 2 fails: dashed, with a cross -->
+  <rect class="fail" x="6" y="73" width="348" height="44" rx="8"/>
+  <text x="18" y="100"><tspan class="b">2.</tspan> Update last place</text>
+  <path class="cross" d="M284 89l12 12M296 89l-12 12"/>
+  <text class="b" x="342" y="100" text-anchor="end">fails</text>
+
+  <!-- what is stored afterwards -->
+  <text class="h" x="6" y="150">What is stored now</text>
+  <text class="note" x="6" y="174">parcels</text>
+  <text class="note" x="190" y="174">scans</text>
+  <rect class="box" x="6" y="180" width="164" height="56" rx="4"/>
+  <line class="grid" x1="6" y1="208" x2="170" y2="208"/>
+  <text class="b" x="14" y="199">parcel</text>
+  <text x="14" y="227">7731</text>
+  <line class="grid" x1="66" y1="180" x2="66" y2="236"/>
+  <text class="b" x="74" y="199">last place</text>
+  <text x="74" y="227">Leeds depot</text>
+  <rect class="box" x="190" y="180" width="164" height="84" rx="4"/>
+  <line class="grid" x1="190" y1="208" x2="354" y2="208"/>
+  <line class="grid" x1="190" y1="236" x2="354" y2="236"/>
+  <text class="b" x="198" y="199">parcel</text>
+  <text x="198" y="227">7731</text>
+  <text x="198" y="255">7731</text>
+  <line class="grid" x1="250" y1="180" x2="250" y2="264"/>
+  <text class="b" x="258" y="199">place</text>
+  <text x="258" y="227">Leeds depot</text>
+  <text x="258" y="255">delivered</text>
+  <!-- the copy that is now wrong -->
+  <rect class="fail" x="66" y="208" width="104" height="28" rx="3"/>
+  <text class="note" x="6" y="258">the copy: out of date</text>
+  <text class="note" x="6" y="290">The newest scan says delivered. The copy</text>
+  <text class="note" x="6" y="308">does not, and nothing corrects it.</text>
+</svg>

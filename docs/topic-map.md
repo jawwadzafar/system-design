@@ -33,7 +33,7 @@ positions; three of them ended up early in the path, six later.
 ## The path
 
 <!-- progress:start -->
-27 of 72 pages published.
+28 of 72 pages published.
 
 ### Foundations: how to approach a design
 
@@ -76,7 +76,7 @@ The choices you make with those parts: storing data, scaling it, keeping it corr
 | # | Page | Format |
 |---|---|---|
 | 21 | Relational, document or key-value: which database? `which-database` (published) | decision |
-| 22 | Should you copy data to make reads fast? `denormalise` | decision |
+| 22 | Should you copy data to make reads fast? `denormalise` (published) | decision |
 | 23 | One database or one per service? `shared-or-separate-database` | decision |
 | 24 | What makes a good identifier? `choose-ids` | decision |
 | 25 | Where do large files go? `blob-storage` | decision |
