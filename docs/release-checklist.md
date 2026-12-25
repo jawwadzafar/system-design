@@ -1,5 +1,9 @@
 # Release checklist
 
+> **Released 2026-12-25 on the owner's instruction.** The repository is public
+> and every push to `main` deploys. The rules below about who releases are
+> history; the leak and content checks still apply to every push.
+
 Run before the repository is made public or the site is deployed, and again
 before every later release. The release checker agent runs it and writes
 `reviews/release/<date>.md`. **The owner makes the release decision and

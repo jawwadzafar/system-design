@@ -1,15 +1,11 @@
 name: Deploy site to GitHub Pages
 
-# RELEASE IS THE OWNER'S STEP. This workflow never runs by itself: it has no
-# push trigger. The owner runs it by hand after docs/release-checklist.md says
-# GO, having made the repository public and set Settings > Pages > Source to
-# "GitHub Actions". Until then a run fails harmlessly at "configure-pages".
+# Runs on every push to main. The build job repeats the full-history leak scan
+# and the content checks first; if either fails, nothing is deployed.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
-    inputs:
-      confirm:
-        description: 'Type "release" to deploy the site publicly'
-        required: true
 
 permissions:
   contents: read
@@ -20,7 +16,7 @@ concurrency:
 
 jobs:
   build:
-    if: ${{ inputs.confirm == 'release' }}
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read

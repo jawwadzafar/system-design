@@ -1,7 +1,7 @@
 name: Site
 
 # Checks the content against the standards and builds the site on every push.
-# It does not deploy. Deployment is .github/workflows/deploy.yml, run by hand.
+# It does not deploy. Deployment is .github/workflows/deploy.yml, on every push to main.
 on:
   push:
   pull_request:
