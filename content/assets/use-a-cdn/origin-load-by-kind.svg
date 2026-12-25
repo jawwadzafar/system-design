@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 292" role="img" aria-labelledby="t d">
+  <title id="t">Requests a second that reach the origin, with no CDN and with one</title>
+  <desc id="d">Two stacked bars from our own illustrative numbers. With no CDN the origin serves 2,000 requests a second: 1,200 for versioned files, 500 for public pages and 300 per-user responses. With the CDN it serves 460: 60 for files, 100 for pages and the same 300 per-user responses. The per-user responses are a floor that the CDN does not lower.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .title { font-size: 15px; font-weight: 700; fill: #1B1F23; }
+    .label { font-size: 13px; fill: #1B1F23; }
+    .value { font-size: 14px; font-weight: 700; fill: #1B1F23; }
+    .note { font-size: 13px; fill: #5B6268; }
+    .s1 { fill: #1F6FB2; }
+    .s2 { fill: #C8501E; }
+    .s3 { fill: #0E9384; }
+    @media (prefers-color-scheme: dark) {
+      .title, .label, .value { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .s1 { fill: #4C97DB; }
+      .s2 { fill: #E8793F; }
+      .s3 { fill: #2FAA95; }
+    }
+  </style>
+
+  <!-- title -->
+  <text class="title" x="8" y="22">Requests a second that reach</text>
+  <text class="title" x="8" y="42">the origin (illustrative)</text>
+
+  <!-- bar 1: no CDN. Width = requests x 0.145, 2px gaps -->
+  <text class="label" x="8" y="72">No CDN</text>
+  <rect class="s1" x="8" y="80" width="174" height="22"/>
+  <rect class="s2" x="184" y="80" width="72.5" height="22"/>
+  <rect class="s3" x="258.5" y="80" width="43.5" height="22"/>
+  <text class="value" x="309" y="96">2,000</text>
+  <text class="note" x="8" y="120">1,200</text>
+  <text class="note" x="184" y="120">500</text>
+  <text class="note" x="258.5" y="120">300</text>
+
+  <!-- bar 2: with the CDN -->
+  <text class="label" x="8" y="154">With the CDN</text>
+  <rect class="s1" x="8" y="162" width="8.7" height="22"/>
+  <rect class="s2" x="18.7" y="162" width="14.5" height="22"/>
+  <rect class="s3" x="35.2" y="162" width="43.5" height="22"/>
+  <text class="value" x="86" y="178">460</text>
+  <text class="note" x="8" y="202">60 + 100 + 300</text>
+
+  <!-- key -->
+  <rect class="s1" x="8" y="222" width="12" height="12"/>
+  <text class="label" x="28" y="233">Versioned files: 95% answered at the edge</text>
+  <rect class="s2" x="8" y="244" width="12" height="12"/>
+  <text class="label" x="28" y="255">Public pages: 80% answered at the edge</text>
+  <rect class="s3" x="8" y="266" width="12" height="12"/>
+  <text class="label" x="28" y="277">Per-user responses: none stored</text>
+</svg>

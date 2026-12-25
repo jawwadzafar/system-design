@@ -1,0 +1,746 @@
+diff -ru reviews/use-a-cdn/before-r1/near-and-far.svg reviews/use-a-cdn/after-r1/near-and-far.svg
+--- reviews/use-a-cdn/before-r1/near-and-far.svg
++++ reviews/use-a-cdn/after-r1/near-and-far.svg
+@@ -1,23 +1,19 @@
+-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 262" role="img" aria-labelledby="t d">
+-  <title id="t">A request with and without a CDN</title>
+-  <desc id="d">Without a CDN, every request makes the long trip from the user to the origin. With a CDN, the request makes a short trip to an edge server near the user. A hit is answered there and turns back. Only a miss makes the long trip on to the origin.</desc>
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 362" role="img" aria-labelledby="t d">
++  <title id="t">One request, followed from the user down to the origin</title>
++  <desc id="d">A request makes a short trip from the user to an edge server. If the edge server holds a copy, a hit, it answers and the origin never hears of the request. Only when it holds no copy, a miss, does the request make the long trip to the origin, and the edge may keep the answer for the next user nearby.</desc>
+   <style>
+     text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+     .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+     .new { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 2.5; }
+     .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+-    .miss { fill: none; stroke: #1B1F23; stroke-width: 1.5; stroke-dasharray: 5 4; }
+-    .rule { stroke: #DAD5CB; stroke-width: 1; }
+     .head { fill: #1B1F23; }
+     .b { font-weight: 700; }
+-    .h { font-size: 15px; font-weight: 700; }
+     .note { font-size: 13px; fill: #5B6268; }
+     @media (prefers-color-scheme: dark) {
+       text { fill: #ECE9E3; }
+       .box { fill: #1C2024; stroke: #ECE9E3; }
+       .new { fill: #1C2024; stroke: #5AA5E6; }
+-      .line, .miss { stroke: #ECE9E3; }
+-      .rule { stroke: #343A40; }
++      .line { stroke: #ECE9E3; }
+       .head { fill: #ECE9E3; }
+       .note { fill: #A3A8AD; }
+     }
+@@ -28,30 +24,40 @@
+     </marker>
+   </defs>
+ 
+-  <!-- top: without a CDN -->
+-  <text class="h" x="8" y="20">Without a CDN</text>
+-  <rect class="box" x="8" y="32" width="62" height="40" rx="8"/>
+-  <text x="39" y="57" text-anchor="middle">User</text>
+-  <path class="line" d="M70 52H266" marker-end="url(#a)"/>
+-  <rect class="box" x="268" y="32" width="84" height="40" rx="8"/>
+-  <text x="310" y="57" text-anchor="middle">Origin</text>
+-  <text class="note" x="169" y="92" text-anchor="middle">Every request makes the long trip</text>
+-
+-  <!-- divider -->
+-  <line class="rule" x1="8" y1="112" x2="352" y2="112"/>
+-
+-  <!-- bottom: with a CDN -->
+-  <text class="h" x="8" y="138">With a CDN</text>
+-  <rect class="box" x="8" y="150" width="62" height="40" rx="8"/>
+-  <text x="39" y="175" text-anchor="middle">User</text>
+-  <path class="line" d="M70 170H98" marker-end="url(#a)"/>
+-  <rect class="new" x="100" y="150" width="104" height="40" rx="8"/>
+-  <text class="b" x="152" y="175" text-anchor="middle">Edge server</text>
+-  <!-- dashed: only a miss goes on -->
+-  <path class="miss" d="M204 170H266" marker-end="url(#a)"/>
+-  <rect class="box" x="268" y="150" width="84" height="40" rx="8"/>
+-  <text x="310" y="175" text-anchor="middle">Origin</text>
+-  <text class="note" x="8" y="216">A hit is answered at the edge: a short trip.</text>
+-  <text class="note" x="8" y="236">Only a miss goes on to the origin (dashed),</text>
+-  <text class="note" x="8" y="254">and the edge may keep the answer.</text>
++  <!-- the user, at the top of the one path -->
++  <rect class="box" x="24" y="8" width="120" height="38" rx="8"/>
++  <text x="84" y="32" text-anchor="middle">User</text>
++
++  <!-- the short trip to the edge -->
++  <path class="line" d="M84 46V78" marker-end="url(#a)"/>
++  <text class="note" x="96" y="67">a short trip</text>
++
++  <!-- the edge server: the part a CDN adds, and where the path forks -->
++  <rect class="new" x="8" y="80" width="176" height="62" rx="8"/>
++  <text class="b" x="20" y="105">Edge server</text>
++  <text x="20" y="126">Does it hold a copy?</text>
++
++  <!-- yes: a hit ends here -->
++  <path class="line" d="M184 111H216" marker-end="url(#a)"/>
++  <text class="b" x="188" y="104">yes</text>
++  <rect class="box" x="218" y="68" width="136" height="86" rx="8"/>
++  <text class="b" x="228" y="92">A hit</text>
++  <text x="228" y="111">It answers here.</text>
++  <text x="228" y="130">The origin never</text>
++  <text x="228" y="147">hears of it.</text>
++
++  <!-- no: a miss makes the long trip -->
++  <path class="line" d="M84 142V268" marker-end="url(#a)"/>
++  <text class="b" x="96" y="168">no</text>
++  <text class="note" x="96" y="198">A miss: the long trip</text>
++  <text class="note" x="96" y="216">to the origin, made only</text>
++  <text class="note" x="96" y="234">when the edge holds</text>
++  <text class="note" x="96" y="252">no copy</text>
++
++  <!-- the origin, at the far end -->
++  <rect class="box" x="24" y="270" width="120" height="38" rx="8"/>
++  <text x="84" y="294" text-anchor="middle">Origin</text>
++
++  <text class="note" x="8" y="332">The origin answers. The edge may keep a</text>
++  <text class="note" x="8" y="350">copy for the next user nearby.</text>
+ </svg>
+diff -ru reviews/use-a-cdn/before-r1/three-questions.svg reviews/use-a-cdn/after-r1/three-questions.svg
+--- reviews/use-a-cdn/before-r1/three-questions.svg
++++ reviews/use-a-cdn/after-r1/three-questions.svg
+@@ -1,6 +1,6 @@
+-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 524" role="img" aria-labelledby="t d">
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 581" role="img" aria-labelledby="t d">
+   <title id="t">Three questions that say what belongs at the edge</title>
+-  <desc id="d">Ask three questions in order. If your users are near your servers and the servers have room at peak, no CDN yet: name files by version anyway, for browsers. Otherwise sort each response. A response that differs per user is never stored: mark it private, no-store. A file named by its version is stored for a year. Any other response is a public response at a fixed address: store it for a short lifetime that you state.</desc>
++  <desc id="d">Ask three questions in order. If your users are near your servers and the servers have room at peak, no CDN yet: name files by version and give them a year, for browsers. Otherwise sort each response. A response that differs per user is never stored: mark it private, no-store, check the CDN's settings do not share it, and test with two users. A file named by its version is stored for a year. Any other response is a public response at a fixed address: store it for a short lifetime that you state.</desc>
+   <style>
+     text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+     .q { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+@@ -28,59 +28,64 @@
+   </defs>
+ 
+   <!-- question 1: is a CDN worth having yet -->
+-  <rect class="q" x="6" y="6" width="170" height="96" rx="8"/>
+-  <text x="18" y="30"><tspan class="b">1.</tspan> Are your users far</text>
+-  <text x="18" y="49">from your servers, or</text>
+-  <text x="18" y="68">are the servers short</text>
+-  <text x="18" y="87">of room at peak?</text>
+-  <path class="line" d="M176 54H212" marker-end="url(#a)"/>
+-  <text class="yn" x="184" y="47">no</text>
+-  <rect class="stop" x="214" y="6" width="140" height="96" rx="8"/>
+-  <text class="b" x="284" y="30" text-anchor="middle">No CDN yet</text>
+-  <text x="284" y="49" text-anchor="middle">Name files by</text>
+-  <text x="284" y="68" text-anchor="middle">version anyway,</text>
+-  <text x="284" y="87" text-anchor="middle">for browsers</text>
++  <rect class="q" x="6" y="6" width="160" height="115" rx="8"/>
++  <text x="18" y="30"><tspan class="b">1.</tspan> Are your users</text>
++  <text x="18" y="49">far from your</text>
++  <text x="18" y="68">servers, or are the</text>
++  <text x="18" y="87">servers short of</text>
++  <text x="18" y="106">room at peak?</text>
++  <path class="line" d="M166 63H198" marker-end="url(#a)"/>
++  <text class="yn" x="174" y="56">no</text>
++  <rect class="stop" x="200" y="6" width="154" height="115" rx="8"/>
++  <text class="b" x="212" y="30">No CDN yet</text>
++  <text x="212" y="49">Name files by</text>
++  <text x="212" y="68">version and give</text>
++  <text x="212" y="87">them a year, for</text>
++  <text x="212" y="106">browsers</text>
+ 
+   <!-- yes, down to question 2 -->
+-  <path class="line" d="M91 102V148" marker-end="url(#a)"/>
+-  <text class="yn" x="99" y="130">yes</text>
++  <path class="line" d="M86 121V167" marker-end="url(#a)"/>
++  <text class="yn" x="94" y="149">yes</text>
+ 
+   <!-- question 2: per user -->
+-  <rect class="q" x="6" y="150" width="170" height="96" rx="8"/>
+-  <text x="18" y="184"><tspan class="b">2.</tspan> Does the</text>
+-  <text x="18" y="203">response differ</text>
+-  <text x="18" y="222">per user?</text>
+-  <path class="line" d="M176 198H212" marker-end="url(#a)"/>
+-  <text class="yn" x="182" y="191">yes</text>
+-  <!-- the one highlight: never -->
+-  <rect class="never" x="214" y="150" width="140" height="96" rx="8"/>
+-  <text class="b" x="284" y="184" text-anchor="middle">Never store it</text>
+-  <text x="284" y="203" text-anchor="middle">Mark it private,</text>
+-  <text x="284" y="222" text-anchor="middle">no-store</text>
++  <rect class="q" x="6" y="169" width="160" height="134" rx="8"/>
++  <text x="18" y="222"><tspan class="b">2.</tspan> Does the</text>
++  <text x="18" y="241">response differ</text>
++  <text x="18" y="260">per user?</text>
++  <path class="line" d="M166 236H198" marker-end="url(#a)"/>
++  <text class="yn" x="169" y="229">yes</text>
++  <!-- the one highlight: never, with all three steps -->
++  <rect class="never" x="200" y="169" width="154" height="134" rx="8"/>
++  <text class="b" x="212" y="193">Never store it</text>
++  <text x="212" y="212">Mark it private,</text>
++  <text x="212" y="231">no-store. Check the</text>
++  <text x="212" y="250">CDN's settings do</text>
++  <text x="212" y="269">not share it. Test</text>
++  <text x="212" y="288">with two users.</text>
+ 
+   <!-- no, down to question 3 -->
+-  <path class="line" d="M91 246V292" marker-end="url(#a)"/>
+-  <text class="yn" x="99" y="274">no</text>
++  <path class="line" d="M86 303V349" marker-end="url(#a)"/>
++  <text class="yn" x="94" y="331">no</text>
+ 
+   <!-- question 3, full width -->
+-  <rect class="q" x="6" y="294" width="348" height="78" rx="8"/>
+-  <text x="18" y="318"><tspan class="b">3.</tspan> Is it a file named by its version?</text>
+-  <text x="18" y="337">If not, it is a public response at a</text>
+-  <text x="18" y="356">fixed address.</text>
++  <rect class="q" x="6" y="351" width="348" height="78" rx="8"/>
++  <text x="18" y="375"><tspan class="b">3.</tspan> Is it a file named by its version?</text>
++  <text x="18" y="394">If not, it is a public response at a</text>
++  <text x="18" y="413">fixed address.</text>
+ 
+   <!-- two outcomes -->
+-  <path class="line" d="M84 372V418" marker-end="url(#a)"/>
+-  <text class="yn" x="92" y="400">yes</text>
+-  <path class="line" d="M265 372V418" marker-end="url(#a)"/>
+-  <text class="yn" x="273" y="400">no</text>
+-
+-  <rect class="go" x="6" y="421" width="156" height="96" rx="8"/>
+-  <text class="b" x="18" y="446">Store it for a year</text>
+-  <text x="18" y="467">The name changes</text>
+-  <text x="18" y="486">when the file does</text>
+-
+-  <rect class="go" x="176" y="421" width="178" height="96" rx="8"/>
+-  <text class="b" x="188" y="446">Store it for a short</text>
+-  <text class="b" x="188" y="465">lifetime that you state</text>
+-  <text x="188" y="486">Seconds to minutes</text>
++  <path class="line" d="M84 429V475" marker-end="url(#a)"/>
++  <text class="yn" x="92" y="457">yes</text>
++  <path class="line" d="M265 429V475" marker-end="url(#a)"/>
++  <text class="yn" x="273" y="457">no</text>
++
++  <rect class="go" x="6" y="478" width="156" height="96" rx="8"/>
++  <text class="b" x="18" y="503">Store it for a year</text>
++  <text x="18" y="524">The name changes</text>
++  <text x="18" y="543">when the file does</text>
++
++  <rect class="go" x="176" y="478" width="178" height="96" rx="8"/>
++  <text class="b" x="188" y="503">Store it for a short</text>
++  <text class="b" x="188" y="522">lifetime that you state</text>
++  <text x="188" y="543">Seconds to minutes</text>
+ </svg>
+diff -ru reviews/use-a-cdn/before-r1/use-a-cdn.md reviews/use-a-cdn/after-r1/use-a-cdn.md
+--- reviews/use-a-cdn/before-r1/use-a-cdn.md
++++ reviews/use-a-cdn/after-r1/use-a-cdn.md
+@@ -21,19 +21,17 @@
+ 
+ **Store near your users only what is the same for everyone.**
+ 
+-A content delivery network (CDN) is a rented cache on machines near your
+-users.
++A content delivery network (CDN) is a rented cache near your users.
+ 
+-- A file named by its version: store it for a year.
+-- A public response at a fixed address: store it for a short lifetime that
+-  you state.
+-- A response that differs per user: never store it. Mark it
+-  `private, no-store`.
++- A file named by its version: a year.
++- A public response at a fixed address: a short lifetime you state.
++- A response that differs per user: never. Mark it `private, no-store`,
++  check the CDN's settings do not share it, and test with two users.
+ 
+ Say nothing and the CDN's default decides.
+ 
+-No CDN yet if your users are near your servers and the servers have room at
+-peak. Still name files by version, for browsers.
++No CDN yet if users are near and servers have room at peak. Still name
++files by version and give them a year, for browsers.
+ 
+ ## Before you read
+ 
+@@ -49,30 +47,35 @@
+ 
+ A bakery with one kitchen sells across the country, so a customer far away
+ waits for a van. It rents a shelf in every town for its standard loaves. A
+-cake iced with one customer's name is still made at the kitchen, and must
+-never sit on a shelf.
++cake iced with a customer's name is still made at the kitchen, and never
++sits on a shelf.
+ 
+ A **content delivery network (CDN)** is those shelves for HTTP responses: a
+ company's machines in many places, which you pay to stand between your users
+ and your servers. One of its machines near a user is an **edge server**.
+ Your own servers are the **origin**.
+ 
+-![Two rows. Without a CDN, every request makes the long trip from the user to the origin. With a CDN, the request makes a short trip to an edge server near the user: a hit is answered there, and only a miss goes on to the origin, after which the edge may keep the answer.](../assets/use-a-cdn/near-and-far.svg)
++You put a site behind a CDN by pointing its DNS name at the provider, says
++an article on web.dev, Google's site for web developers. Lookups then lead
++to the CDN's machines, not yours; our description.
++
++![One request followed from top to bottom. It makes a short trip from the user to an edge server. If the edge server holds a copy, a hit, it answers there and the origin never hears of the request. Only if it holds no copy, a miss, does the request make the long trip to the origin, and the edge may keep the answer for the next user nearby.](../assets/use-a-cdn/near-and-far.svg)
++
++*One request, top to bottom.*
+ 
+ A request lands on a nearby edge server. If that server holds a copy of the
+ response, it answers, and the origin never hears of the request. If not, it
+-asks the origin and may keep the answer for the next user nearby. An article
+-on web.dev, Google's site for web developers, says most CDNs fill this way.
++asks the origin and may keep the answer for the next user nearby. The
++web.dev article calls this the commonest way.
+ 
+ It is a shared cache, with a difference that MDN, Mozilla's web
+ documentation, points out: its owner configures it and can delete from it at
+-will. Deleting copies before they expire is a
+-**purge**.
++will. Deleting copies before they expire is a **purge**.
+ 
+ The web.dev article adds a gain that needs no stored copy: the user connects
+-to the nearby edge server, which reaches the origin over connections it
+-already holds open. So even a response that cannot be stored typically
+-arrives sooner.
++to the nearby edge server, which often reaches the origin over connections
++already open. So even a response that cannot be stored typically arrives
++sooner.
+ 
+ ## When to choose what
+ 
+@@ -80,73 +83,91 @@
+ 
+ A CDN buys two things: shorter trips for users far away, and requests your
+ origin never serves. So ask two questions. Are your users far from your
+-servers? Are the servers short of room at peak, counting the spikes you
+-expect?
++servers? Are the servers short of room at peak?
+ 
+-If both answers are no: no CDN yet. Still name files by version, as below,
+-so that browsers keep them. This test is ours. No source we read gives a
+-threshold of traffic or distance. In the 2024 Web Almanac, HTTP Archive's
+-report from a crawl of websites, 33% of requests for HTML on mobile were
+-served by a CDN.
++If both answers are no: no CDN yet. Still name files by version and give
++them a year, for browsers. This test is ours. No source we
++read gives a threshold.
+ 
+ ### Then: sort every response into three kinds
+ 
+-A response tells caches what they may do in its `Cache-Control` header.
++| The response | What you do |
++|---|---|
++| A file named by its version | Store it for a year |
++| A public response at a fixed address | Store it for a short lifetime that you state |
++| A response that differs per user | Never store it. Mark it, check the CDN's settings do not share it, test with two users |
+ 
+-| The response | At the edge | It says |
+-|---|---|---|
+-| A file named by its version | Store it for a year | `max-age=31536000, immutable` |
+-| A public response at a fixed address | Store it for a short lifetime that you state | `s-maxage=30`, say |
+-| A response that differs per user | Never store it | `private, no-store` |
++Each says so in its `Cache-Control` header, in this order:
++
++```text
++max-age=31536000
++s-maxage=30, max-age=0
++private, no-store
++```
+ 
+ **A file named by its version** carries a version number or a hash of its
+ content in its name, such as `app.3f9a1c.js`. When the file changes, its
+ name changes and the page refers to the new name, so no stored copy goes out
+-of date. MDN gives a year as the common lifetime.
+-`immutable` tells a browser the response will not change in that time.
++of date. `max-age` is a lifetime in seconds for browsers and shared caches
++alike. MDN's examples use a year. That is 365 days × 24 hours × 3,600
++seconds = 31,536,000 seconds.
+ 
+ **A public response at a fixed address** is the same for everyone who asks:
+-a home page, a price list. Users type and link its address, so its name
+-cannot change. The web.dev article says that storing such a response for a
+-few seconds, under heavy traffic, removes much origin load for little
+-staleness. `s-maxage` sets a lifetime for shared caches only, and browsers
+-ignore it. The 30 seconds is our example.
++a home page, a price list. The web.dev article says that storing such a
++response for a few seconds, under heavy traffic, removes much origin load
++for little staleness. `s-maxage` sets a lifetime for shared caches only, and
++browsers ignore it. So add `max-age=0` for them: the edge keeps the response
++and browsers do not, a pairing Fastly's documentation shows. The 30 seconds
++is our example.
+ 
+ **A response that differs per user** depends on who is asking: an account
+ page, a basket. In RFC 9111, the HTTP caching standard, `private` forbids a
+-shared cache to store a response and `no-store` forbids every cache. The
+-request still travels through the edge to the origin.
++shared cache to store a response and `no-store` forbids every cache, the
++browser's too. `no-store` alone covers both; we send the pair so that a rule
++looking for either word finds it. Our choice.
+ 
+-### Say it in every response, because defaults differ
++### Say it in every response: defaults differ
+ 
+-A CDN does not wait to be asked. In documentation we read in December 2026:
++In documentation we read in December 2026:
+ 
+ - Cloudflare and Google Cloud CDN do not store HTML or JSON by default.
+-- Fastly's header-parsing rules give a cacheable response with no lifetime
++- Fastly's header-parsing rules give a 200 response with no lifetime
+   headers 2 minutes.
+ - CloudFront, Amazon's CDN, has a default lifetime of 24 hours when no
+   cache policy is set.
+ 
+-So a response that says nothing may be stored and served to others; that
+-conclusion is ours. A cookie does not settle it: RFC 9111 says a
+-`Set-Cookie` header does not prevent caching. And the CDN's own settings can
+-overrule your headers: Google's documentation describes a mode that ignores
+-them. Read both.
++So a response that says nothing may be stored and served to others; our
++conclusion.
++
++### A mark alone is not enough
++
++A cache files each entry under a key. A CDN's **cache key** is the parts of
++a request it compares to decide that two requests may share a stored
++response. CloudFront's documentation says its default key is the hostname
++and path alone, so two signed-in users asking for `/me` present the same
++key; our example. Settings can also overrule headers: Google's
++documentation describes a mode that ignores them.
++
++Hence the table's three steps for a per-user response.
+ 
+ ### Start with a hostname for static files
+ 
+-The web.dev article describes two placements: the whole site behind the
+-CDN, or a separate hostname for static files only. Start with the second.
+-Only those files pass through the CDN, so no per-user response can be stored
+-there; that reasoning is ours.
+-
+-Amazon's CloudFront documentation recommends versioned names over purging
+-for files that change often. One reason it gives: a purge cannot reach
+-copies already in browsers, which keep the old file until it expires.
++The web.dev article prefers the whole site behind the CDN, and allows a
++separate hostname for static files only. We say start with the second.
++Static files are the first kind. Nothing else passes through the CDN, so no
++per-user response can be stored there; our reasoning.
++
++The cost: pages are not stored near users, and nothing else gains the
++shorter connection. Move the whole site when far-away users need pages
++sooner or the origin needs relief, once every response is sorted and
++tested; our timing.
+ 
+ ### The decision in one picture
+ 
+-![Three questions in order. Are your users far from your servers, or are the servers short of room at peak? If no: no CDN yet, and name files by version anyway, for browsers. Does the response differ per user? If yes: never store it, mark it private, no-store. Is it a file named by its version? If yes: store it for a year. If no, it is a public response at a fixed address: store it for a short lifetime that you state, seconds to minutes.](../assets/use-a-cdn/three-questions.svg)
++![Three questions in order. Are your users far from your servers, or are the servers short of room at peak? If no: no CDN yet, and name files by version and give them a year, for browsers. Does the response differ per user? If yes: never store it; mark it private, no-store, check the CDN's settings do not share it, and test with two users. Is it a file named by its version? If yes: store it for a year. If no, it is a public response at a fixed address: store it for a short lifetime that you state, seconds to minutes. Behind a hostname for static files only, just the versioned-file answer applies yet.](../assets/use-a-cdn/three-questions.svg)
++
++*Ours. Per user, all three: mark it, check the CDN's settings do not share
++it, test with two users.*
+ 
+ ## What it costs
+ 
+@@ -154,28 +175,23 @@
+   website, called its CDN a potential single point of failure in 2021: when
+   the CDN breaks, so does the whole site.
+ - **Your traffic in a vendor's hands.** Cloudflare reported in 2017 that a
+-  bug in a parser on its edge servers returned memory in responses, and that
+-  memory could hold other customers' cookies and tokens.
++  parser bug on its edge servers returned memory in responses, memory that
++  could hold other customers' cookies and tokens.
+ - **A second place where caching is decided**, with its own defaults and
+-  header names. GOV.UK wrote in 2018 that using several providers was
+-  complicated by its reliance on vendor-specific features.
+-- **Harder debugging.** A response served from the edge leaves no line in
+-  your origin's logs; our point.
+-- **An origin to close.** GOV.UK firewalls its origin so that only the CDN
+-  and its own office can connect.
++  header names. GOV.UK wrote in 2018 that features only its vendor offered
++  made using several providers slightly harder.
++- **An origin to close.** GOV.UK's origin accepts connections from its CDN
++  and its own office alone. Left open, it could be reached around the CDN; our
++  reason.
+ - **Money.** Google Cloud CDN's price list, read on 25 December 2026,
+   charges 0.08 US dollars for each gibibyte served from cache to North
+-  America or Europe, for the first 10 tebibytes a month, plus charges for
+-  filling the cache and for lookups.
++  America or Europe, for the first 10 tebibytes a month.
+ 
+ ## Rough numbers
+ 
+ **What the origin is spared.** GOV.UK's 2021 report says roughly 93% of its
+ requests are served from the CDN's cache, so about 100 − 93 = 7 in 100
+-reach its origin. A 2013 study of a month of Facebook's photo requests found
+-that the browser's own cache answered 65.5%, edge caches 20.0%, a cache at
+-the origin 4.6%, and 9.9% reached storage. We have figures from those two
+-operators only.
++reach its origin. We have no figures by kind of site.
+ 
+ **Our own example.** Suppose a peak of 2,000 requests a second: 1,200 for
+ versioned files, 500 for public pages and 300 per-user. Suppose the edge
+@@ -196,40 +212,41 @@
+ 
+ *Illustrative. Our numbers, not measured.*
+ 
+-**Connection setup.** The 2024 Web Almanac measured the secure handshake
+-for HTML requests on desktop: a median of 70 ms through a CDN against 183 ms
+-direct, which is 183 − 70 = 113 ms less. Its tests ran from one datacentre
+-over a connection slowed on purpose, so this is not what your users would gain. We have
+-no trustworthy end-to-end figure.
++**Connection setup.** The 2024 Web Almanac, a report from a crawl of
++websites, measured the secure handshake for HTML requests on
++desktop: a median of 70 ms through a CDN against 183 ms direct, which is
++183 − 70 = 113 ms less. It compares different sites, from one datacentre
++over a slowed connection: not what your users would gain. We have no
++trustworthy end-to-end figure.
+ 
+ ## How it fails
+ 
+-### One user's response is served to another
++### One user's response reaches another
+ 
+ Zulip, a team chat product, moved all its traffic behind CloudFront at 17:51
+-on 18 March 2021, to serve users abroad faster. By its own report the first
+-wrong response was logged at 17:53. Before the change was reverted at 18:20,
+-a user opening the app received another user's data 149 times.
++on 18 March 2021, to serve users abroad faster. Its report logs the first
++wrong response at 17:53. The change was reverted at 18:20. In
++all, a user opening the app got another user's data 149 times.
+ 
+ Zulip's responses were already marked `private` and `no-store`. Its report
+-gives two causes and calls the configuration its own error. The CDN chose
+-which requests could share a response from its own settings, and those
+-Zulip picked left cookies out. And CloudFront, as Zulip described it then,
+-gave one response to requests for the same object arriving together,
++gives two causes and calls the configuration its own error. The CDN chose which requests could share a response from its own
++settings, and Zulip kept the default: no cookies. So two users could share a
++cache key. And CloudFront, as Zulip described it
++then, gave one response to requests for the same object arriving together,
+ despite those marks.
+ 
+-The revert was a DNS change. Despite a 60-second lifetime on the record,
+-some clients kept reaching the CDN for hours.
++The revert was a DNS change. The record's lifetime was 60 seconds, yet some
++clients kept reaching the CDN for hours.
+ 
+-Railway, a hosting platform, reported a second route in March 2026. A
+-configuration update at its CDN provider switched caching on for domains
+-whose owners had it off. For 52 minutes, `Cache-Control` headers were
+-respected where present, and most GET responses without one were stored.
+-
+-*Defence:* mark every per-user response. Then test through the CDN, with
+-two accounts and the headers real clients send. RubyGems.org, the registry
+-of Ruby packages, reported in 2026 a leak that a plain test request did not
+-show: only the compressed response its real client asks for was stored.
++Railway, a hosting platform, reported in March 2026 that a configuration
++update at its CDN provider switched caching on for domains whose owners had
++it off. For 52 minutes the edge obeyed `Cache-Control`
++headers it was given, and stored most GET responses that had none.
++
++*Defence:* the three steps: mark, check the CDN's settings, and test
++through the CDN as two users, with the headers real clients send. RubyGems.org, the registry of Ruby packages, reported in 2026
++a possible leak a plain request did not show: only the compressed response
++its real client asks for was stored.
+ 
+ ### The CDN fails, and everything behind it
+ 
+@@ -237,47 +254,51 @@
+ configuration change triggered a bug, and 85% of its network returned
+ errors. By its summary, 95% of the network was normal within 49 minutes.
+ 
+-GOV.UK was behind it. For less than an hour, visitors saw an error page
+-generated by the CDN. The team keeps a second CDN ready. Its plan was to
+-wait 15 minutes, then switch by changing DNS records, and it did. Traffic
+-was beginning to move when the first CDN recovered.
+-
+-*Defence:* decide beforehand what you do when the CDN is down. A second CDN
+-shortens a long outage, not a short one; our reading of GOV.UK's account.
++GOV.UK uses Fastly. For under an hour that day, visitors saw an error page
++not its own. The team keeps a second CDN ready. Its plan was to wait 15
++minutes, then switch by changing DNS records, and it did. Traffic was
++beginning to move as the first CDN recovered.
++
++*Defence:* choose beforehand among three; the list is ours. Wait. Keep a
++second CDN ready, which shortens a long outage, not a short one; our reading
++of GOV.UK's account. Or point DNS at the origin, the hardest: it is closed
++to all but the CDN, it would take the full load, and both accounts show DNS
++changes arriving slowly.
+ 
+ ### A purge empties the edge
+ 
+-Purge everything and every request is a miss. The origin takes the full
+-load until the edge refills: 4.3 times, in our example. Google's
+-documentation presents narrow purges as a way to limit that load.
++Purge everything and every request is a miss: the origin takes the full
++load, 4.3 times in our example, until the edge refills.
+ 
+-*Defence:* purge narrowly, and know the load an empty edge sends.
++*Defence:* purge narrowly, which Google's documentation presents as a way
++to limit that load.
+ 
+ ## Going deeper
+ 
+ For readers with more experience.
+ 
+ **Long lifetimes, with a purge on every change.** The web.dev article names
+-this alternative for fixed addresses, and says it works only if purging is
++this alternative for content that changes, where the CDN's purging is
+ near-instant. Cloudflare's own figure, in a 2024 post, is a global median
+ under 150 ms for purges by tag, hostname and prefix, measured that August. A
+ tag is a label the origin puts on responses.
+ Google's documentation says about 10 seconds. No page we read promises a
+-worst case. Cloudflare's documentation warns that a successful purge call
+-means the request was received, not that anything was removed.
++worst case.
+ 
+-**What makes two requests the same.** The **cache key** is what a CDN
+-compares to decide that two requests may share a stored response.
+-CloudFront's documentation says its default key is the hostname and path
+-alone, and gives the rule: a request value that changes what the origin
+-returns belongs in the key, and any other only stores duplicates. The
+-standard's tool is `Vary`, a response header listing the request headers
+-the response depends on. Cloudflare's documentation says it ignores `Vary`
+-by default, except for `Accept-Encoding`. So do not rely on `Vary: Cookie`
+-to keep users apart; our conclusion.
++**Purging does not replace versioned names.** Amazon's CloudFront
++documentation recommends the names for files that change often: a purge
++cannot reach copies already in browsers.
++
++**What belongs in the cache key.** CloudFront's documentation gives the
++rule: a request value that changes what the origin returns belongs in the
++key, and any other only stores duplicates. The standard's tool is `Vary`, a
++response header listing the request headers the response depends on.
++Cloudflare's documentation says it ignores `Vary` by default, except for
++`Accept-Encoding`. So do not rely on `Vary: Cookie` to keep users apart; our
++conclusion.
+ 
+-**The extension trick.** Suppose your application answers `/settings/a.png`
+-with the settings page, and the CDN stores by file extension. Anyone who
++**The extension trick.** Suppose your application answers `/orders/a.ico`
++with the orders page, and the CDN stores by file extension. Anyone who
+ gets a signed-in user to open that address can then fetch the stored copy.
+ Omer Gil described this **web cache deception** in 2017. A 2020 study found
+ 16 of 295 sites, drawn from the Alexa list of the 5,000 most visited, open
+@@ -291,19 +312,18 @@
+ <details>
+ <summary>1. What may be stored near your users, and for how long?</summary>
+ 
+-A file named by its version: store it for a year. A public response at a
+-fixed address: store it for a short lifetime that you state. A response
+-that differs per user: never store it; mark it `private, no-store`. No CDN
+-yet if your users are near your servers and the servers have room at peak.
++A file named by its version: a year. A public response at a fixed address:
++a short lifetime that you state. A response that differs per user: never;
++mark it `private, no-store`, check the CDN's settings do not share it, and
++test with two users.
+ 
+ </details>
+ 
+ <details>
+-<summary>2. A clinic booking tool serves one city from servers in that city, a third busy at peak. Its script is named <code>app.js</code>. What do you change?</summary>
++<summary>2. A clinic's booking tool serves one city from servers there, a third busy at peak. Its script is named <code>app.js</code>. What do you change?</summary>
+ 
+-No CDN yet: the users are near the servers and the servers have room at
+-peak. Still name the files by version and give them a year, so that
+-browsers keep them.
++No CDN yet: users are near and the servers have room at peak. Still name
++the files by version and give them a year, for browsers.
+ 
+ </details>
+ 
+@@ -311,8 +331,8 @@
+ <summary>3. A week after your whole site went behind a CDN, a user opens <code>/me</code> and sees a stranger's name. The response has no <code>Cache-Control</code> header. What went wrong?</summary>
+ 
+ The response differs per user but said nothing, so the CDN's default stored
+-it and served it to others. Mark it `private, no-store`, purge it, and test
+-through the CDN with two accounts.
++it and served it to others. Mark it `private, no-store`, check the CDN's
++settings do not share it, purge it, and test through the CDN with two users.
+ 
+ </details>
+ 
+@@ -322,18 +342,12 @@
+   its own label). Correct headers, a near-default CDN, and a leak two
+   minutes later.
+   [Read](https://blog.zulip.com/2021/03/20/zulip-cloud-security-incident/)
+-- **GOV.UK, "Incident report: GOV.UK outage on 8 June 2021"** (a short
+-  post). A CDN outage seen from behind it, and a fallback plan in use.
++- **GOV.UK, "Incident report: GOV.UK outage on 8 June 2021"** (short). A CDN outage seen from behind, and a fallback plan used.
+   [Read](https://insidegovuk.blog.gov.uk/2021/06/11/incident-report-gov-uk-outage-on-8-june-2021/)
+-- **Katie Hempenius, "Content delivery networks (CDNs)"**, web.dev (a long
+-  article). What a CDN does and what it can store.
+-  [Read](https://web.dev/articles/content-delivery-networks)
+-- **AWS, "Invalidate files to remove content"** (one short page). Why
++- **AWS, "Invalidate files to remove content"** (short). Why
+   versioned names beat purging.
+   [Read](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Invalidation.html)
+ 
+-We read the web.dev article in part.
+-
+ ## Sources
+ 
+ What each source was used for, and how much of it we read. Charts, graphs
+@@ -342,29 +356,26 @@
+ 
+ | Source | Access | Used for |
+ |---|---|---|
+-| Fielding, Nottingham and Reschke, [RFC 9111: HTTP Caching](https://www.rfc-editor.org/rfc/rfc9111.txt), 2022 | partial read: sections 3, 3.5, 4.1 and 7, and the `private`, `public` and `s-maxage` entries of 5.2.2 | `private` and `no-store`; `s-maxage` for shared caches only; `Set-Cookie` does not prevent caching; what `Vary` lists |
+-| P. McManus, [RFC 8246: HTTP Immutable Responses](https://www.rfc-editor.org/rfc/rfc8246.txt), 2017 | partial read: sections 1 and 2 | What `immutable` tells a browser |
+-| MDN contributors, [HTTP caching](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching), last modified August 2026 | partial read: "Managed caches", "Cache busting", "Main resources" | A cache its owner configures and can delete from; versioned names; a year as the common lifetime |
+-| Katie Hempenius, [Content delivery networks (CDNs)](https://web.dev/articles/content-delivery-networks), web.dev, last updated December 2023 | partial read: from the top through "Cookies" under fine tuning | How a CDN fills; the gain for responses that cannot be stored; public responses stored for a few seconds; the two placements; long lifetimes with a purge on change |
++| Fielding, Nottingham and Reschke, [RFC 9111: HTTP Caching](https://www.rfc-editor.org/rfc/rfc9111.txt), 2022 | partial read: sections 3, 3.5, 4.1 and 7, and the `private`, `public` and `s-maxage` entries of 5.2.2 | `private` and `no-store`; `s-maxage` for shared caches only, where it replaces `max-age`; what `Vary` lists |
++| MDN contributors, [HTTP caching](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching), last modified August 2026 | partial read: "Managed caches", "Cache busting", "Main resources" | A cache its owner configures and can delete from; versioned names; a year, as `max-age=31536000`, in its examples |
++| Katie Hempenius, [Content delivery networks (CDNs)](https://web.dev/articles/content-delivery-networks), web.dev, last updated December 2023 | partial read: from the top through "Cookies" under fine tuning | Pointing a site's DNS name at the provider; how a CDN fills; the gain for responses that cannot be stored; public responses stored for a few seconds; the two placements and its preference for the whole site; long lifetimes with a purge on change |
+ | Cloudflare, [Default cache behavior](https://developers.cloudflare.com/cache/concepts/default-cache-behavior/), documentation updated December 2026 | full text read | No HTML or JSON stored by default |
+ | Cloudflare, [Origin Cache Control](https://developers.cloudflare.com/cache/concepts/cache-control/), current documentation | partial read: the entries for `private`, `s-maxage`, revalidation, and the group with `vary` and `immutable` | Browsers ignoring `s-maxage`; `Vary` ignored by default except for `Accept-Encoding` |
+-| Cloudflare, [Purge cache](https://developers.cloudflare.com/cache/how-to/purge-cache/), documentation updated September 2026 | full text read: the overview page | A successful purge call means the request was received |
+ | Krivit, Kornhammar and Harwood, Cloudflare, [Instant Purge: invalidating cached content in under 150ms](https://blog.cloudflare.com/instant-purge/), 2024 | partial read: introduction, "Why cache and purge?", the benchmark table, "What's next"; charts not seen | The vendor's own global median purge time, August 2024; purging by tag |
+ | AWS, CloudFront Developer Guide, [Invalidate files to remove content](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Invalidation.html), current documentation | full text read | Versioned names recommended over purging; a purge does not reach browsers |
+ | AWS, CloudFront Developer Guide, [Understand the cache key](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/understanding-the-cache-key.html), current documentation | partial read: from the top through the `Accept-Language` example | The default cache key; the rule for what belongs in it |
+ | AWS, CloudFront Developer Guide, [Manage how long content stays in the cache](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Expiration.html), current documentation | partial read: introduction and "Use headers to control cache duration" | The 24-hour default without a cache policy |
+ | Google Cloud, [Cloud CDN: Caching overview](https://cloud.google.com/cdn/docs/caching), current documentation | partial read: cache modes, static content, non-cacheable content, preventing caching, `Vary`, expiration, eviction | No HTML or JSON stored in the default mode; the mode that ignores origin headers |
+ | Google Cloud, [Cloud CDN: Cache invalidation overview](https://cloud.google.com/cdn/docs/cache-invalidation-overview), current documentation | partial read: the definition, the matcher list, the rate limit paragraph, the start of the matcher table | About 10 seconds; narrow purges to limit origin load |
+-| Google Cloud, [Cloud CDN pricing](https://cloud.google.com/cdn/pricing), fetched 2026-12-25 | partial read: the overview, data transfer and cache fill tables | The price per gibibyte and the other two charges |
+-| Fastly, [Cache freshness and TTLs](https://www.fastly.com/documentation/guides/concepts/cache/cache-freshness/), current documentation | partial read: "Parsing cache controls", "Surrogate control", the standard configuration list | The 2-minute parsing default |
+-| Viggiano, Girinathan, Moening and Scholles, [Web Almanac 2024, chapter 17: CDN](https://almanac.httparchive.org/en/2024/cdn), HTTP Archive, 2024 | partial read: caveats, the opening of "CDN adoption", "TLS performance impact"; charts not seen | 33% of HTML requests on mobile; the 70 ms and 183 ms handshake medians and their test conditions |
+-| Huang and others, [An Analysis of Facebook Photo Caching](https://www.sigops.org/s/conferences/sosp/2013/papers/p167-huang.pdf), SOSP 2013 | partial read: abstract, the paragraphs of section 4 on requests per layer, the sampling paragraph; graphs not seen | The four shares of photo requests by layer |
++| Google Cloud, [Cloud CDN pricing](https://cloud.google.com/cdn/pricing), fetched 2026-12-25 | partial read: the overview, data transfer and cache fill tables | The price per gibibyte |
++| Fastly, [Cache freshness and TTLs](https://www.fastly.com/documentation/guides/concepts/cache/cache-freshness/), current documentation | partial read: "Parsing cache controls", "Surrogate control", the standard configuration list | The 2-minute parsing default for a 200 response; `s-maxage` paired with `max-age=0` |
++| Viggiano, Girinathan, Moening and Scholles, [Web Almanac 2024, chapter 17: CDN](https://almanac.httparchive.org/en/2024/cdn), HTTP Archive, 2024 | partial read: caveats, the opening of "CDN adoption", "TLS performance impact"; charts not seen | The 70 ms and 183 ms handshake medians and their test conditions |
+ | Mirheidari and others, [Cached and Confused: Web Cache Deception in the Wild](https://www.usenix.org/system/files/sec20-mirheidari.pdf), USENIX Security 2020 | partial read: abstract, introduction, the CDN paragraph of section 4.2, section 4.4, the opening of section 5 | 16 of 295 sites |
+ | Omer Gil, [Web Cache Deception Attack](https://omergil.blogspot.com/2017/02/web-cache-deception-attack.html), 2017 | partial read: the opening and the mechanism | Web cache deception; our example address is our own |
+-| Government Digital Service, [Our content delivery network (CDN)](https://docs.publishing.service.gov.uk/manual/cdn.html), GOV.UK developer documentation, updated October 2026 | partial read: from the top through the access controls on origin servers | The firewalled origin |
++| Government Digital Service, [Our content delivery network (CDN)](https://docs.publishing.service.gov.uk/manual/cdn.html), GOV.UK developer documentation, updated October 2026 | partial read: the top through origin access controls | Fastly as the CDN; the firewalled origin |
+ | Tim Abbott, [March 18 Zulip Cloud security incident](https://blog.zulip.com/2021/03/20/zulip-cloud-security-incident/), Zulip, 2021 | full text read; one screenshot not seen | The Zulip incident: times, the 149, both causes, the slow revert |
+ | Jacob Cooper, [Incident Report: March 30th, 2026](https://blog.railway.com/p/incident-report-march-30-2026-accidental-cdn-caching), Railway, 2026 | full text read | The Railway incident |
+-| Colby Swandale, [Security advisory: Possible leak of legacy API keys via improper cache configuration](https://blog.rubygems.org/2026/07/22/security-advisory-legacy-api-key-leak.html), RubyGems.org, 2026 | partial read: summary, who is affected, technical detail, why it was not detected, the fix | A leak only on the compressed path, missed by a plain test request |
++| Colby Swandale, [Security advisory: Possible leak of legacy API keys via improper cache configuration](https://blog.rubygems.org/2026/07/22/security-advisory-legacy-api-key-leak.html), RubyGems.org, 2026 | partial read: summary, who is affected, technical detail, why it was not detected, the fix | A possible leak only on the compressed path, missed by a plain request |
+ | Nick Rockwell, [Summary of June 8 outage](https://www.fastly.com/blog/summary-of-june-8-outage), Fastly, 2021 | partial read: all but the closing lines | The Fastly outage |
+ | GOV.UK support team, [Incident report: GOV.UK outage on 8 June 2021](https://insidegovuk.blog.gov.uk/2021/06/11/incident-report-gov-uk-outage-on-8-june-2021/), 2021 | full text read; one screenshot not seen | The CDN as a potential single point of failure; roughly 93%; the error page, the second CDN and the 15-minute plan |
+ | Tim Blair and Graham Pengelly, [Incident report: GOV.UK outages](https://insidegovuk.blog.gov.uk/2018/01/08/incident-report-gov-uk-outages/), Government Digital Service, 2018 | full text read | Several providers complicated by vendor-specific features |
+@@ -375,21 +386,31 @@
+ - The verdict and its three kinds as one rule. The sources supply the parts:
+   the standard's `private` and `no-store`, MDN and AWS on versioned names,
+   web.dev on short lifetimes for public responses.
+-- The test for "no CDN yet", and naming files by version anyway for
+-  browsers. No source we read argues when to go without a CDN. The two gains
+-  it rests on are from the web.dev article.
++- The three steps for a per-user response as one instruction: mark it, check
++  the CDN's settings do not share it, test with two users. Zulip's report
++  and the CloudFront and Google documentation supply the reasons.
++- The test for "no CDN yet", and naming files by version with a year's
++  lifetime anyway, for browsers. No source we read argues when to go without
++  a CDN. The two gains it rests on are from the web.dev article.
+ - That a response which says nothing may be stored and served to others,
+   from four vendors' documented defaults. Railway's report is one case.
+ - Starting with a hostname for static files because no per-user response
+-  passes through it. The two placements are web.dev's.
++  passes through it. web.dev prefers the whole site. What that start gives
++  up, and when to move the whole site, are ours too.
++- Sending `private` beside `no-store`, and the advice to add `max-age=0`
++  beside `s-maxage`. The second pairing itself is in Fastly's documentation.
++- That DNS lookups then lead to the CDN's machines, and the `/me` example
++  of two users presenting one cache key.
++- That an origin left open could be reached around the CDN.
++- The three choices for a CDN outage, and the reasons pointing DNS at the
++  origin is the hardest. Each reason is a fact the page gives elsewhere.
+ - The bakery, the three questions, the example file name, the `s-maxage` of
+   30 seconds, the example address in "The extension trick", and all three
+   self-check scenarios.
+-- All arithmetic: 7 in 100 for GOV.UK; the 2,000 requests a second, their
+-  split, the two hit ratios, 460, 23% and 4.3 times; 113 ms; two minutes
+-  from Zulip's two times.
+-- The chart, whose values are that example.
+-- That a response served from the edge leaves no line in the origin's logs.
++- All arithmetic: 7 in 100 for GOV.UK; a year in seconds; the 2,000
++  requests a second, their split, the two hit ratios, 460, 23% and 4.3
++  times; 113 ms; two minutes from Zulip's two times.
++- The chart, whose values are that example, and both drawings.
+ - That a purge of everything sends the origin its full load.
+ - That a second CDN shortens a long outage and not a short one.
+ - That `Vary: Cookie` should not be relied on to keep users apart.

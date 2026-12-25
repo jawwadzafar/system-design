@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 362" role="img" aria-labelledby="t d">
+  <title id="t">One request, followed from the user down to the origin</title>
+  <desc id="d">A request makes a short trip from the user to an edge server. If the edge server holds a copy, a hit, it answers and the origin never hears of the request. Only when it holds no copy, a miss, does the request make the long trip to the origin, and the edge may keep the answer for the next user nearby.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .new { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 2.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .b { font-weight: 700; }
+    .note { font-size: 13px; fill: #5B6268; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .new { fill: #1C2024; stroke: #5AA5E6; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- the user, at the top of the one path -->
+  <rect class="box" x="24" y="8" width="120" height="38" rx="8"/>
+  <text x="84" y="32" text-anchor="middle">User</text>
+
+  <!-- the short trip to the edge -->
+  <path class="line" d="M84 46V78" marker-end="url(#a)"/>
+  <text class="note" x="96" y="67">a short trip</text>
+
+  <!-- the edge server: the part a CDN adds, and where the path forks -->
+  <rect class="new" x="8" y="80" width="176" height="62" rx="8"/>
+  <text class="b" x="20" y="105">Edge server</text>
+  <text x="20" y="126">Does it hold a copy?</text>
+
+  <!-- yes: a hit ends here -->
+  <path class="line" d="M184 111H216" marker-end="url(#a)"/>
+  <text class="b" x="188" y="104">yes</text>
+  <rect class="box" x="218" y="68" width="136" height="86" rx="8"/>
+  <text class="b" x="228" y="92">A hit</text>
+  <text x="228" y="111">It answers here.</text>
+  <text x="228" y="130">The origin never</text>
+  <text x="228" y="147">hears of it.</text>
+
+  <!-- no: a miss makes the long trip -->
+  <path class="line" d="M84 142V268" marker-end="url(#a)"/>
+  <text class="b" x="96" y="168">no</text>
+  <text class="note" x="96" y="198">A miss: the long trip</text>
+  <text class="note" x="96" y="216">to the origin, made only</text>
+  <text class="note" x="96" y="234">when the edge holds</text>
+  <text class="note" x="96" y="252">no copy</text>
+
+  <!-- the origin, at the far end -->
+  <rect class="box" x="24" y="270" width="120" height="38" rx="8"/>
+  <text x="84" y="294" text-anchor="middle">Origin</text>
+
+  <text class="note" x="8" y="332">The origin answers. The edge may keep a</text>
+  <text class="note" x="8" y="350">copy for the next user nearby.</text>
+</svg>
