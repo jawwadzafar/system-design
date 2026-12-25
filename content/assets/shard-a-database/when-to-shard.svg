@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 563" role="img" aria-labelledby="t d">
+  <title id="t">Two questions before you shard</title>
+  <desc id="d">Start the split the day the database is full and no affordable machine twice as big is on offer; a larger size, if one is left, only carries the load meanwhile. Before that day, no need yet: if the database is full, scale up. On that day, if the database holds more than one table group, move one group to its own server and ask again. If it holds one group, shard that group by its owner's id, usually the customer, after every query names the key, with a directory from key to shard. A customer too big for a shared shard gets a shard of its own; one too big for the largest machine needs a finer key for its busiest tables; a query with no shard key gets the key, or a lookup table, or a separate system.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .h { font-size: 15px; font-weight: 700; }
+    .note { font-size: 13px; fill: #5B6268; }
+    .b { font-weight: 700; }
+    .box, .q { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .stop { fill: none; stroke: #5B6268; stroke-width: 1.5; }
+    .rule { stroke: #DAD5CB; stroke-width: 1; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .go { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .gohead { fill: #1F6FB2; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .box, .q { fill: #1C2024; stroke: #ECE9E3; }
+      .line { stroke: #ECE9E3; }
+      .stop { stroke: #A3A8AD; }
+      .rule { stroke: #343A40; }
+      .head { fill: #ECE9E3; }
+      .go { stroke: #5AA5E6; }
+      .gohead { fill: #5AA5E6; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="gohead" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- question 1 -->
+  <rect class="q" x="6" y="6" width="190" height="97" rx="8"/>
+  <text x="18" y="30"><tspan class="b">1.</tspan> Is the database full,</text>
+  <text x="18" y="49">with no affordable</text>
+  <text x="18" y="68">machine twice as big</text>
+  <text x="18" y="87">on offer?</text>
+  <path class="line" d="M196 54H232" marker-end="url(#a)"/>
+  <text class="b" x="204" y="47">no</text>
+  <rect class="stop" x="236" y="17" width="118" height="74" rx="8"/>
+  <text class="b" x="295" y="40" text-anchor="middle">No need yet.</text>
+  <text x="295" y="59" text-anchor="middle">If it is full,</text>
+  <text x="295" y="78" text-anchor="middle">scale up.</text>
+
+  <!-- yes: the day to start -->
+  <path class="line" d="M101 103V174" marker-end="url(#a)"/>
+  <text x="109" y="125"><tspan class="b">yes:</tspan> start the split that day.</text>
+  <text class="note" x="109" y="144">A larger size, if one is left,</text>
+  <text class="note" x="109" y="163">only carries the load meanwhile.</text>
+
+  <!-- question 2 -->
+  <rect class="q" x="6" y="178" width="190" height="92" rx="8"/>
+  <text x="18" y="219"><tspan class="b">2.</tspan> Does it hold more</text>
+  <text x="18" y="238">than one table group?</text>
+  <path class="line" d="M196 224H232" marker-end="url(#a)"/>
+  <text class="b" x="201" y="217">yes</text>
+  <rect class="stop" x="236" y="180" width="118" height="88" rx="8"/>
+  <text class="b" x="295" y="203" text-anchor="middle">Move a group</text>
+  <text x="295" y="222" text-anchor="middle">to its own</text>
+  <text x="295" y="241" text-anchor="middle">server. Then</text>
+  <text x="295" y="260" text-anchor="middle">ask 1 again.</text>
+
+  <path class="line" d="M101 270V316" marker-end="url(#a)"/>
+  <text class="b" x="109" y="298">no</text>
+
+  <!-- the outcome: shard, with the edge cases -->
+  <rect class="go" x="6" y="320" width="348" height="237" rx="8"/>
+  <text class="h" x="18" y="345">Shard that group</text>
+  <text x="18" y="367">By its owner's id, usually the customer.</text>
+  <text x="18" y="386">First make every query name that key.</text>
+  <text x="18" y="405">Keep a directory from key to shard.</text>
+  <line class="rule" x1="18" y1="418" x2="342" y2="418"/>
+  <text class="b" x="18" y="441">Customer too big for a shared shard:</text>
+  <text x="18" y="460">a shard of its own.</text>
+  <text class="b" x="18" y="482">Too big for the largest machine:</text>
+  <text x="18" y="501">a finer key for its busiest tables.</text>
+  <text x="18" y="523"><tspan class="b">Query with no shard key:</tspan> add the key,</text>
+  <text x="18" y="542">or a lookup table, or a separate system.</text>
+</svg>

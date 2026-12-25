@@ -33,7 +33,7 @@ positions; three of them ended up early in the path, six later.
 ## The path
 
 <!-- progress:start -->
-33 of 72 pages published.
+34 of 72 pages published.
 
 ### Foundations: how to approach a design
 
@@ -84,7 +84,7 @@ The choices you make with those parts: storing data, scaling it, keeping it corr
 | 27 | Should you add a cache? `add-a-cache` (published) | decision |
 | 28 | Should you add read replicas? `read-replicas` (published) | decision |
 | 29 | Bigger machine or more machines? `scale-up-or-out` (published) | decision |
-| 30 | When do you split a database into shards, and by what key? `shard-a-database` | decision |
+| 30 | When do you split a database into shards, and by what key? `shard-a-database` (published) | decision |
 | 31 | What belongs at the edge? Using a CDN `use-a-cdn` | decision |
 | 32 | How fresh do reads need to be? `how-consistent` (published) | decision |
 | 33 | How do you make a retry safe? `idempotency` (published) | decision |

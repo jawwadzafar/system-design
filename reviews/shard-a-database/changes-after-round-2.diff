@@ -1,0 +1,144 @@
+diff -ru b/shard-a-database.md a/shard-a-database.md
+--- b/shard-a-database.md
++++ a/shard-a-database.md
+@@ -20,7 +20,7 @@
+ ## The short answer
+ 
+ **Start the split the day your database is full and no affordable machine
+-twice as big is on offer. Not before.** **Full** means at peak it cannot
++twice as big is on offer. No later.** **Full** means at peak it cannot
+ take more work and still answer in the promised time.
+ 
+ First move whole groups of tables to their own servers. Cut one group's
+@@ -93,7 +93,7 @@
+ 
+ | What you see | Do |
+ |---|---|
+-| Database not full | Do not split |
++| Database not full | No need yet |
+ | Full, an affordable machine twice as big on offer | Scale up |
+ | Full, and no affordable machine twice as big on offer | Start the split that day. A larger size, if left, only carries the load meanwhile |
+ | That day, several table groups | Move one group to its own server. Ask again |
+@@ -146,7 +146,7 @@
+ 
+ ### The decision in one picture
+ 
+-![Two questions in order. First: is the database full, with no affordable machine twice as big on offer? If no, do not split: if it is full, scale up. If yes, start the split that day; a larger size, if one is left, only carries the load meanwhile. Second: does the database hold more than one table group? If yes, move a group to its own server, then ask the first question again. If no, shard that group: by its owner's id, usually the customer; first make every query name that key; keep a directory from key to shard. Three edge cases sit in the same box. A customer too big for a shared shard gets a shard of its own. A customer too big for the largest machine gets a finer key for its busiest tables. A query with no shard key gets the key added, or a lookup table, or a separate system.](../assets/shard-a-database/when-to-shard.svg)
++![Two questions in order. First: is the database full, with no affordable machine twice as big on offer? If no, no need yet: if it is full, scale up. If yes, start the split that day; a larger size, if one is left, only carries the load meanwhile. Second: does the database hold more than one table group? If yes, move a group to its own server, then ask the first question again. If no, shard that group: by its owner's id, usually the customer; first make every query name that key; keep a directory from key to shard. Three edge cases sit in the same box. A customer too big for a shared shard gets a shard of its own. A customer too big for the largest machine gets a finer key for its busiest tables. A query with no shard key gets the key added, or a lookup table, or a separate system.](../assets/shard-a-database/when-to-shard.svg)
+ 
+ *Our rule: start the split the day the database is full and no affordable
+ machine twice as big is on offer. No source states it.*
+@@ -161,8 +161,7 @@
+ - **Uniqueness needs the key.** Citus rejects a primary key or uniqueness
+   rule that leaves out the shard key column, and does not check uniqueness
+   between its machines. Microsoft notes that counting columns on separate
+-  shards can hand out the same value. So a tracking number can be kept
+-  unique within one sender, not across all; that consequence is ours. Make
++  shards can hand out the same value. So the parcels table can keep a tracking number unique per sender only; that consequence is ours. Make
+   numbers that cannot repeat, as in
+   [What makes a good identifier?](choose-ids.md)
+ - **A lookup table costs a trip and a write.** Cash App wrote that each
+@@ -195,7 +194,7 @@
+ The reasoning is Cash App's. Using its router's statistics, it wrote in
+ 2018 that a quarter of its database traffic was such queries.
+ 
+-**How many shards** is ours: the smallest count that leaves each shard at
++**How many shards** is ours: the first doubling that leaves each shard at
+ most half full, on machines like the full one. Two give 3,520 ÷ 6,400 =
+ 55%; four give 2,080 ÷ 6,400 = 32.5%. So four.
+ 
+@@ -232,10 +231,9 @@
+ that ran an action on every shard. With one shard down, such an action
+ broke for every shop.
+ 
+-*Defence:* a rule in Shopify's load balancer assigns each request to one
++*Defence:* rules in Shopify's load balancers assign each request to one
+ shard and its datastores before application code runs, and lets nothing
+-reach across. A shard that is down then fails only its own requests; that
+-step is ours. What replaced the loops, we did not read.
++reach across. Shopify says a request then needs only its own shard online. What replaced the loops, we did not read.
+ 
+ ### Moving data overloads the shard it moves to
+ 
+@@ -268,8 +266,7 @@
+ rows, replay later changes from the database's
+ log, compare both sides, pause writes, switch the route, and keep a way
+ back. Vitess's overview says read-only time of a few
+-seconds. The manual of MongoDB, a document database, caps blocked writes at
+-two seconds. Cash App measured under a
++seconds. MongoDB, a document database, caps a re-split's blocked writes at two seconds. Cash App measured under a
+ second at its first switch in 2017. These are different operations on
+ different systems.
+ 
+@@ -291,7 +288,7 @@
+ </details>
+ 
+ <details>
+-<summary>2. A booking service for 3,000 clinic chains is one table group, full on 64 cores. The largest on offer has 96. One chain makes 40% of the writes. Patients find bookings by phone number. What now?</summary>
++<summary>2. A booking service for 3,000 clinic chains is one table group, full on 64 cores. The largest on offer has 96. One chain makes 60% of the writes. Patients find bookings by phone number. What now?</summary>
+ 
+ Start the split today: the database is full and no affordable machine
+ twice as big is on offer (2 × 64 = 128). The 96 only carries the load.
+@@ -339,7 +336,7 @@
+ | Ryan Sherlock and Miles McGuire, Intercom, [Evolving Intercom's database infrastructure: Lessons and progress](https://www.intercom.com/blog/evolving-intercoms-database-infrastructure-lessons-and-progress/), 2025 | full text read; charts not seen | Sharding further databases in days; its two largest databases still to move |
+ | Ganguli, Iaquinti, Zhou and Chacón, Slack, [Scaling Datastores at Slack with Vitess](https://slack.engineering/scaling-datastores-at-slack-with-vitess/), 2020 | full text read; pictures and the progress chart not seen | The workspace as first key; the wish to key by channel; three years, 2017 to late 2020; 99% of load on Vitess |
+ | Mike Demmer, Slack, [Scaling Slack: The Good, the Unexpected, and the Road Ahead](https://www.infoq.com/presentations/slack-scalability-2018/), QCon San Francisco 2018 | partial read of the official transcript: the summary, the workspace sharding, the whole database section, the passages on failure isolation and login. Not watched | Single large organisations, not total size, breaking the workspace key; the burst that lands on one machine; re-keying by channel and by user; the two prices |
+-| Xavier Denis, Shopify, [A Pods Architecture To Allow Shopify To Scale](https://shopify.engineering/a-pods-architecture-to-allow-shopify-to-scale), 2018 | full text read: from the top through the request lifecycle by the researcher; the rest of the body, including disaster recovery, by the fact checker in round 1 | The loops over every shard after sharding in 2015; one shard down breaking an action for every shop; each request assigned by a rule in the load balancer to one shard and its datastores before application code runs |
++| Xavier Denis, Shopify, [A Pods Architecture To Allow Shopify To Scale](https://shopify.engineering/a-pods-architecture-to-allow-shopify-to-scale), 2018 | full text read: from the top through the request lifecycle by the researcher; the rest of the body, including disaster recovery, by the fact checker in round 1 | The loops over every shard after sharding in 2015; one shard down breaking an action for every shop; each request assigned by rules in the load balancers; a request needing only its own shard online to one shard and its datastores before application code runs |
+ | Paarth Madan and Xiaoli Liang, Shopify, [Shard Balancing: Moving Shops Confidently with Zero-Downtime at Terabyte-scale](https://shopify.engineering/mysql-database-shard-balancing-terabyte-scale), 2021 | partial read: nearly all body paragraphs, through a filter that dropped short lines; charts not seen | Sharding by shop; shops growing unevenly, so shops keep being moved; part of the shape of a move |
+ | Buildkite, [Degraded performance, postmortem](https://www.buildkitestatus.com/incidents/txxkzf4r262c), January 2025 | partial read: summary, background, every dated part of the timeline, and the seasonal-load item; the next steps on cluster size, pooling and shard routing read by the fact checker in round 1 | The batch moves; the backfill on 5 January loading the target shard; connections and shared threads running out; customers on every shard hurt; trouble until 8 January; the seasonal low; backfills that slow down under load |
+ | The Vitess Authors, [Sharding](https://vitess.io/docs/24.0/reference/features/sharding/), v24.0 | full text read | A shard as its own primary and replicas with the same tables; only splitting listed to add write capacity; read-only time of a few seconds |
+@@ -348,9 +345,9 @@
+ | Citus Data, [Cluster Management](https://docs.citusdata.com/en/stable/admin_guide/cluster_management.html) | partial read: rebalancing without downtime through how it works, and tenant isolation | A few huge customers among many small; the function that gives one customer its own shard; part of the shape of a move |
+ | Citus Data, [Creating and Modifying Distributed Objects](https://docs.citusdata.com/en/stable/develop/reference_ddl.html) | partial read: the note and examples on primary keys, uniqueness and foreign keys | A primary key or uniqueness rule must include the shard key column; no uniqueness check between machines |
+ | MongoDB, Inc., [Reshard a Collection](https://www.mongodb.com/docs/manual/core/sharding-reshard-a-collection/) | partial read: the introduction, about this task, before you begin, behaviour, limitations; the procedure not read | Two seconds of blocked writes |
+-| Microsoft, [Sharding pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/sharding), Azure Architecture Center, updated April 2026 | partial read: from the top through problems and considerations, and the opening tip of when to use it | The lookup or directory-based strategy; a preference for many small shards over a few large, cited only under our own reasoning; counting columns that collide; schema changes, backups and monitoring per shard; the cost of changing the key |
++| Microsoft, [Sharding pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/sharding), Azure Architecture Center, updated April 2026 | partial read: from the top through problems and considerations, and the opening tip of when to use it | The lookup or directory-based strategy; a preference for more, smaller shards, cited only under our own reasoning; counting columns that collide; schema changes, backups and monitoring per shard; the cost of changing the key |
+ | Lei Zeng, Amazon Web Services, [Sharding with Amazon Relational Database Service](https://aws.amazon.com/blogs/database/sharding-with-amazon-relational-database-service/), 2019 | partial read: from the top through the two resharding workflows | Questions over all shards going to a separate system fed from each |
+-| Corbett and others, Google, [Spanner: Google's Globally-Distributed Database](https://research.google.com/archive/spanner-osdi2012.pdf), OSDI 2012 | partial read: only the passage on the advertising backend in the evaluation section | The re-split of over two years; growth held down with another store, and what that gave up |
++| Corbett and others, Google, [Spanner: Google's Globally-Distributed Database](https://research.google.com/archive/spanner-osdi2012.pdf), OSDI 2012 | partial read: only the passage on the advertising backend in the evaluation section | The re-split of over two years; growth held down with another store, and what it weakened |
+ 
+ **Our own reasoning, not taken from a source:**
+ 
+@@ -368,8 +365,7 @@
+   "Rough numbers" and Intercom's 18 months.
+ - That a rule which only hashes cannot place one customer specially.
+   Microsoft describes the control a lookup gives; the contrast is ours.
+-  That the directory has one row per customer and sits in the router
+-  follows step 15.
++  One row per customer is ours; the router is one of step 15's three places.
+ - The equal-share test for a customer too big for a shared shard.
+ - The wording of what a finer key is and what it gives up. Slack's keys
+   and their two prices are Slack's.
+@@ -384,9 +380,8 @@
+   the numbers and the sum are ours.
+ - The half-full way to pick a number of shards. Microsoft's page prefers
+   many small shards to a few large and gives no way to pick a count.
+-- The defence for a customer that outgrows its shard; "a shard that is
+-  down then fails only its own requests"; and "judge a move at peak
+-  traffic" as general advice from Buildkite's lesson.
++- The defence for a customer that outgrows its shard; and "judge a move
++  at peak traffic" as general advice from Buildkite's lesson.
+ - "Our advice is to adopt", from Intercom's accounts, and "the key and the
+   queries stay yours".
+ - "These are different operations on different systems", and "the moves
+diff -ru b/when-to-shard.svg a/when-to-shard.svg
+--- b/when-to-shard.svg
++++ a/when-to-shard.svg
+@@ -1,6 +1,6 @@
+ <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 563" role="img" aria-labelledby="t d">
+   <title id="t">Two questions before you shard</title>
+-  <desc id="d">Start the split the day the database is full and no affordable machine twice as big is on offer; a larger size, if one is left, only carries the load meanwhile. Before that day, do not split: if the database is full, scale up. On that day, if the database holds more than one table group, move one group to its own server and ask again. If it holds one group, shard that group by its owner's id, usually the customer, after every query names the key, with a directory from key to shard. A customer too big for a shared shard gets a shard of its own; one too big for the largest machine needs a finer key for its busiest tables; a query with no shard key gets the key, or a lookup table, or a separate system.</desc>
++  <desc id="d">Start the split the day the database is full and no affordable machine twice as big is on offer; a larger size, if one is left, only carries the load meanwhile. Before that day, no need yet: if the database is full, scale up. On that day, if the database holds more than one table group, move one group to its own server and ask again. If it holds one group, shard that group by its owner's id, usually the customer, after every query names the key, with a directory from key to shard. A customer too big for a shared shard gets a shard of its own; one too big for the largest machine needs a finer key for its busiest tables; a query with no shard key gets the key, or a lookup table, or a separate system.</desc>
+   <style>
+     text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+     .h { font-size: 15px; font-weight: 700; }
+@@ -43,7 +43,7 @@
+   <path class="line" d="M196 54H232" marker-end="url(#a)"/>
+   <text class="b" x="204" y="47">no</text>
+   <rect class="stop" x="236" y="17" width="118" height="74" rx="8"/>
+-  <text class="b" x="295" y="40" text-anchor="middle">Do not split.</text>
++  <text class="b" x="295" y="40" text-anchor="middle">No need yet.</text>
+   <text x="295" y="59" text-anchor="middle">If it is full,</text>
+   <text x="295" y="78" text-anchor="middle">scale up.</text>
+ 

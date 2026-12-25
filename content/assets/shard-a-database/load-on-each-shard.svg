@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 302" role="img" aria-labelledby="t d">
+  <title id="t">Queries a second on each shard, as the number of shards grows</title>
+  <desc id="d">Stacked bars drawn from our own illustrative values, not measurements. A database takes 6,400 queries a second, of which 640 name no shard key. Every shard takes all 640, and the other 5,760 are shared out. Each shard takes 3,520 with two shards, 2,080 with four, 1,360 with eight and 1,000 with sixteen. Sixteen times the servers cut the load on each to under a sixth, and no split takes it below 640.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .title { font-size: 15px; font-weight: 700; fill: #1B1F23; }
+    .value { font-size: 13.5px; font-weight: 700; fill: #1B1F23; }
+    .label { font-size: 13px; fill: #1B1F23; }
+    .note { font-size: 13px; fill: #5B6268; }
+    .s1 { fill: #1F6FB2; }
+    .s2 { fill: #C8501E; }
+    @media (prefers-color-scheme: dark) {
+      .title, .value, .label { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .s1 { fill: #4C97DB; }
+      .s2 { fill: #E8793F; }
+    }
+  </style>
+
+  <!-- title -->
+  <text class="title" x="8" y="22">Queries a second on each shard</text>
+
+  <!-- bars: 200 px = 6,400 queries a second; the no-key part first -->
+  <text class="label" x="78" y="64" text-anchor="end">1 shard</text>
+  <rect class="s2" x="86" y="48" width="20.0" height="22"/>
+  <rect class="s1" x="108.0" y="48" width="180.0" height="22"/>
+  <text class="value" x="294.0" y="64">6,400</text>
+  <text class="label" x="78" y="98" text-anchor="end">2 shards</text>
+  <rect class="s2" x="86" y="82" width="20.0" height="22"/>
+  <rect class="s1" x="108.0" y="82" width="90.0" height="22"/>
+  <text class="value" x="204.0" y="98">3,520</text>
+  <text class="label" x="78" y="132" text-anchor="end">4 shards</text>
+  <rect class="s2" x="86" y="116" width="20.0" height="22"/>
+  <rect class="s1" x="108.0" y="116" width="45.0" height="22"/>
+  <text class="value" x="159.0" y="132">2,080</text>
+  <text class="label" x="78" y="166" text-anchor="end">8 shards</text>
+  <rect class="s2" x="86" y="150" width="20.0" height="22"/>
+  <rect class="s1" x="108.0" y="150" width="22.5" height="22"/>
+  <text class="value" x="136.5" y="166">1,360</text>
+  <text class="label" x="78" y="200" text-anchor="end">16 shards</text>
+  <rect class="s2" x="86" y="184" width="20.0" height="22"/>
+  <rect class="s1" x="108.0" y="184" width="11.2" height="22"/>
+  <text class="value" x="125.2" y="200">1,000</text>
+
+  <!-- key -->
+  <rect class="s2" x="8" y="226" width="20" height="14"/>
+  <text class="label" x="36" y="238">name no key: all 640 reach every shard</text>
+  <rect class="s1" x="8" y="250" width="20" height="14"/>
+  <text class="label" x="36" y="262">name the key: 5,760 shared out</text>
+
+  <!-- how it was worked out -->
+  <text class="note" x="8" y="290">Our illustrative values. Not measured.</text>
+</svg>
