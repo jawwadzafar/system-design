@@ -9,10 +9,10 @@ learned:
   - "Trace a stale entry and a stampede step by step, and say what a lease or coalescing stops."
 summary: "A cache is a smaller, faster copy of answers that are dear to fetch; it trades freshness for speed, and its hit ratio becomes load the store behind it can no longer carry alone."
 minutes: 13
-status: in-review
-fact_check: pending
-comprehension: pending
-last_reviewed: 2026-12-24
+status: published
+fact_check: pass          # round 2, 2026-12-25, reviews/how-caches-work/fact-check-2.md
+comprehension: pass       # round 1, 2026-12-25, reviews/how-caches-work/comprehension-1.md
+last_reviewed: 2026-12-25
 ---
 
 # How does a cache work?
@@ -136,7 +136,7 @@ times. Read the other way, a fall from 99% to 98% doubles it.
 - **A shared cache server**, such as Redis or Memcached: one copy for all
   servers, a network trip away.
 - **The browser**: a private cache, serving one user.
-- **A content delivery network**, a later step: a shared cache its owner
+- **A content delivery network**, a later step: a shared cache a service
   deploys.
 
 ### When full, the cache guesses which entry will not be wanted
@@ -372,13 +372,13 @@ video. Pictures and charts inside the sources were not seen.
 | Dormando, [Replacing the cache replacement algorithm in memcached](https://memcached.org/blog/modern-lru/), 2018 | full text read; diagrams not seen | The textbook build of LRU as a linked list |
 | The kernel development community, [Concepts overview](https://docs.kernel.org/admin-guide/mm/concepts.html), Linux kernel documentation | full text read | The processor's cache of address translations; the page cache for reads and for writes |
 | Fielding, Nottingham and Reschke, [RFC 9111: HTTP Caching](https://www.rfc-editor.org/rfc/rfc9111.txt), 2022 | partial read: sections 1, 2, 4.2 with 4.2.1, 4.2.2 and 4.2.4, 4.3 with 4.3.1 and 4.3.3, 4.4, and seven directives in 5.2.2 | Private and shared caches; the conditional request and 304 |
-| MDN contributors, [HTTP caching](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching), last modified August 2026 | partial read: the introduction through request collapse and the start of the common patterns; the part on Vary and the end of the patterns skipped | A content delivery network as a shared cache its owner deploys; a shared cache forwarding one request for all who wait; the conditional request; no way to take back a stored response |
-| Einziger, Friedman and Manes, [TinyLFU: A Highly Efficient Cache Admission Policy](https://arxiv.org/pdf/1512.00727), 2015 | partial read: abstract, section 1, the start of 2.1, 3.1 to 3.3, 3.6, section 4, the first paragraph of 5.3.2, section 6; the opening of 3.4.1 (read by the fact checker, 2026-12-24); experiments and charts not read | The two patterns and the quotation; the hit ratio defined; LRU adapting to shifts; LFU's best case and its two weaknesses; LRU needing a larger cache; admission against the victim; the shared counters, the minimum, raising only the smallest, and the halving; sparse bursts and Caffeine's window |
+| MDN contributors, [HTTP caching](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching), last modified August 2026 | partial read: the introduction through request collapse and the start of the common patterns; the part on Vary and the end of the patterns skipped | A content delivery network as a shared cache a service deploys; a shared cache forwarding one request for all who wait; the conditional request; no way to take back a stored response |
+| Einziger, Friedman and Manes, [TinyLFU: A Highly Efficient Cache Admission Policy](https://arxiv.org/pdf/1512.00727), 2015 | partial read: abstract, section 1, the start of 2.1, 3.1 to 3.3, 3.6, section 4, the first paragraph of 5.3.2, section 6; the opening of 3.4.1 (read by the fact checker, 2026-12-24); 2.2 (read by the fact checker, round 2, 2026-12-24); experiments and charts not read | The two patterns and the quotation; the hit ratio defined; LRU adapting to shifts; LFU's best case and its two weaknesses; LRU needing a larger cache; admission against the victim; the shared counters, the minimum, raising only the smallest, and the halving; sparse bursts and Caffeine's window |
 | Breslau, Cao, Fan, Phillips and Shenker, [Web Caching and Zipf-like Distributions](https://pages.cs.wisc.edu/~cao/papers/zipf-implications.html), IEEE INFOCOM 1999. The copy read is the paper file `zipf-like.ps.gz` in an author's own directory beside that page. The page's own link points at the department's main host. The researcher reports that on 2026-12-24 that host answered a plain request with a bot challenge; it was not retried, and the fact checker did not request it | partial read: the abstract page; from the paper, the abstract, section I, section II through the six traces and main observations, one paragraph of section IV; section II.A (read by the fact checker, 2026-12-24) | α from 0.64 to 0.83 in six traces; the rule at α = 1 and a larger α concentrating requests; 25% to 40% of documents for 70% of requests; the chance of a repeat proportional to 1/k, and skew alone producing it |
 | Jas Chhabra, [Caching challenges and strategies](https://aws.amazon.com/builders-library/caching-challenges-and-strategies/), Amazon Builders' Library, 2019 | full text read | No gain when every result is unique; a cache inside the program, one copy for each server, empty on a new server; a shared cache server; modal behaviour; the helpful addition that becomes necessary; the servers or an external cache keeping one pending request for each key; the database scaled down and the surge |
 | Vattani, Chierichetti and Lowenstein, [Optimal Probabilistic Cache Stampede Prevention](https://www.vldb.org/pvldb/vol8/p886-vattani.pdf), VLDB 2015 | partial read: abstract, section 1, the pseudocode of figures 1 and 3 | The stampede, and the example of 10 a second and 3 seconds |
 | Nishtala and others, [Scaling Memcache at Facebook](https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf), NSDI 2013 | partial read: sections 2, 3.2.1, 3.2.2, 3.3 on Gutter, 4.3, 6.2, 6.3 and the opening of 7; charts not seen | Delete on write; the stale set and the lease; the lease against stampedes, 10 seconds, waiting and retrying, and 17,000 and 1,300; a cold cluster's poor hit rates; the trip times |
-| Yang, Yue and Rashmi, [A large scale analysis of hundreds of in-memory cache clusters at Twitter](https://www.usenix.org/system/files/osdi20-yang.pdf), OSDI 2020 | partial read: abstract, section 1, 2.1 to 2.3, 3.2, 4.1, 4.3.2, 4.4 with 4.4.1 and 4.4.2, 4.5, 4.6.1; sections 6 and 7 by keyword only; figures not seen | α from 1 to 2.5; miss ratios; sizing for the highest miss ratio; 49 bytes and the small values; FIFO against LRU |
+| Yang, Yue and Rashmi, [A large scale analysis of hundreds of in-memory cache clusters at Twitter](https://www.usenix.org/system/files/osdi20-yang.pdf), OSDI 2020 | partial read: abstract, section 1, 2.1 to 2.3, 3.2, 4.1, 3.1 (read by the fact checker, round 2, 2026-12-24), 4.3.2, 4.4 with 4.4.1 and 4.4.2, 4.5, 4.6.1; sections 6 and 7 by keyword only; figures not seen | α from 1 to 2.5; miss ratios; sizing for the highest miss ratio; 49 bytes and the small values; FIFO against LRU |
 | Google, *Site Reliability Engineering*, [Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/), 2016 | partial read: the section "Slow Startup and Cold Caching" | The empty cache and 100% of requests; adding load slowly as one defence; latency cache and capacity cache |
 | Marc Brooker, [Caches, Modes, and Unstable Systems](https://brooker.co.za/blog/2021/08/27/caches.html), 2021 | full text read; four pictures not seen (completed by the fact checker, 2026-12-24) | The empty cache that cannot refill |
 | Amazon Web Services, [Caching strategies for Memcached](https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Strategies.html), ElastiCache user guide | full text read; pseudocode skimmed | The expiry time and what it does not guarantee; three trips for a miss; writing through and two of its costs |
@@ -406,9 +406,9 @@ video. Pictures and charts inside the sources were not seen.
 - The wording of the sentence that Redis's victim may not be the oldest in
   the cache. The fact is Redis's: its page says the algorithm "will instead
   only probabilistically expire the older keys".
-- The sentence that another key can push a shared counter up, which is why
-  the smallest is taken. The table, the minimum and the rule for raising
-  are the TinyLFU paper's.
+- The reason given for taking the smallest counter. That other keys raise a
+  key's counters, the table, the minimum and the rule for raising are the
+  TinyLFU paper's.
 - The numbered trace of the stale set and of the lease refusing step 3,
   and the sentence that a lease does not keep an entry fresh. The race and
   the token are the Facebook paper's.
