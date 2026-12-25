@@ -22,7 +22,7 @@ Each finished page is its own commit. Pages written before the path existed
 sit at their new step numbers; the gaps before them are the next work.
 
 <!-- progress:start -->
-31 of 72 pages published.
+32 of 72 pages published.
 
 | # | Page | State |
 |---|---|---|
@@ -51,15 +51,16 @@ sit at their new step numbers; the gaps before them are the next work.
 | 23 | shared-or-separate-database | **published** |
 | 24 | choose-ids | **published** |
 | 25 | blob-storage | **published** |
-| 26 | schema-changes | written, in review (round 1) |
+| 26 | schema-changes | **published** |
 | 27 | add-a-cache | **published** |
 | 28 | read-replicas | **published** |
-| 29 | scale-up-or-out | written, awaiting review |
+| 29 | scale-up-or-out | written, in review (round 1) |
+| 30 | shard-a-database | researched, not written |
 | 32 | how-consistent | **published** |
 | 33 | idempotency | **published** |
 | 38 | sync-or-async | **published** |
 | 44 | monolith-or-services | researched, not written |
-| | Trade-offs and decisions: 30 shard-a-database, 31 use-a-cdn, 34 cross-service-transactions, 35 distributed-locks, 36 ordering, 37 consensus, 39 queue-or-log, 40 delivery-guarantees, 41 api-style, 42 push-or-poll, 43 api-gateway, 45 service-boundaries, 46 where-state-lives, 47 batch-or-stream | planned |
+| | Trade-offs and decisions: 31 use-a-cdn, 34 cross-service-transactions, 35 distributed-locks, 36 ordering, 37 consensus, 39 queue-or-log, 40 delivery-guarantees, 41 api-style, 42 push-or-poll, 43 api-gateway, 45 service-boundaries, 46 where-state-lives, 47 batch-or-stream | planned |
 | 48 | timeouts-and-retries | **published** |
 | | Strategies: surviving, running and growing: 49 overload, 50 rate-limiting, 51 redundancy, 52 degrade-gracefully, 53 hot-keys, 54 multi-region, 55 backup-and-recovery, 56 what-to-measure, 57 safe-deploys, 58 capacity-headroom, 59 cost, 60 multi-tenancy, 61 event-driven, 62 fan-out, 63 add-search, 64 counting | planned |
 | | Case studies and drills: 65 url-shortener, 66 rate-limiter, 67 notification-service, 68 news-feed, 69 chat-service, 70 payment-ledger, 71 file-sharing, 72 metrics-pipeline | planned |
@@ -98,6 +99,21 @@ only ([sources.md](sources.md)). It was applied to GitLab's blog for step 23
 (`shared-or-separate-database`); the notes there say which claims depend on it. The
 opposite call was made for step 24 (`choose-ids`): one source whose host says
 no to AI training and yes to AI input was set aside as `could not access`.
+
+Two more readings wait for the owner, and neither stops the writing:
+
+- **Notion's blog, read for step 15 and refused since step 29.** The site's
+  robots file allows everyone but shuts out nine named crawlers for the whole
+  site, two of them AI crawlers. The published `partitioning` page (step 15)
+  rests three things on two of its posts: the "480 on 32" row, the "Why 480"
+  paragraph and one reading pick. The researchers for steps 29 and 30 read
+  the same file as a refusal under [sources.md](sources.md) and used nothing
+  from the site. New pages follow the stricter reading. If the owner agrees
+  with it, those three things come out of `partitioning`; if not, later
+  pages may use the posts.
+- **A page that only redirects to another host** is judged by the robots
+  file of the host that serves it. Applied in step 24 (`choose-ids`) to one
+  company's article, read and linked at the address that serves it.
 
 ## Known limits and honest notes
 

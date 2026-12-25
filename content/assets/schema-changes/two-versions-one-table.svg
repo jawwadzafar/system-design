@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 262" role="img" aria-labelledby="t d">
+  <title id="t">Old and new code use one table during a deploy</title>
+  <desc id="d">During a deploy, servers running the old code read the weight_kg column of the parcels table while servers running the new code read weight_g. Both versions run at once, so the table needs both columns until the old code is gone for good.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .h { font-size: 15px; font-weight: 700; }
+    .note { font-size: 13px; fill: #5B6268; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .q { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .grid { stroke: #1B1F23; stroke-width: 1; }
+    .rule { stroke: #DAD5CB; stroke-width: 1; }
+    .go { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .notice { fill: none; stroke: #B5411A; stroke-width: 2.5; }
+    .fail { fill: none; stroke: #C01F45; stroke-width: 2.5; stroke-dasharray: 6 4; }
+    .cross { fill: none; stroke: #C01F45; stroke-width: 2.5; }
+    .tick { fill: none; stroke: #2E7D4F; stroke-width: 2.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .b { font-weight: 700; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .box, .q { fill: #1C2024; stroke: #ECE9E3; }
+      .grid, .line { stroke: #ECE9E3; }
+      .rule { stroke: #343A40; }
+      .go { stroke: #5AA5E6; }
+      .notice { stroke: #F0834F; }
+      .fail, .cross { stroke: #F0668A; }
+      .tick { stroke: #5BBF86; }
+      .head { fill: #ECE9E3; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <text class="h" x="6" y="20">During a deploy</text>
+
+  <!-- the two versions of the code, each above the column it reads -->
+  <rect class="q" x="70" y="34" width="134" height="54" rx="8"/>
+  <text class="b" x="137" y="57" text-anchor="middle">Old code</text>
+  <text x="137" y="76" text-anchor="middle">reads weight_kg</text>
+  <rect class="go" x="216" y="34" width="134" height="54" rx="8"/>
+  <text class="b" x="283" y="57" text-anchor="middle">New code</text>
+  <text x="283" y="76" text-anchor="middle">reads weight_g</text>
+  <path class="line" d="M137 88V136" marker-end="url(#a)"/>
+  <path class="line" d="M283 88V136" marker-end="url(#a)"/>
+
+  <!-- the one table both use -->
+  <text class="note" x="6" y="130">parcels</text>
+  <rect class="box" x="6" y="140" width="348" height="60" rx="4"/>
+  <line class="grid" x1="6" y1="170" x2="354" y2="170"/>
+  <line class="grid" x1="64" y1="140" x2="64" y2="200"/>
+  <line class="grid" x1="210" y1="140" x2="210" y2="200"/>
+  <text class="b" x="14" y="160">id</text>
+  <text x="14" y="190">7731</text>
+  <text class="b" x="137" y="160" text-anchor="middle">weight_kg</text>
+  <text x="137" y="190" text-anchor="middle">2</text>
+  <text class="b" x="283" y="160" text-anchor="middle">weight_g</text>
+  <text x="283" y="190" text-anchor="middle">2000</text>
+
+  <text class="note" x="6" y="228">Both versions run at once, so the table needs</text>
+  <text class="note" x="6" y="247">both columns until the old code is gone.</text>
+</svg>

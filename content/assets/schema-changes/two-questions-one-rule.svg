@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 478" role="img" aria-labelledby="t d">
+  <title id="t">Two questions about a schema change, and one rule for every statement</title>
+  <desc id="d">Ask two questions. If the code running now would break, as with a rename, a drop or a changed meaning, use expand, migrate, contract. If not, and the database does not have to read or rewrite every row, one statement is enough. If it must read or rewrite every row, do the work in the background: build concurrently, validate separately, or copy rows in batches, which is the six steps of expand, migrate, contract again. Whatever the answer, every schema statement runs with a short lock timeout and is retried.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .h { font-size: 15px; font-weight: 700; }
+    .note { font-size: 13px; fill: #5B6268; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .q { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .grid { stroke: #1B1F23; stroke-width: 1; }
+    .rule { stroke: #DAD5CB; stroke-width: 1; }
+    .go { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .notice { fill: none; stroke: #B5411A; stroke-width: 2.5; }
+    .fail { fill: none; stroke: #C01F45; stroke-width: 2.5; stroke-dasharray: 6 4; }
+    .cross { fill: none; stroke: #C01F45; stroke-width: 2.5; }
+    .tick { fill: none; stroke: #2E7D4F; stroke-width: 2.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .b { font-weight: 700; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .box, .q { fill: #1C2024; stroke: #ECE9E3; }
+      .grid, .line { stroke: #ECE9E3; }
+      .rule { stroke: #343A40; }
+      .go { stroke: #5AA5E6; }
+      .notice { stroke: #F0834F; }
+      .fail, .cross { stroke: #F0668A; }
+      .tick { stroke: #5BBF86; }
+      .head { fill: #ECE9E3; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- question 1 -->
+  <rect class="q" x="6" y="6" width="204" height="78" rx="8"/>
+  <text x="18" y="30"><tspan class="b">1.</tspan> Would the code running</text>
+  <text x="18" y="49">now break? A rename, a</text>
+  <text x="18" y="68">drop, a changed meaning.</text>
+  <path class="line" d="M210 45H244" marker-end="url(#a)"/>
+  <text class="b" x="214" y="38">yes</text>
+  <rect class="go" x="246" y="8" width="108" height="74" rx="8"/>
+  <text class="b" x="300" y="31" text-anchor="middle">Expand,</text>
+  <text class="b" x="300" y="50" text-anchor="middle">migrate,</text>
+  <text class="b" x="300" y="69" text-anchor="middle">contract</text>
+
+  <!-- no, down to question 2 -->
+  <path class="line" d="M108 84V132" marker-end="url(#a)"/>
+  <text class="b" x="116" y="113">no</text>
+
+  <!-- question 2 -->
+  <rect class="q" x="6" y="134" width="204" height="78" rx="8"/>
+  <text x="18" y="158"><tspan class="b">2.</tspan> Must the database read</text>
+  <text x="18" y="177">or rewrite every row?</text>
+  <text x="18" y="196">Check its manual.</text>
+  <path class="line" d="M210 173H244" marker-end="url(#a)"/>
+  <text class="b" x="218" y="166">no</text>
+  <rect class="go" x="246" y="136" width="108" height="74" rx="8"/>
+  <text class="b" x="300" y="168" text-anchor="middle">One</text>
+  <text class="b" x="300" y="187" text-anchor="middle">statement</text>
+
+  <!-- yes, down to the background forms -->
+  <path class="line" d="M108 212V260" marker-end="url(#a)"/>
+  <text class="b" x="116" y="241">yes</text>
+  <rect class="go" x="6" y="263" width="348" height="84" rx="8"/>
+  <text class="b" x="18" y="288">Do it in the background</text>
+  <text x="18" y="310">Build concurrently, validate separately,</text>
+  <text x="18" y="329">or copy rows in batches: the six steps.</text>
+
+  <!-- the rule that applies to every outcome -->
+  <line class="rule" x1="6" y1="368" x2="354" y2="368"/>
+  <text x="6" y="394">Then, for every schema statement:</text>
+  <rect class="notice" x="6" y="408" width="348" height="64" rx="8"/>
+  <text class="b" x="18" y="433">A short lock timeout, and retries</text>
+  <text x="18" y="455">It gives up waiting, so nothing queues behind it.</text>
+</svg>

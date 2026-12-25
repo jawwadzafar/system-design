@@ -1,0 +1,97 @@
+--- before/schema-changes.md
++++ after/schema-changes.md
+@@ -82,7 +82,7 @@
+ **2. Must the database read or rewrite every row?** That depends on the
+ product and its version, so check the manual. MySQL's manual names a
+ method per change: **instant** edits the description only and **in
+-place** works inside the engine, usually allowing reads and writes.
++place** avoids a table copy, usually allowing reads and writes.
+ 
+ | Change | PostgreSQL 19 | MySQL 8.4 (InnoDB engine) |
+ |---|---|---|
+@@ -91,8 +91,7 @@
+ | Add an ordinary index | Blocks writes unless `CONCURRENTLY` | In place, writes allowed |
+ | Require a value (`NOT NULL`) | Scans every row | In place, but rebuilds the table |
+ 
+-For the last MySQL cell, what we read does not say whether writes
+-continue.
++For the last MySQL cell, the manual's table says writes continue.
+ 
+ ### If code would break: expand, migrate, contract
+ 
+@@ -212,9 +211,7 @@
+ footnotes on PostgreSQL 9.4.
+ GoCardless says the statement took the strongest lock. The PostgreSQL 19
+ manual gives a weaker one, which blocks writes to both tables but not
+-plain reads: the fact for version 19. Our reading: the queue
+-forms either way; the level decides whether plain reads pile up or only
+-writes.
++plain reads: the fact for version 19. Our reading: at that level a long read would not block it; a long write would, and writes queue.
+ 
+ *Defence:* a lock timeout with retries, and short transactions.
+ 
+@@ -240,19 +237,17 @@
+ 
+ *Defence:* GitLab spreads the drop over three releases: tell the code to
+ ignore the column, drop it, then remove the ignore rule. Ignore first
+-because Rails, by GitLab and Strong Migrations, may name every column in
+-its queries and cache the list at start-up.
++because Rails, by GitLab and Strong Migrations, caches a table's columns; GitLab: from start-up, used or not.
+ 
+ ### The undo needs the same lock
+ 
+ Autumn, a billing start-up, reports that on 15 March 2026 about 10% of
+ API requests failed for about 75 minutes. Changing a key column's
+-collation, its sorting rule, table by table on PostgreSQL left the tables
+-disagreeing, and the main query stopped using indexes.
++collation, its sorting rule, table by table on PostgreSQL slowed the main query after two tables, "due to missing indexes".
+ Reverting meant another `ALTER TABLE`; with queries always active,
+ attempts deadlocked until the team closed every application connection.
+ 
+-*Defence:* Autumn now uses the six steps: new column, double writes,
++*Defence:* Autumn pledges the six steps: new column, double writes,
+ batched backfill.
+ 
+ ## Going deeper
+@@ -346,15 +341,16 @@
+ | PostgreSQL documentation, [CREATE INDEX](https://www.postgresql.org/docs/current/sql-createindex.html), version 19 | partial read: the notes on building indexes concurrently | A plain build blocking writes; a concurrent build not blocking them |
+ | PostgreSQL documentation, [Client Connection Defaults](https://www.postgresql.org/docs/current/runtime-config-client.html), version 19 | partial read: the entries for the four timeouts | `lock_timeout`, its default, and the advice against setting it in the server's configuration file |
+ | PostgreSQL documentation, [System Information Functions](https://www.postgresql.org/docs/current/functions-info.html), version 19 | partial read by the fact checker in round 1: the `pg_blocking_pids` entry only | A waiting lock request blocking later ones |
+-| MySQL 8.4 Reference Manual, [Online DDL Operations](https://dev.mysql.com/doc/refman/8.4/en/innodb-online-ddl-operations.html) | partial read: the summary tables for index and column operations and four usage notes | The MySQL column of the table; the instant and in-place methods |
+-| MySQL 8.4 Reference Manual, [Online DDL Performance and Concurrency](https://dev.mysql.com/doc/refman/8.4/en/innodb-online-ddl-performance.html) | full text read | The three example timings; a waiting schema statement blocking later transactions; a lock level that cannot be met being an error |
++| MySQL 8.4 Reference Manual, [Online DDL Operations](https://dev.mysql.com/doc/refman/8.4/en/innodb-online-ddl-operations.html) | partial read: the summary tables for index and column operations and four usage notes | The MySQL column of the table; which changes run in place |
++| MySQL 8.4 Reference Manual, [Online DDL Performance and Concurrency](https://dev.mysql.com/doc/refman/8.4/en/innodb-online-ddl-performance.html) | full text read | What "instant" means; the three example timings; a waiting schema statement blocking later transactions; a lock level that cannot be met being an error |
++| MySQL 8.4 Reference Manual, [ALTER TABLE Statement](https://dev.mysql.com/doc/refman/8.4/en/alter-table.html) | partial read: the three definitions under the ALGORITHM clause only (read by the fact checker, round 2) | What "in place" means |
+ | MySQL 8.4 Reference Manual, [Online DDL Limitations](https://dev.mysql.com/doc/refman/8.4/en/innodb-online-ddl-limitations.html) | full text read | No pausing or throttling, costly rollback, replica lag |
+ | Jacqueline Xu, Stripe, [Online migrations at scale](https://stripe.com/blog/online-migrations), 2017 | full text read; figures not seen | Hundreds of millions of records; write paths as arguably the hardest part; a few hundred lines at a time |
+ | Danilo Sato, [Parallel Change](https://martinfowler.com/bliki/ParallelChange.html), 2014 | partial read: from the start through the list of uses | The pattern's two names and three phases |
+ | Pramod Sadalage and Martin Fowler, [Evolutionary Database Design](https://martinfowler.com/articles/evodb.html), 2016 rewrite of a 2003 article | partial read: destructive changes, the transition phase, multiple versions | Compatibility with every live release; which changes old code does not notice; months or years |
+-| GitLab development docs, [Avoiding downtime in migrations](https://docs.gitlab.com/development/database/avoiding_downtime_in_migrations/), as served December 2026 | partial read: dropping and renaming columns, constraints, the opening of type changes, data migrations | Renames; a required rule added once deployed code supplies the value; a column removed over three releases, and why Rails must ignore it first; the strain of a long run of updates; triggers for double writes |
++| GitLab development docs, [Avoiding downtime in migrations](https://docs.gitlab.com/development/database/avoiding_downtime_in_migrations/), as served December 2026 | partial read: dropping, renaming, constraints, type changes (opening), large tables, data migrations | Renames; a required rule added once deployed code supplies the value; a column removed over three releases, and why Rails must ignore it first; the strain of a long run of updates; triggers for double writes |
+ | GitLab development docs, [Migration style guide](https://docs.gitlab.com/development/migration_style_guide/), as served December 2026 | partial read: the kinds of migration, the timing table, the lock retry section | Adding tables and columns before the code; 50 tries over about 40 minutes; the 100 millisecond example; the PostgreSQL lock queue |
+-| GitLab development docs, [Batched background migrations](https://docs.gitlab.com/development/database/batched_background_migrations/), as served December 2026 | partial read: when to use, throttling, the time estimate | The estimate formula for a backfill's duration; spreading a large copy over time |
++| GitLab development docs, [Batched background migrations](https://docs.gitlab.com/development/database/batched_background_migrations/), as served December 2026 | partial read: when to use, throttling, the time estimate | The estimate formula for a backfill's duration; why batches are throttled |
+ | Shlomi Noach, GitHub, [gh-ost: GitHub's online schema migration tool for MySQL](https://github.blog/news-insights/company-news/gh-ost-github-s-online-migration-tool-for-mysql/), 2016 | full text read; figures not seen | How a shadow-table tool works |
+ | gh-ost documentation, [requirements and limitations](https://github.com/github/gh-ost/blob/master/doc/requirements-and-limitations.md) | full text read | No foreign keys or triggers on the table |
+ | Shlomi Noach, PlanetScale, [The State of Online Schema Migrations in MySQL](https://planetscale.com/blog/state-of-online-schema-migrations-in-mysql), 2024 | partial read: from the start through the first half of the section on external tools | The costs of shadow-table tools; his reading of in-place changes; the instant drop |
+@@ -389,8 +385,7 @@
+ - Which phase each of the six steps belongs to, after which steps the
+   previous code still works, that the old column goes stale after step 5,
+   and what can still be undone then.
+-- Reading GoCardless's incident against the PostgreSQL 19 manual: that the
+-  queue forms at either lock level and the level decides what piles up.
++- Reading GoCardless's incident against the PostgreSQL 19 manual: that at the weaker level a long write, not a read, starts the queue.
+ - That Pulumi's rule makes a statement fail instead of copying. Pulumi's
+   post does not say so; the MySQL 8.4 manual says it of a lock level that
+   cannot be met.
+@@ -414,9 +409,7 @@
+ old code still read it, and any measured account of a backfill overloading
+ a database: we found neither. Which database Pulumi runs, which PostgreSQL
+ version GoCardless ran, and when the foreign-key lock level changed.
+-Whether writes continue while MySQL 8.4 rebuilds a table in place to
+-require a value. A
+-GitLab estimate for a table of several billion rows, seen without its
++A GitLab estimate for a table of several billion rows, seen without its
+ context. Shadow-table tools for PostgreSQL, on which we read no source.
+ The research notes and review reports for this page are kept in the
+ project repository.

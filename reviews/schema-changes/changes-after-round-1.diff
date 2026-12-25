@@ -1,0 +1,505 @@
+diff -ru reviews/schema-changes/before-r1/schema-changes.md reviews/schema-changes/after-r1/schema-changes.md
+--- reviews/schema-changes/before-r1/schema-changes.md
++++ reviews/schema-changes/after-r1/schema-changes.md
+@@ -42,24 +42,24 @@
+ 
+ ## In plain words
+ 
+-The parcel tracker keeps each parcel's weight in `weight_kg`, a whole number
+-of kilograms. Pricing now needs grams, so you want a column `weight_g` and,
++The parcel tracker keeps each parcel's weight in `weight_kg`, in whole
++kilograms. Pricing now needs grams, so you want a column `weight_g` and,
+ in the end, no `weight_kg`. A **schema change** is any such change to a
+ table's columns, indexes or rules. Each statement that carries out part of
+-one is a **schema statement**. Two things make this hard on a live service.
++one is a **schema statement**. Two things make it hard.
+ 
+-**The lock.** So that nobody sees a half-changed table, the database locks
+-the whole table while a schema statement runs. In PostgreSQL 19, by its
++**The lock.** So that nobody sees a half-changed table, a schema
++statement takes a table-wide lock, weak or strong. In PostgreSQL 19, by its
+ manual, `ALTER TABLE` takes the strongest table lock unless a weaker one is
+ noted for that form, and that lock blocks even plain reads. How long it is
+-held depends on the work. Editing the table's stored description is quick
+-at any size. Reading or rewriting every row takes longer the more rows
+-there are.
++held depends on the work: editing the table's stored description is quick
++at any size, reading or rewriting every row slower the more rows there
++are.
+ 
+ **The code.** A deploy that does not stop the service replaces servers a
+ few at a time, so for a while old and new code use the same table. The
+ table must suit both, and the old code again if you roll back. Pramod
+-Sadalage and Martin Fowler, authors on database design, make it a rule:
++Sadalage and Martin Fowler, authors on database design, say as much:
+ the database stays compatible with every live release.
+ 
+ ![During a deploy, servers on the old code read the weight_kg column of the parcels table and servers on the new code read weight_g. Both versions run at once, so the table needs both columns until the old code is gone.](../assets/schema-changes/two-versions-one-table.svg)
+@@ -70,30 +70,35 @@
+ 
+ ### Sort the change with two questions
+ 
+-The two questions are ours.
+-
+ **1. Would the code running now break?** Sadalage and Fowler sort changes
+ this way. Old code does not notice a new column that may be empty. A
+-rename, a split table or a column made required is, in their word,
+-destructive. A rename is quick and still unsafe: GitLab's developer guide
+-and Strong Migrations, a checking tool for the Rails framework, warn that
+-running code keeps using the old name.
++rename or a column made required is, in their word, destructive. Required
++breaks only code that leaves the value empty (our reading), so GitLab's
++developer guide adds the rule once deployed code always supplies it; then
++question 2 applies. A rename is
++quick and still unsafe: GitLab and Strong Migrations, a checking tool for
++the Rails framework, warn that code still using the old name breaks.
+ 
+ **2. Must the database read or rewrite every row?** That depends on the
+-product and its version, so check the manual.
++product and its version, so check the manual. MySQL's manual names a
++method per change: **instant** edits the description only and **in
++place** works inside the engine, usually allowing reads and writes.
+ 
+ | Change | PostgreSQL 19 | MySQL 8.4 (InnoDB engine) |
+ |---|---|---|
+-| Add a column | No rewrite with no default or a constant one (constant: since version 11, 2018) | Can be instant, with limits |
++| Add a column | No rewrite with no default or a constant one | Can be instant, with limits |
+ | Change a column's type | Usually rewrites the table and its indexes | Full copy, writes blocked |
+-| Add an index | Plain build blocks writes; `CONCURRENTLY` does not | In place, writes allowed |
++| Add an ordinary index | Blocks writes unless `CONCURRENTLY` | In place, writes allowed |
+ | Require a value (`NOT NULL`) | Scans every row | In place, but rebuilds the table |
+ 
++For the last MySQL cell, what we read does not say whether writes
++continue.
++
+ ### If code would break: expand, migrate, contract
+ 
+-Danilo Sato, on Fowler's site in 2014, called the pattern parallel change,
+-also known as expand and contract. The six steps follow Strong Migrations'
+-list; the example is ours.
++Danilo Sato, on Fowler's site in 2014, named the pattern parallel change,
++or expand and contract. The six steps follow Strong Migrations' list; the
++example is ours.
+ 
+ 1. Add `weight_g`, empty.
+ 2. Deploy code that writes both columns.
+@@ -102,82 +107,83 @@
+ 5. Deploy code that stops writing `weight_kg`.
+ 6. Later, drop `weight_kg`.
+ 
+-Step 1 expands, steps 2 to 5 migrate, step 6 contracts. Strong Migrations'
+-rules for step 3: batch it, throttle it, and keep it outside the
+-transaction that changed the schema.
+-
+-By our reasoning, each step up to 4 is undone by redeploying the previous
+-code, because `weight_kg` is still current. After step 5 it goes stale.
+-Step 6 destroys data. Jumana Bahrainwala, in a 2018 talk on PostgreSQL
+-schema changes, treats code that uses both columns as the rollback plan,
+-and says to drop the old one only well after you are sure.
++Step 1 expands, 2 to 5 migrate, 6 contracts. Strong Migrations'
++rules for step 3: batch it, throttle it (pause between batches), and keep
++it outside the transaction that changed the schema, or the table stays
++locked until the backfill ends. GitLab's reason for the first two: a long
++run of updates strains the database.
++
++By our reasoning, after any step up to 4 the previous code still works,
++because `weight_kg` is still current. After step 5 it goes stale: step 4's
++code still works, nothing older does unless you first copy `weight_g`
++back. Step 6 destroys data.
+ 
+ ### If every row is touched: work in the background
+ 
+-- **PostgreSQL 19.** Build an index with `CONCURRENTLY`. Add a rule as
+-  `NOT VALID`, which checks new writes only, then `VALIDATE` it in a second
+-  statement that does not block ordinary reads and writes. Once a
+-  validated check proves no value is missing, `SET NOT NULL` skips its
+-  scan. For a new type, copy in batches: steps 1 to 6.
+-- **MySQL 8.4.** A type change blocks writes for the whole copy. A
+-  **shadow-table tool**, such as GitHub's gh-ost, makes an empty table with
++- **PostgreSQL 19.** Build an index with `CONCURRENTLY`. Add a rule, such
++  as a check that a column is never empty, as `NOT VALID`, which checks
++  new writes only, then `VALIDATE` it in a second statement that does not
++  block ordinary reads and writes. Once a validated check proves no value
++  is missing, `SET NOT NULL` skips its scan. For a new type we read of no such
++  form, so copy in batches: steps 1 to 6 again.
++- **MySQL 8.4.** When the database's own copy would block writes, as
++  for a type change, a **shadow-table tool**, such as GitHub's gh-ost, makes an empty table with
+   the new shape, copies rows in small chunks while applying new changes,
+-  then swaps the names. The swap is the **cut-over**.
++  then swaps the names (the **cut-over**).
+ 
+ ### Otherwise: one statement
+ 
+-For example a new table, or a column that may be empty. GitLab's rule on
+-order: add them before deploying the code that uses them.
++GitLab's rule on order: add new tables and columns before deploying the
++code that uses them.
+ 
+ ### Always: a short lock timeout, and retries
+ 
+-A schema statement that cannot get its lock waits, and other requests
+-queue behind it. A **lock timeout** makes it
+-give up. In PostgreSQL 19 the setting is `lock_timeout`, off by default.
+-Set it on the session that runs schema statements, not for the whole
+-server, which the manual advises against. Retry after a pause.
++While a schema statement waits for its lock, other requests queue behind
++it. A **lock timeout** makes it give up; retry after a
++pause. PostgreSQL 19's setting is `lock_timeout`, off by default. Set it
++on the session that runs schema statements; the manual advises against a
++server-wide setting.
+ 
+ ### The decision in one picture
+ 
+-![Two questions and one rule. First: would the code running now break, as with a rename, a drop or a changed meaning? If yes, use expand, migrate, contract. If no: must the database read or rewrite every row? If no, one statement. If yes, do it in the background: build concurrently, validate separately, or copy rows in batches. Then, for every schema statement: a short lock timeout, and retries.](../assets/schema-changes/two-questions-one-rule.svg)
++![Two questions and one rule. First: would the code running now break, as with a rename, a drop or a changed meaning? If yes, use expand, migrate, contract: the six steps. If no: must the database read or rewrite every row? If no, one statement. If yes, do it in the background: build concurrently, validate separately, or copy rows in batches, which is the six steps again. Then, for every schema statement: a short lock timeout, and retries.](../assets/schema-changes/two-questions-one-rule.svg)
+ 
+-In words: if code would break, the six steps. Otherwise one statement if
+-only the description changes, a background form if every row is touched.
+-Always a lock timeout and retries.
++In words: a breaking change takes the six steps. Any other takes one
++statement, or a background form if every row is touched; failing
++that, the six steps again. Always a lock timeout and
++retries.
+ 
+ ## What it costs
+ 
+ - **Calendar time.** One statement becomes several deploys. Sadalage and
+-  Fowler say the period with both shapes can last months, or years where
+-  many applications share a database.
++  Fowler say the period with both shapes takes months in some organisations,
++  years in others.
+ - **Code that writes twice.** Stripe, a payments company, described in 2017
+   moving hundreds of millions of records to a new table this way. It calls
+-  changing every write path the hardest part: the logic ran to thousands of
++  changing every write path arguably hardest: the logic ran to thousands of
+   lines across services, changed a few hundred lines at a time at most.
+ - **Deploys that fail on purpose.** With a lock timeout, a schema statement
+-  sometimes gives up. GoCardless, another payments company, after the
+-  incident below: "It's better to abort a deploy than take your application
++  sometimes gives up. GoCardless, another payments company: "It's better to abort a deploy than take your application
+   down."
+ - **Tools cost time and disk.** Shlomi Noach, an author of gh-ost, wrote in
+-  2024 that shadow-table tools take longer than the database's own
++  2024 that such tools often take longer than the database's own
+   statement and need about as much extra disk as the table. gh-ost's
+   documentation rules out tables with triggers or foreign keys (rules
+   that a row points at an existing row).
+ 
+ ## Rough numbers
+ 
+-**Three sizes of cost.** MySQL's 8.4 manual prints example timings for one
+-table, on a machine it does not describe. Changing a default took 0.07
++**Three sizes of cost.** MySQL's 8.4 manual prints example timings, for a
++table and machine it does not describe. Changing a default took 0.07
+ seconds, adding an index 21.42 seconds, and changing a column's type
+-1 minute 35.54 seconds, copying 1,671,168 rows. Three classes of work,
+-not typical times.
++1 minute 35.54 seconds, copying 1,671,168 rows.
+ 
+-**Lock timeouts in use run from 50 milliseconds to 10 seconds.** Nikolay
++**Lock timeouts cited run from 50 milliseconds to 10 seconds.** Nikolay
+ Samokhvalov of Postgres.ai used 50 milliseconds in a 2021 article's
+-examples. GitLab's guide illustrates with 100 milliseconds, Bahrainwala's
+-company used 5 seconds in 2018, and Strong Migrations' example sets 10
+-seconds. No source we read measures which is best. GitLab's helper tries up
+-to 50 times, over at most about 40 minutes.
++examples. GitLab's guide illustrates with 100 milliseconds, Jumana Bahrainwala's
++talk advised 5 seconds in 2018, and Strong Migrations' example sets 10
++seconds. None measures which is best. GitLab's helper makes up
++to 50 tries, over at most 40 minutes.
+ 
+ **A backfill takes days.** GitLab estimates one as interval × rows ÷ batch
+ size. Suppose 100 million rows, in batches of 10,000, one every 2 minutes.
+@@ -191,64 +197,69 @@
+ 
+ ### A quick statement waits, and everything waits behind it
+ 
+-Suppose a long report is reading `parcels`. A schema statement asks for a
+-lock that conflicts with the report's, so it waits. Every later request
+-whose lock conflicts with the one the statement wants now waits behind it,
++Suppose a long report reads `parcels`. A schema statement's lock
++conflicts with the report's, so it waits. Every later request
++whose lock conflicts with the one the statement wants waits behind it,
+ including reads the report alone would have allowed. MySQL's 8.4 manual
+-states this queueing. For PostgreSQL our support is GitLab's guide and
+-Marco Slot of Citus Data.
++states this queueing. PostgreSQL's manual notes it in passing;
++GitLab and Marco Slot explain it.
+ 
+ ![Three requests for the parcels table, in order. A long report is running and holds a lock. A schema statement waits because its lock conflicts with the report's. Every later request waits behind the schema statement, even reads the report would allow. With a lock timeout the schema statement gives up and the requests behind it run.](../assets/schema-changes/lock-queue.svg)
+ 
+-GoCardless's account is undated; its page shows a last edit in June 2024,
+-and its footnotes discuss PostgreSQL 9.4. It re-created foreign keys on
+-two new, empty tables. That needed a lock on the busy tables they
+-pointed to, a long read was in the way, and the API stopped answering for
+-about 15 seconds. Run against a backup, the change took a few hundred
+-milliseconds. GoCardless says the statement took the strongest lock. The
+-PostgreSQL 19 manual gives a weaker one, which blocks writes to both
+-tables but not plain reads.
++GoCardless re-created foreign keys on new, empty tables. That needed a
++lock on the busy tables they pointed to, a long read was in the way, and
++the API stopped answering for about 15 seconds. On a backup the change took a few hundred milliseconds. Its account is undated, with
++footnotes on PostgreSQL 9.4.
++GoCardless says the statement took the strongest lock. The PostgreSQL 19
++manual gives a weaker one, which blocks writes to both tables but not
++plain reads: the fact for version 19. Our reading: the queue
++forms either way; the level decides whether plain reads pile up or only
++writes.
+ 
+ *Defence:* a lock timeout with retries, and short transactions.
+ 
+ ### A change expected to be quick copies the table
+ 
+ Pulumi, a software company, reports that on 6 October 2023 a reviewed
+-change to foreign keys did not meet the conditions for running in place. The database copied the table under a long lock. Blocked
+-writes used every connection in the pool, and 74.7% of requests failed
+-for 24 minutes.
++change to foreign keys did not meet the conditions for running in place,
++so the database copied the table under a long lock. Blocked writes used
++every connection in the pool, and 74.7% of requests failed for 24
++minutes.
+ 
+ *Defence:* Pulumi now requires each change to name its method and lock
+-level, so the statement fails where it would have fallen back to a copy.
++level. By our reading, the statement then fails instead of copying.
++MySQL 8.4's manual makes an unmet lock level an error; Pulumi names no
++product.
+ 
+ ### Old code still uses what you removed
+ 
+-We found no dated incident report of this; the example is our reasoning.
+-Drop `weight_kg` while one server still runs code that selects it, and
+-that server's queries fail. PostHog's engineering handbook adds that
+-rolling back then fails too, since the previous code expects the column.
+-
+-*Defence:* GitLab removes a column over three releases: tell the code to
+-ignore it, drop it, then remove the ignore rule.
++We found no dated incident; the example is ours. Drop `weight_kg` while a
++server still runs code that selects it, and its queries fail. PostHog's
++handbook adds that rolling back then fails too: the previous code expects
++the column.
++
++*Defence:* GitLab spreads the drop over three releases: tell the code to
++ignore the column, drop it, then remove the ignore rule. Ignore first
++because Rails, by GitLab and Strong Migrations, may name every column in
++its queries and cache the list at start-up.
+ 
+ ### The undo needs the same lock
+ 
+-Autumn, a billing start-up, reports that on 15 March 2026 about 10% of its
+-API requests failed for about 75 minutes. On PostgreSQL, it was
+-changing a key column's collation, its sorting rule, one table at a time
+-across four. After the second, the main query stopped using its indexes.
+-Reverting meant another `ALTER TABLE`, and with queries always active its
+-attempts ended in deadlocks. The team closed every application connection
+-to revert.
++Autumn, a billing start-up, reports that on 15 March 2026 about 10% of
++API requests failed for about 75 minutes. Changing a key column's
++collation, its sorting rule, table by table on PostgreSQL left the tables
++disagreeing, and the main query stopped using indexes.
++Reverting meant another `ALTER TABLE`; with queries always active,
++attempts deadlocked until the team closed every application connection.
+ 
+-*Defence:* Autumn's rule since is a new column, double writes and a
+-batched backfill: the six steps.
++*Defence:* Autumn now uses the six steps: new column, double writes,
++batched backfill.
+ 
+ ## Going deeper
+ 
+ **Why one version apart is enough.** Google's 2013 paper on F1, its
+ distributed SQL database, replaces each unsafe schema change with a chain
+-of small ones. A new element is first delete-only, then write-only, then
++of small ones. A new index is first delete-only, then write-only, then
+ backfilled, and only then readable. The paper shows the chain is safe "so
+ long as all servers are no more than one schema version behind". Our
+ mapping to application code: write before you read, read only after the
+@@ -256,29 +267,25 @@
+ drop.
+ 
+ **Who writes twice.** Stripe and Strong Migrations put the double write in
+-application code. GitLab's helpers and pgroll, a PostgreSQL tool from the
+-company Xata, use triggers, code the database runs on each write. We read
++application code. GitLab's helpers and pgroll, Xata's PostgreSQL tool,
++use triggers, code the database runs on each write. We read
+ no direct comparison.
+ 
+ **Drop the old column, or leave it?** GitLab drops it. PostHog's handbook
+-recommends removing it from the code only, since an unused column costs
+-almost nothing. Noach warns that when a drop is instant, nothing stands
++recommends removing it from the code only, since a column nobody reads is
++nearly free. Noach warns that when a drop is instant, nothing stands
+ between a mistake and the loss.
+ 
+ **Is MySQL's in-place method online?** The 8.4 manual presents it as
+ online and lists limits: it cannot be paused or throttled, rolling it back
+-can be costly, and replicas lag. Noach weighs the same facts more heavily:
+-replicas lag for about as long as the change took. With replicas, we would
+-follow Noach.
++can be costly, and replicas lag. Noach weighs them more heavily: replicas
++lag about as long as the change took. With replicas, we would follow him.
+ 
+ **The cut-over is still a risk.** GitHub reports that on 27 November 2021
+ a schema change on a large table reached its final rename, and a large
+ share of its read replicas deadlocked internally and crashed. Core
+ services were degraded for 2 hours 50 minutes.
+ 
+-**Check before moving reads.** Before step 4, Stripe ran both read paths in
+-production and compared the results.
+-
+ ## Check yourself
+ 
+ <details>
+@@ -287,16 +294,16 @@
+ If running code would break, add the new shape, move the code across over
+ several deploys, and remove the old shape last. If it would not, use one
+ statement when only the description changes and a background form when
+-every row is read or rewritten. Give every schema statement a short lock
+-timeout, and retry.
++every row is read or rewritten; failing that, the same steps. Give every
++schema statement a short lock timeout, and retry.
+ 
+ </details>
+ 
+ <details>
+ <summary>2. On PostgreSQL 19, courier_id in a 300-million-row table must become required. All running code sets it and no row lacks it. A colleague will run SET NOT NULL tonight. Your advice?</summary>
+ 
+-No code would break, but the statement scans every row under its lock. So
+-work in the background: add a not-null check as `NOT VALID`, `VALIDATE`
++No code would break, but the statement scans every row under its lock.
++Work in the background: add a not-null check as `NOT VALID`, `VALIDATE`
+ it, then run `SET NOT NULL`, which skips the scan. Lock timeout and
+ retries on each.
+ 
+@@ -306,8 +313,7 @@
+ <summary>3. Two days after dropping weight_kg, a bug forces a rollback to last week's code. Every parcel page fails. What went wrong?</summary>
+ 
+ Last week's code still uses `weight_kg`, which is gone, and a drop cannot
+-be undone. Step 6 came before the team was sure. Wait longer before
+-dropping.
++be undone. Step 6 came too soon: wait longer before dropping.
+ 
+ </details>
+ 
+@@ -317,16 +323,12 @@
+   at a real company, with the checks most guides skip.
+   [Read](https://stripe.com/blog/online-migrations)
+ - **GoCardless, "Zero-downtime Postgres migrations - the hard parts"**
+-  (about 5 minutes). The lock queue in one honest incident.
++  (about 5 minutes). The lock queue in one incident.
+   [Read](https://gocardless.com/blog/zero-downtime-postgres-migrations-the-hard-parts/)
+ - **Shlomi Noach, "The State of Online Schema Migrations in MySQL"** (about
+   10 minutes; we read the first part). Instant, in-place and shadow-table
+   changes compared.
+   [Read](https://planetscale.com/blog/state-of-online-schema-migrations-in-mysql)
+-- **Jumana Bahrainwala, "How to scale relational database migrations"**
+-  (length not stated). We read the transcript and did not watch it. Locks
+-  explained from nothing.
+-  [Watch](https://www.deconstructconf.com/2018/jumana-bahrainwala-how-to-scale-relational-database-migrations)
+ 
+ Reading times are our estimates.
+ 
+@@ -343,27 +345,27 @@
+ | PostgreSQL documentation, [Explicit Locking](https://www.postgresql.org/docs/current/explicit-locking.html), version 19 | partial read: the table-level lock modes and their conflicts | The strongest lock blocking plain reads; the weaker foreign-key lock blocking writes, not reads |
+ | PostgreSQL documentation, [CREATE INDEX](https://www.postgresql.org/docs/current/sql-createindex.html), version 19 | partial read: the notes on building indexes concurrently | A plain build blocking writes; a concurrent build not blocking them |
+ | PostgreSQL documentation, [Client Connection Defaults](https://www.postgresql.org/docs/current/runtime-config-client.html), version 19 | partial read: the entries for the four timeouts | `lock_timeout`, its default, and the advice against setting it in the server's configuration file |
+-| PostgreSQL 11 [release notes](https://www.postgresql.org/docs/release/11.0/), 2018 | partial read: the two lines on column defaults | A constant default without a rewrite since version 11 |
+-| MySQL 8.4 Reference Manual, [Online DDL Operations](https://dev.mysql.com/doc/refman/8.4/en/innodb-online-ddl-operations.html) | partial read: the summary tables for index and column operations and four usage notes | The MySQL column of the table |
+-| MySQL 8.4 Reference Manual, [Online DDL Performance and Concurrency](https://dev.mysql.com/doc/refman/8.4/en/innodb-online-ddl-performance.html) | full text read | The three example timings; a waiting schema statement blocking later transactions |
++| PostgreSQL documentation, [System Information Functions](https://www.postgresql.org/docs/current/functions-info.html), version 19 | partial read by the fact checker in round 1: the `pg_blocking_pids` entry only | A waiting lock request blocking later ones |
++| MySQL 8.4 Reference Manual, [Online DDL Operations](https://dev.mysql.com/doc/refman/8.4/en/innodb-online-ddl-operations.html) | partial read: the summary tables for index and column operations and four usage notes | The MySQL column of the table; the instant and in-place methods |
++| MySQL 8.4 Reference Manual, [Online DDL Performance and Concurrency](https://dev.mysql.com/doc/refman/8.4/en/innodb-online-ddl-performance.html) | full text read | The three example timings; a waiting schema statement blocking later transactions; a lock level that cannot be met being an error |
+ | MySQL 8.4 Reference Manual, [Online DDL Limitations](https://dev.mysql.com/doc/refman/8.4/en/innodb-online-ddl-limitations.html) | full text read | No pausing or throttling, costly rollback, replica lag |
+-| Jacqueline Xu, Stripe, [Online migrations at scale](https://stripe.com/blog/online-migrations), 2017 | full text read; figures not seen | Hundreds of millions of records; write paths as the hardest part; a few hundred lines at a time; comparing both read paths |
++| Jacqueline Xu, Stripe, [Online migrations at scale](https://stripe.com/blog/online-migrations), 2017 | full text read; figures not seen | Hundreds of millions of records; write paths as arguably the hardest part; a few hundred lines at a time |
+ | Danilo Sato, [Parallel Change](https://martinfowler.com/bliki/ParallelChange.html), 2014 | partial read: from the start through the list of uses | The pattern's two names and three phases |
+ | Pramod Sadalage and Martin Fowler, [Evolutionary Database Design](https://martinfowler.com/articles/evodb.html), 2016 rewrite of a 2003 article | partial read: destructive changes, the transition phase, multiple versions | Compatibility with every live release; which changes old code does not notice; months or years |
+-| GitLab development docs, [Avoiding downtime in migrations](https://docs.gitlab.com/development/database/avoiding_downtime_in_migrations/), as served December 2026 | partial read: dropping and renaming columns, constraints, the opening of type changes, data migrations | Renames; a column removed over three releases; triggers for double writes |
+-| GitLab development docs, [Migration style guide](https://docs.gitlab.com/development/migration_style_guide/), as served December 2026 | partial read: the kinds of migration, the timing table, the lock retry section | Adding before the code and cleaning up after; 50 tries over about 40 minutes; the 100 millisecond example; the PostgreSQL lock queue |
+-| GitLab development docs, [Batched background migrations](https://docs.gitlab.com/development/database/batched_background_migrations/), as served December 2026 | partial read: when to use, throttling, the time estimate | The estimate formula for a backfill's duration |
++| GitLab development docs, [Avoiding downtime in migrations](https://docs.gitlab.com/development/database/avoiding_downtime_in_migrations/), as served December 2026 | partial read: dropping and renaming columns, constraints, the opening of type changes, data migrations | Renames; a required rule added once deployed code supplies the value; a column removed over three releases, and why Rails must ignore it first; the strain of a long run of updates; triggers for double writes |
++| GitLab development docs, [Migration style guide](https://docs.gitlab.com/development/migration_style_guide/), as served December 2026 | partial read: the kinds of migration, the timing table, the lock retry section | Adding tables and columns before the code; 50 tries over about 40 minutes; the 100 millisecond example; the PostgreSQL lock queue |
++| GitLab development docs, [Batched background migrations](https://docs.gitlab.com/development/database/batched_background_migrations/), as served December 2026 | partial read: when to use, throttling, the time estimate | The estimate formula for a backfill's duration; spreading a large copy over time |
+ | Shlomi Noach, GitHub, [gh-ost: GitHub's online schema migration tool for MySQL](https://github.blog/news-insights/company-news/gh-ost-github-s-online-migration-tool-for-mysql/), 2016 | full text read; figures not seen | How a shadow-table tool works |
+ | gh-ost documentation, [requirements and limitations](https://github.com/github/gh-ost/blob/master/doc/requirements-and-limitations.md) | full text read | No foreign keys or triggers on the table |
+ | Shlomi Noach, PlanetScale, [The State of Online Schema Migrations in MySQL](https://planetscale.com/blog/state-of-online-schema-migrations-in-mysql), 2024 | partial read: from the start through the first half of the section on external tools | The costs of shadow-table tools; his reading of in-place changes; the instant drop |
+-| Andrew Kane, [Strong Migrations README](https://github.com/ankane/strong_migrations), as served December 2026 | partial read: how it works, the checks for types, renames, removals and backfills, the timeout sections | The six steps, given there for a type change or a rename; renames; the three backfill rules; the 10 second example |
++| Andrew Kane, [Strong Migrations README](https://github.com/ankane/strong_migrations), as served December 2026 | partial read: how it works, the checks for types, renames, removals and backfills, the timeout sections | The six steps, given there for a type change or a rename; renames; the three backfill rules, the pause between batches and the lock kept through a backfill in the schema's transaction; Rails and a removed column; the 10 second example |
+ | Marco Slot, Citus Data, [PostgreSQL rocks, except when it blocks](https://www.citusdata.com/blog/2018/02/15/when-postgresql-blocks/), 2018 | partial read: through the table-lock section and the paragraph on lock queues | The PostgreSQL lock queue |
+ | Nikolay Samokhvalov, Postgres.ai, [lock_timeout and retries](https://postgres.ai/blog/20210923-zero-downtime-postgres-schema-migrations-lock-timeout-and-retries), 2021 | partial read: only passages found by searching for the timeout and retry terms | The 50 millisecond example |
+ | Andrew Farries, Xata, [Schema changes and the power of expand-contract with pgroll](https://xata.io/blog/pgroll-expand-contract), 2024 | full text read. A vendor writing about its own tool | Triggers for double writes in pgroll |
+ | PostHog handbook, [Safe Django Migrations](https://posthog.com/handbook/engineering/safe-django-migrations.md), as served December 2026 | partial read: the rule of thumb, altering busy tables, dropping tables, the first half of dropping columns | A rollback failing after a drop; leaving the column |
+-| Rae, Rollins, Shute, Sodhi and Vingralek, Google, [Online, Asynchronous Schema Change in F1](https://research.google/pubs/online-asynchronous-schema-change-in-f1/), VLDB 2013 | partial read: abstract, section 1, the intermediate states, the first parts of section 4. Proofs and evaluation not read | The chain of intermediate states and the one-version condition |
+-| Jumana Bahrainwala, [How to scale relational database migrations](https://www.deconstructconf.com/2018/jumana-bahrainwala-how-to-scale-relational-database-migrations), Deconstruct 2018 | transcript read: the conference's transcript, whole. Slides not seen, not watched | Both columns as the rollback plan; dropping late; the 5 second timeout |
+-| Chris Sinjakli, GoCardless, [Zero-downtime Postgres migrations - the hard parts](https://gocardless.com/blog/zero-downtime-postgres-migrations-the-hard-parts/), original date not on the page | full text read | The 15 second incident, its mechanism and its lock level as GoCardless gives it; the quotation; a lock timeout and short transactions as the defence |
++| Rae, Rollins, Shute, Sodhi and Vingralek, Google, [Online, Asynchronous Schema Change in F1](https://research.google/pubs/online-asynchronous-schema-change-in-f1/), VLDB 2013. Copy read: [the PDF on Google's own file host](https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/41376.pdf); the linked page carries the abstract | partial read: abstract, section 1, the intermediate states, the first parts of section 4. Proofs and evaluation not read | The chain of intermediate states and the one-version condition |
++| Jumana Bahrainwala, [How to scale relational database migrations](https://www.deconstructconf.com/2018/jumana-bahrainwala-how-to-scale-relational-database-migrations), Deconstruct 2018 | transcript read: the conference's transcript, whole. Slides not seen, not watched | The 5 second timeout; the six-step route for a type change |
++| Chris Sinjakli, GoCardless, [Zero-downtime Postgres migrations - the hard parts](https://gocardless.com/blog/zero-downtime-postgres-migrations-the-hard-parts/), original date not on the page, which shows a last edit in June 2024 | full text read | The 15 second incident, its mechanism and its lock level as GoCardless gives it; the quotation; a lock timeout and short transactions as the defence |
+ | Casey Huang, Pulumi, [Details of the Pulumi Outage on October 6, 2023](https://www.pulumi.com/blog/post-mortem-2023-10-06/), 2023 | full text read; graph not seen | The 24 minute incident and the rule adopted after it |
+ | Scott Sanders, GitHub, [Availability Report: November 2021](https://github.blog/news-insights/company-news/github-availability-report-november-2021/), 2021 | full text read | Replicas crashing at the final rename; 2 hours 50 minutes |
+ | Ayush, Autumn, [Post mortem: database outage](https://useautumn.com/blog/post-mortem-database-outage-caused-by-collation-migration-locking-conflict), 2026 | full text read. A short post written the same day | The collation incident, the failed revert and the rule adopted after it. The 75 minutes is our subtraction from its timeline, about 15:00 to 16:15 UTC |
+@@ -373,13 +375,25 @@
+ - The two sorting questions, their order, the rule that a lock timeout
+   applies to every schema statement, and the decision picture. Sadalage and
+   Fowler supply the idea behind the first question.
++- That a column made required breaks only code that leaves the value
++  empty, and is a question 2 change once deployed code supplies it. That
++  the two branches meet at the six steps where we read of no background
++  form.
++- The opening explanation that a table lock exists so that nobody sees a
++  half-changed table.
+ - That the time under the lock grows with the rows, which we infer from the
+   PostgreSQL manual's three kinds of work.
+ - The terms "schema statement", "shape" and "work in the background".
+ - The parcel tracker example, the `weight_kg` and `weight_g` columns, the
+   long report in the lock queue, and all three self-check scenarios.
+-- Which phase each of the six steps belongs to, which steps a redeploy
+-  undoes, and that the old column goes stale after step 5.
++- Which phase each of the six steps belongs to, after which steps the
++  previous code still works, that the old column goes stale after step 5,
++  and what can still be undone then.
++- Reading GoCardless's incident against the PostgreSQL 19 manual: that the
++  queue forms at either lock level and the level decides what piles up.
++- That Pulumi's rule makes a statement fail instead of copying. Pulumi's
++  post does not say so; the MySQL 8.4 manual says it of a lock level that
++  cannot be met.
+ - Timing a statement on a copy of the real table.
+ - The range of lock timeouts read across four sources, and the backfill
+   arithmetic. The batch size of 10,000
+@@ -394,12 +408,14 @@
+   follow Noach when there are replicas.
+ 
+ **Left out because we could not verify it:** the guide from Braintree that
+-two of our sources call the standard reference, a post from Gusto on
++two of our sources point readers to, a post from Gusto on
+ removing columns, and two books on the subject (hosts refused our request,
+ or the books were not opened). Any dated incident of a column dropped while
+ old code still read it, and any measured account of a backfill overloading
+ a database: we found neither. Which database Pulumi runs, which PostgreSQL
+-version GoCardless ran, and when the foreign-key lock level changed. A
++version GoCardless ran, and when the foreign-key lock level changed.
++Whether writes continue while MySQL 8.4 rebuilds a table in place to
++require a value. A
+ GitLab estimate for a table of several billion rows, seen without its
+ context. Shadow-table tools for PostgreSQL, on which we read no source.
+ The research notes and review reports for this page are kept in the
+diff -ru reviews/schema-changes/before-r1/two-questions-one-rule.svg reviews/schema-changes/after-r1/two-questions-one-rule.svg
+--- reviews/schema-changes/before-r1/two-questions-one-rule.svg
++++ reviews/schema-changes/after-r1/two-questions-one-rule.svg
+@@ -1,6 +1,6 @@
+ <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 478" role="img" aria-labelledby="t d">
+   <title id="t">Two questions about a schema change, and one rule for every statement</title>
+-  <desc id="d">Ask two questions. If the code running now would break, as with a rename, a drop or a changed meaning, use expand, migrate, contract. If not, and the database does not have to read or rewrite every row, one statement is enough. If it must read or rewrite every row, do the work in the background: build concurrently, validate separately, or copy rows in batches. Whatever the answer, every schema statement runs with a short lock timeout and is retried.</desc>
++  <desc id="d">Ask two questions. If the code running now would break, as with a rename, a drop or a changed meaning, use expand, migrate, contract. If not, and the database does not have to read or rewrite every row, one statement is enough. If it must read or rewrite every row, do the work in the background: build concurrently, validate separately, or copy rows in batches, which is the six steps of expand, migrate, contract again. Whatever the answer, every schema statement runs with a short lock timeout and is retried.</desc>
+   <style>
+     text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+     .h { font-size: 15px; font-weight: 700; }
+@@ -69,7 +69,7 @@
+   <rect class="go" x="6" y="263" width="348" height="84" rx="8"/>
+   <text class="b" x="18" y="288">Do it in the background</text>
+   <text x="18" y="310">Build concurrently, validate separately,</text>
+-  <text x="18" y="329">or copy rows in batches.</text>
++  <text x="18" y="329">or copy rows in batches: the six steps.</text>
+ 
+   <!-- the rule that applies to every outcome -->
+   <line class="rule" x1="6" y1="368" x2="354" y2="368"/>

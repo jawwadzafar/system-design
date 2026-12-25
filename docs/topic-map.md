@@ -33,7 +33,7 @@ positions; three of them ended up early in the path, six later.
 ## The path
 
 <!-- progress:start -->
-31 of 72 pages published.
+32 of 72 pages published.
 
 ### Foundations: how to approach a design
 
@@ -80,7 +80,7 @@ The choices you make with those parts: storing data, scaling it, keeping it corr
 | 23 | One database or one per service? `shared-or-separate-database` (published) | decision |
 | 24 | What makes a good identifier? `choose-ids` (published) | decision |
 | 25 | Where do large files go? `blob-storage` (published) | decision |
-| 26 | How do you change a schema without downtime? `schema-changes` | decision |
+| 26 | How do you change a schema without downtime? `schema-changes` (published) | decision |
 | 27 | Should you add a cache? `add-a-cache` (published) | decision |
 | 28 | Should you add read replicas? `read-replicas` (published) | decision |
 | 29 | Bigger machine or more machines? `scale-up-or-out` | decision |
