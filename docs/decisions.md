@@ -57,6 +57,8 @@ changed. Later choices are appended at the bottom, dated.
 | 2026-12-24 | The standards are tests: `scripts/check-content.py` | Anatomy, budgets, gates, ledger labels, links and images are checked on every push, so quality does not rest on memory |
 | 2026-12-24 | Pages link only to pages whose file exists | The site must be complete at every commit; a link to an unwritten page would be broken |
 | 2026-12-24 | The deploy workflow has only a manual trigger with a typed confirmation | Release is a single step that only the owner takes |
+| 2026-12-25 | Released: the repository is public, renamed `system-design`, and the deploy workflow runs on every push to `main` (replaces the manual trigger) | The owner approved publishing. Every commit is treated as published; the leak scan and content checks gate each deploy |
+| 2026-12-25 | The site's title is "Loadbearing: System Design" | The name alone does not say what the handbook is about; the repository and the address now say "system design" too |
 | 2026-12-24 | Area ids live in `content/topic-map.json`, which the site and the checks read | One machine-readable map; `docs/topic-map.md` stays the readable plan |
 | 2026-12-24 | An official inquiry or audit counts as a source for an incident, if named as such | Raised by the fact checker on `requirements-first` (a government auditor's report on a government system). Such reports are primary, public and accountable; press reports still do not count |
 

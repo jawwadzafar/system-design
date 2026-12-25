@@ -1,7 +1,8 @@
 # Leak protection
 
-The repository is private now and is meant to be public later. Everything
-committed, including every past commit, must be safe to publish. This page is
+The repository is public (since 2026-12-25) and every push to `main` deploys
+the site. Everything committed is published the moment it is pushed, so it
+must be safe to publish before it is committed. This page is
 the rule book; [release-checklist.md](release-checklist.md) is the gate.
 
 ## What must never enter the repository

@@ -11,8 +11,9 @@ How the site is built. **The site exists**, in `site/`, since 2026-12-24. See
 3. **Content outlives the tooling.** Pages are plain Markdown with YAML front
    matter, so the site generator can be replaced without touching content.
 4. **Free to host, nothing to operate.** A static site with no backend.
-5. **Private until released.** No deployment and no public preview before the
-   owner approves. See [leak-protection.md](leak-protection.md).
+5. **Every push is a release.** Private until the owner released it on
+   2026-12-25; since then each push to `main` deploys the site, after the
+   leak scan and content checks pass. See [leak-protection.md](leak-protection.md).
 
 ## Mobile-first requirements
 
@@ -167,7 +168,7 @@ python3 ../scripts/check-content.py [slug]   # the standards as tests
 | Offline | A small service worker: visited pages and the page list |
 | Read marks | Kept on the device in local storage; no account |
 | Checks | `scripts/check-content.py` and `scripts/check-site-links.py`, run in CI (`.github/workflows/site.yml`) |
-| Deploy | `.github/workflows/deploy.yml`, manual only, never run. Release is the owner's step |
+| Deploy | `.github/workflows/deploy.yml` runs on every push to `main` (since 2026-12-25): full-history leak scan and content checks, then GitHub Pages |
 
 Differences from the plan, and why:
 

@@ -7,6 +7,12 @@ Name, voice, colour, type and logo. The tokens live in
 
 **Loadbearing.** One word, capital L only. Never "LoadBearing" or "Load Bearing".
 
+**Title:** Loadbearing: System Design. This is the full title, used in the
+browser tab, the README heading and anywhere the name stands alone and must
+say what the handbook is about. The repository is `system-design` and the
+site is at https://jawwadzafar.github.io/system-design/. In running text the
+short name "Loadbearing" is enough.
+
 **Tagline:** The decisions that hold a system up.
 
 **One-line description:** System design judgment for engineers short on time.

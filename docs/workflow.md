@@ -37,7 +37,7 @@ flowchart TD
     H --> E
     H --> F
     G -- "yes" --> I["Published<br/>in the repository"]
-    I --> J["Release check<br/>then the owner releases"]
+    I --> J["Push to main<br/>checks run, the site deploys"]
 ```
 
 ### 1. Pick
@@ -126,15 +126,19 @@ On 2026-12-24 the owner removed the per-page approval step: review is done by
 agents. When both reviews pass on the final text, the orchestrator sets
 `fact_check: pass`, `comprehension: pass` and `status: published`, runs
 `python3 scripts/check-content.py`, builds the site, and commits and pushes
-that one page. "Published" means shown by the site build. The site itself is
-not public until the owner releases it.
+that one page. "Published" means shown by the site build. Since 2026-12-25
+the repository is public and the push deploys the site, so only finished,
+checked work is pushed, and the orchestrator confirms the deploy run succeeded.
 
 ### 8. Release
 
-The release checker runs the checklist in
-[release-checklist.md](release-checklist.md), including the leak scan over the
-full git history. Publication and any change of repository visibility are done
-by the owner, never by an agent.
+The owner released the site on 2026-12-25: the repository is public and
+`.github/workflows/deploy.yml` deploys on every push to `main`, after
+repeating the full-history leak scan and the content checks. The hooks are
+never skipped. The checklist in [release-checklist.md](release-checklist.md)
+still describes what every push must satisfy, and the release checker can run
+it at any time. Repository settings and visibility are changed only by the
+owner, never by an agent.
 
 ## How the pipeline is run
 

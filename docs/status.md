@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-24. **The handbook is now one ordered path.** The owner
+Last updated: 2026-12-25. **The handbook is now one ordered path.** The owner
 changed direction on 2026-12-24 ([decisions.md](decisions.md), "Change of
 direction"): the reader is an experienced engineer learning system design
 from the foundation to the end, the pages form one path of 72 steps in five
@@ -76,14 +76,15 @@ marks a page published after checking that both reports open with PASS.
   wide in light and dark. See [build-plan.md](build-plan.md), "What was built".
 - **Checks**: `scripts/check-content.py` (standards as tests) and
   `scripts/check-site-links.py`, both in CI with the site build.
-- **Release path**: `.github/workflows/deploy.yml`, manual trigger only, never
-  run. [release-checklist.md](release-checklist.md) section 5 is the owner's
-  single step.
+- **Released 2026-12-25.** The owner approved publishing: the repository is
+  public as `jawwadzafar/system-design`, titled "Loadbearing: System Design",
+  and `.github/workflows/deploy.yml` deploys every push to `main` to
+  https://jawwadzafar.github.io/system-design/ after the leak scan and
+  content checks. After each push, check the run with `gh run list`.
 
 ## Blocked or waiting on the owner
 
-Nothing blocks the writing. For release, only the owner's actions in
-[release-checklist.md](release-checklist.md) section 5.
+Nothing blocks the writing, and nothing waits on the owner.
 
 ## Known limits and honest notes
 
@@ -91,8 +92,9 @@ Nothing blocks the writing. For release, only the owner's actions in
   pages say so.
 - **Paid books are not read**, bought or pirated. They appear at `model
   memory` at most and support no claim.
-- **The repository is private and nothing is deployed.** The deploy workflow
-  has never run.
+- **Every push is published.** Push only finished, checked work; never skip
+  the hooks. Research notes and review reports are public too: no long
+  quotations and nothing private in them.
 - **One research agent per page** runs both research skills.
 - **Steps written before the path existed** (2, 4, 21, 27, 28, 32, 33, 38, 48)
   were written for a reader with only the basics and to stand alone. They
@@ -115,4 +117,5 @@ Nothing blocks the writing. For release, only the owner's actions in
 | 2026-12-24 | Visual standard: decision flows and loops are hand-written SVG |
 | 2026-12-24 | Sources: a tool's digest of a page counts as `secondary summary` |
 | 2026-12-24 | Workflow: a confirming round follows a pass with wording fixes |
+| 2026-12-25 | Released: public repository, deploy on every push; docs updated to match; title "Loadbearing: System Design" |
 | 2026-12-24 | Owner gate removed; status `approved` retired; pipeline for wave 1 on; drill anatomy; link rule; `check-content.py` |
