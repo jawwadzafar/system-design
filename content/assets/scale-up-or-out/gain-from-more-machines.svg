@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 386" role="img" aria-labelledby="t d">
+  <title id="t">Work done by a group of machines, as a multiple of one machine</title>
+  <desc id="d">A line chart drawn from two formulas with our own illustrative values, not measurements. If a tenth of the work cannot be divided, 50 machines do 8.5 times the work of one, and the curve never passes 10 times. Add a cost of 0.4% for each pair of machines and the curve peaks at 4.6 times with 15 machines, then falls to 3.2 times with 50. More machines give less than proportional gain, and past a point they give less in total.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .title { font-size: 15px; font-weight: 700; fill: #1B1F23; }
+    .value { font-size: 13.5px; font-weight: 700; fill: #1B1F23; }
+    .label { font-size: 13px; fill: #1B1F23; }
+    .note { font-size: 13px; fill: #5B6268; }
+    .grid { stroke: #DAD5CB; stroke-width: 1; }
+    .ref { fill: none; stroke: #5B6268; stroke-width: 1; stroke-dasharray: 5 4; }
+    .c1 { fill: none; stroke: #1F6FB2; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .c2 { fill: none; stroke: #C8501E; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .d1 { fill: #1F6FB2; }
+    .d2 { fill: #C8501E; }
+    @media (prefers-color-scheme: dark) {
+      .title, .value, .label { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .grid { stroke: #343A40; }
+      .ref { stroke: #A3A8AD; }
+      .c1 { stroke: #4C97DB; }
+      .c2 { stroke: #E8793F; }
+      .d1 { fill: #4C97DB; }
+      .d2 { fill: #E8793F; }
+    }
+  </style>
+
+  <!-- title -->
+  <text class="title" x="8" y="22">Work done, as a multiple of</text>
+  <text class="title" x="8" y="42">one machine's</text>
+
+  <!-- gridlines: y = 266 - 20 x multiple -->
+  <line class="grid" x1="44" y1="106" x2="344" y2="106"/>
+  <line class="grid" x1="44" y1="146" x2="344" y2="146"/>
+  <line class="grid" x1="44" y1="186" x2="344" y2="186"/>
+  <line class="grid" x1="44" y1="226" x2="344" y2="226"/>
+  <line class="grid" x1="44" y1="266" x2="344" y2="266"/>
+  <text class="note" x="38" y="71" text-anchor="end">10×</text>
+  <text class="note" x="38" y="111" text-anchor="end">8×</text>
+  <text class="note" x="38" y="151" text-anchor="end">6×</text>
+  <text class="note" x="38" y="191" text-anchor="end">4×</text>
+  <text class="note" x="38" y="231" text-anchor="end">2×</text>
+  <text class="note" x="38" y="271" text-anchor="end">0</text>
+
+  <!-- x axis: x = 44 + 6 x machines -->
+  <text class="note" x="50" y="286" text-anchor="middle">1</text>
+  <text class="note" x="104" y="286" text-anchor="middle">10</text>
+  <text class="note" x="164" y="286" text-anchor="middle">20</text>
+  <text class="note" x="224" y="286" text-anchor="middle">30</text>
+  <text class="note" x="284" y="286" text-anchor="middle">40</text>
+  <text class="note" x="344" y="286" text-anchor="middle">50</text>
+  <text class="note" x="194" y="306" text-anchor="middle">Number of machines</text>
+
+  <!-- reference: the limit of curve 1, 1 / 0.1 = 10 -->
+  <path class="ref" d="M44 66H344"/>
+  <text class="note" x="50" y="60">the first curve never passes 10×</text>
+
+  <!-- curve 1: n / (1 + 0.1 (n - 1)) -->
+  <path class="c1" d="M50.0 246.0 L56.0 229.6 L62.0 216.0 L68.0 204.5 L74.0 194.6 L80.0 186.0 L86.0 178.5 L92.0 171.9 L104.0 160.7 L116.0 151.7 L128.0 144.3 L134.0 141.0 L140.0 138.0 L152.0 132.7 L164.0 128.1 L176.0 124.1 L188.0 120.5 L206.0 116.0 L224.0 112.2 L242.0 108.9 L260.0 106.0 L278.0 103.5 L296.0 101.3 L314.0 99.3 L332.0 97.6 L344.0 96.5"/>
+  <circle class="d1" cx="344" cy="96.5" r="4.5"/>
+  <text class="value" x="340" y="86" text-anchor="end">8.5× at 50</text>
+
+  <!-- curve 2: n / (1 + 0.1 (n - 1) + 0.004 n (n - 1)) -->
+  <path class="c2" d="M50.0 246.0 L56.0 229.9 L62.0 217.0 L68.0 206.7 L74.0 198.4 L80.0 191.9 L86.0 186.8 L92.0 182.8 L104.0 177.5 L116.0 174.7 L128.0 173.5 L134.0 173.4 L140.0 173.5 L152.0 174.3 L164.0 175.5 L176.0 177.1 L188.0 178.9 L206.0 181.7 L224.0 184.7 L242.0 187.7 L260.0 190.5 L278.0 193.3 L296.0 195.9 L314.0 198.4 L332.0 200.8 L344.0 202.3"/>
+  <circle class="d2" cx="134" cy="173.4" r="4.5"/>
+  <text class="value" x="122" y="203">4.6× at 15</text>
+  <circle class="d2" cx="344" cy="202.3" r="4.5"/>
+  <text class="value" x="340" y="222" text-anchor="end">3.2× at 50</text>
+
+  <!-- key -->
+  <path class="c1" d="M8 326H32"/>
+  <text class="label" x="40" y="330">a tenth of the work cannot be divided</text>
+  <path class="c2" d="M8 346H32"/>
+  <text class="label" x="40" y="350">and each pair of machines costs 0.4%</text>
+
+  <!-- how it was worked out -->
+  <text class="note" x="8" y="376">Our illustrative values. Not measured.</text>
+</svg>

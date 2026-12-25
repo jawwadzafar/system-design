@@ -22,7 +22,7 @@ Each finished page is its own commit. Pages written before the path existed
 sit at their new step numbers; the gaps before them are the next work.
 
 <!-- progress:start -->
-32 of 72 pages published.
+33 of 72 pages published.
 
 | # | Page | State |
 |---|---|---|
@@ -54,8 +54,8 @@ sit at their new step numbers; the gaps before them are the next work.
 | 26 | schema-changes | **published** |
 | 27 | add-a-cache | **published** |
 | 28 | read-replicas | **published** |
-| 29 | scale-up-or-out | written, in review (round 1) |
-| 30 | shard-a-database | researched, not written |
+| 29 | scale-up-or-out | **published** |
+| 30 | shard-a-database | written, awaiting review |
 | 32 | how-consistent | **published** |
 | 33 | idempotency | **published** |
 | 38 | sync-or-async | **published** |

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 250" role="img" aria-labelledby="t d">
+  <title id="t">Scaling up and scaling out</title>
+  <desc id="d">Two ways to add capacity. Scaling up replaces one machine with one bigger machine that does all the work: the code stays the same, but sizes run out. Scaling out puts a load balancer in front of several machines of the same size: there is no fixed top, but the work must divide.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .new { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 2.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .rule { stroke: #DAD5CB; stroke-width: 1; }
+    .head { fill: #1B1F23; }
+    .b { font-weight: 700; }
+    .h { font-size: 15px; font-weight: 700; }
+    .note { font-size: 13px; fill: #5B6268; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .new { fill: #1C2024; stroke: #5AA5E6; }
+      .line { stroke: #ECE9E3; }
+      .rule { stroke: #343A40; }
+      .head { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- divider between the two moves -->
+  <line class="rule" x1="180" y1="6" x2="180" y2="244"/>
+
+  <!-- left: scaling up -->
+  <text class="h" x="86" y="22" text-anchor="middle">Scaling up</text>
+  <rect class="box" x="46" y="36" width="80" height="36" rx="8"/>
+  <text x="86" y="59" text-anchor="middle">Machine</text>
+  <path class="line" d="M86 72V102" marker-end="url(#a)"/>
+  <text class="note" x="94" y="92">replaced by</text>
+  <rect class="new" x="8" y="105" width="156" height="82" rx="8"/>
+  <text class="b" x="86" y="141" text-anchor="middle">A bigger machine</text>
+  <text x="86" y="161" text-anchor="middle">does all the work</text>
+  <text class="note" x="86" y="214" text-anchor="middle">Same code.</text>
+  <text class="note" x="86" y="232" text-anchor="middle">Sizes run out.</text>
+
+  <!-- right: scaling out -->
+  <text class="h" x="274" y="22" text-anchor="middle">Scaling out</text>
+  <rect class="box" x="196" y="36" width="156" height="36" rx="8"/>
+  <text x="274" y="59" text-anchor="middle">Load balancer</text>
+  <path class="line" d="M219 72V102" marker-end="url(#a)"/>
+  <path class="line" d="M274 72V102" marker-end="url(#a)"/>
+  <path class="line" d="M329 72V102" marker-end="url(#a)"/>
+  <rect class="new" x="196" y="105" width="46" height="36" rx="8"/>
+  <rect class="new" x="251" y="105" width="46" height="36" rx="8"/>
+  <rect class="new" x="306" y="105" width="46" height="36" rx="8"/>
+  <text class="b" x="219" y="128" text-anchor="middle">A</text>
+  <text class="b" x="274" y="128" text-anchor="middle">B</text>
+  <text class="b" x="329" y="128" text-anchor="middle">C</text>
+  <text x="274" y="165" text-anchor="middle">Machines of the</text>
+  <text x="274" y="184" text-anchor="middle">same size</text>
+  <text class="note" x="274" y="214" text-anchor="middle">No fixed top.</text>
+  <text class="note" x="274" y="232" text-anchor="middle">Work must divide.</text>
+</svg>
