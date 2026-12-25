@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 622" role="img" aria-labelledby="t d">
+  <title id="t">Four steps of a booking, their undos, and the saved record</title>
+  <desc id="d">A booking runs as four steps, and each start, finish, refusal and undo is written to a saved record. Step 1 saves the booking as pending. Step 2 asks the van service to put the stop on a route, and here it refuses because no van is free. The refusal starts the undo of step 1, which cancels the booking. After a crash the program reads the record and carries on from its last line. Charging the card and the confirmation e-mail are not reached; the e-mail cannot be undone, so it comes after every step that can refuse.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .h { font-size: 15px; font-weight: 700; }
+    .m { fill: #5B6268; }
+    .q { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .stop { fill: none; stroke: #5B6268; stroke-width: 1.5; }
+    .go { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .care { fill: none; stroke: #9A5B00; stroke-width: 2.5; stroke-dasharray: 6 4; }
+    .okbox { fill: none; stroke: #2E7D4F; stroke-width: 2.5; }
+    .notice { fill: none; stroke: #B5411A; stroke-width: 2.5; }
+    .fail { fill: none; stroke: #C01F45; stroke-width: 2.5; stroke-dasharray: 6 4; }
+    .cross { fill: none; stroke: #C01F45; stroke-width: 2.5; }
+    .tick { fill: none; stroke: #2E7D4F; stroke-width: 2.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .b { font-weight: 700; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .m { fill: #A3A8AD; }
+      .q { fill: #1C2024; stroke: #ECE9E3; }
+      .stop { stroke: #A3A8AD; }
+      .go { stroke: #5AA5E6; }
+      .care { stroke: #E0A030; }
+      .okbox, .tick { stroke: #5BBF86; }
+      .notice { stroke: #F0834F; }
+      .fail, .cross { stroke: #F0668A; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <text class="h" x="6" y="20">The van service refuses at step 2</text>
+
+  <!-- the saved record: the one thing to notice -->
+  <rect class="notice" x="210" y="32" width="144" height="344" rx="8"/>
+  <text class="b" x="222" y="55">Saved record</text>
+  <text x="222" y="80">start step 1</text>
+  <text x="222" y="99">step 1 done</text>
+  <text x="222" y="187">start step 2</text>
+  <text x="222" y="206">step 2 refused</text>
+  <text x="222" y="315">start undo 1</text>
+  <text x="222" y="334">undo 1 done</text>
+  <text x="222" y="359">end: undone</text>
+
+  <!-- step 1 -->
+  <rect class="q" x="6" y="32" width="194" height="100" rx="8"/>
+  <text class="b" x="18" y="55">1. Save the booking</text>
+  <text x="18" y="74">as "pending"</text>
+  <text class="m" x="18" y="93">Undo: cancel it</text>
+  <path class="tick" d="M18 109L23 115L32 103"/>
+  <text x="38" y="114">done</text>
+
+  <!-- step 2 refuses -->
+  <path class="line" d="M40 132V160" marker-end="url(#a)"/>
+  <text class="b" x="50" y="152">saved, so go on</text>
+  <rect class="fail" x="6" y="162" width="194" height="100" rx="8"/>
+  <text class="b" x="18" y="185">2. Put the stop on</text>
+  <text class="b" x="18" y="204">a van's route</text>
+  <text class="m" x="18" y="223">Undo: remove the stop</text>
+  <path class="cross" d="M18 233L30 245M18 245L30 233"/>
+  <text x="38" y="244">refuses: no van free</text>
+
+  <!-- the refusal starts the undo of step 1 -->
+  <path class="line" d="M40 262V290" marker-end="url(#a)"/>
+  <text class="b" x="50" y="282">refused, so undo</text>
+  <rect class="okbox" x="6" y="292" width="194" height="84" rx="8"/>
+  <text class="b" x="18" y="315">Undo of step 1</text>
+  <text x="18" y="334">Cancel the booking</text>
+  <path class="tick" d="M18 351L23 357L32 345"/>
+  <text x="38" y="356">runs</text>
+
+  <!-- what the record is for -->
+  <text x="6" y="402">After a crash, the program reads the record</text>
+  <text x="6" y="421">and carries on from its last line.</text>
+
+  <!-- the steps not reached this time -->
+  <text class="b" x="6" y="456">Not reached this time</text>
+  <rect class="stop" x="6" y="468" width="348" height="58" rx="8"/>
+  <text class="b" x="18" y="491">3. Charge the card</text>
+  <text x="18" y="511">Can refuse. Undo: refund</text>
+  <rect class="stop" x="6" y="536" width="348" height="80" rx="8"/>
+  <text class="b" x="18" y="559">4. E-mail the confirmation</text>
+  <text x="18" y="579">Cannot be undone, so it comes after</text>
+  <text x="18" y="598">every step that can refuse</text>
+</svg>

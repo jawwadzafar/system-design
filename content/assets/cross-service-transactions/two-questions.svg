@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 500" role="img" aria-labelledby="t d">
+  <title id="t">Two questions before changing two systems</title>
+  <desc id="d">Ask two questions in order. If the change must be all or nothing, never seen half done, keep its data in one database. If it need not be, or the data cannot share one database, ask whether the other system can refuse. If it only needs to be told, save the message with the change in one transaction and send it afterwards. If it can refuse, run the steps from a saved record, each with an undo, and put a step that cannot be undone after every step that can refuse. In every case, never write to both systems in turn, and make every step, undo and message safe to repeat.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .h { font-size: 15px; font-weight: 700; }
+    .m { fill: #5B6268; }
+    .q { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .stop { fill: none; stroke: #5B6268; stroke-width: 1.5; }
+    .go { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .care { fill: none; stroke: #9A5B00; stroke-width: 2.5; stroke-dasharray: 6 4; }
+    .okbox { fill: none; stroke: #2E7D4F; stroke-width: 2.5; }
+    .notice { fill: none; stroke: #B5411A; stroke-width: 2.5; }
+    .fail { fill: none; stroke: #C01F45; stroke-width: 2.5; stroke-dasharray: 6 4; }
+    .cross { fill: none; stroke: #C01F45; stroke-width: 2.5; }
+    .tick { fill: none; stroke: #2E7D4F; stroke-width: 2.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .b { font-weight: 700; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .m { fill: #A3A8AD; }
+      .q { fill: #1C2024; stroke: #ECE9E3; }
+      .stop { stroke: #A3A8AD; }
+      .go { stroke: #5AA5E6; }
+      .care { stroke: #E0A030; }
+      .okbox, .tick { stroke: #5BBF86; }
+      .notice { stroke: #F0834F; }
+      .fail, .cross { stroke: #F0668A; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- question 1 -->
+  <rect class="q" x="6" y="6" width="170" height="114" rx="8"/>
+  <text x="18" y="39"><tspan class="b">1.</tspan> Must the change</text>
+  <text x="18" y="58">be all or nothing,</text>
+  <text x="18" y="77">never seen half</text>
+  <text x="18" y="96">done?</text>
+  <path class="line" d="M176 63H204" marker-end="url(#a)"/>
+  <text class="b" x="179" y="56">yes</text>
+  <rect class="go" x="206" y="20" width="148" height="86" rx="8"/>
+  <text class="b" x="218" y="45">One database</text>
+  <text x="218" y="66">Keep its data in</text>
+  <text x="218" y="85">one database</text>
+
+  <!-- no, down to question 2 -->
+  <path class="line" d="M91 120V166" marker-end="url(#a)"/>
+  <text class="b" x="99" y="148">no</text>
+
+  <!-- must, but the data cannot share a database: also question 2 -->
+  <path class="line" d="M280 106V166" marker-end="url(#a)"/>
+  <text class="b" x="272" y="148" text-anchor="end">cannot share one</text>
+
+  <!-- question 2, full width -->
+  <rect class="q" x="6" y="168" width="348" height="42" rx="8"/>
+  <text x="18" y="194"><tspan class="b">2.</tspan> Can the other system refuse?</text>
+
+  <!-- two outcomes -->
+  <path class="line" d="M84 210V256" marker-end="url(#a)"/>
+  <text class="b" x="92" y="238">no</text>
+  <path class="line" d="M265 210V256" marker-end="url(#a)"/>
+  <text class="b" x="273" y="238">yes</text>
+
+  <rect class="go" x="6" y="259" width="160" height="156" rx="8"/>
+  <text class="b" x="18" y="284">It needs telling</text>
+  <text x="18" y="305">Save the message</text>
+  <text x="18" y="324">with the change,</text>
+  <text x="18" y="343">in one transaction.</text>
+  <text x="18" y="362">Send it afterwards</text>
+
+  <!-- dashed amber: the costlier outcome -->
+  <rect class="care" x="176" y="259" width="178" height="156" rx="8"/>
+  <text class="b" x="188" y="284">Steps with undos</text>
+  <text x="188" y="305">Run the steps from a</text>
+  <text x="188" y="324">saved record, each</text>
+  <text x="188" y="343">with an undo. Put a</text>
+  <text x="188" y="362">step that cannot be</text>
+  <text x="188" y="381">undone after every</text>
+  <text x="188" y="400">step that can refuse</text>
+
+  <!-- the rule for every outcome -->
+  <rect class="notice" x="6" y="430" width="348" height="64" rx="8"/>
+  <text x="18" y="455"><tspan class="b">Always:</tspan> never write to both in turn.</text>
+  <text x="18" y="476">Every step, undo and message: safe to repeat.</text>
+</svg>

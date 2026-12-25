@@ -1,0 +1,701 @@
+diff -ru reviews/cross-service-transactions/before-r1/cross-service-transactions.md reviews/cross-service-transactions/after-r1/cross-service-transactions.md
+--- reviews/cross-service-transactions/before-r1/cross-service-transactions.md
++++ reviews/cross-service-transactions/after-r1/cross-service-transactions.md
+@@ -7,7 +7,7 @@
+   - "Explain why writing to two systems in turn can leave them different for good."
+   - "Choose between one database, a message saved with the change, and steps that each have an undo."
+   - "Order the steps of an action so that one that cannot be undone comes after every step that can refuse."
+-summary: "No transaction covers two separate systems, so keep data that must change together in one database; where it is apart, save a message with the change, or run steps that each have an undo, and never write to both in turn."
++summary: "No ordinary transaction covers two systems, so keep a change that must be all or nothing in one database; where it cannot be, save a message with the change, or run recorded steps that each have an undo, and never write to both in turn."
+ minutes: 11
+ status: in-review
+ fact_check: pending
+@@ -19,137 +19,148 @@
+ 
+ ## The short answer
+ 
+-**You cannot, so arrange not to need to.** No transaction covers two
+-separate systems.
++**You cannot, so arrange not to need to.** No ordinary transaction covers
++two systems.
+ 
+-Keep data that must change together in one database, where one transaction
+-covers it. That is the default.
++The default: keep a change that must be all or nothing in one database.
+ 
+-Where the data is already apart, never write to one system and then the
+-other. If the other system only needs to be told, save the message with the
+-change, in one transaction, and send it afterwards. If the other system can
+-refuse, run the steps one at a time, each with an undo. Put a step that
+-cannot be undone after every step that can refuse.
++If it need not be, or the other system cannot share your database, never
++write to both in turn. If it only needs to be told, save the message with
++the change, in one transaction. If it can refuse, run the steps from a
++saved record, each with an undo, and put a step that cannot be undone after
++every step that can refuse. Make every step safe to repeat.
+ 
+ ## Before you read
+ 
+ - [What does a transaction promise?](../blocks/transactions.md) All or
+-  nothing, inside one database.
+-- [One database or one per service?](shared-or-separate-database.md)
+-  Services with their own databases lose the shared transaction.
+-- [How do you make a retry safe?](idempotency.md) A repeated request can be
+-  made harmless, usually with a unique ID.
++  nothing, with **isolation**: nobody sees it half done.
++- [How do machines agree on one answer?](../blocks/agreement.md)
++  **Two-phase commit**: all vote, then all commit.
++- [How do you make a retry safe?](idempotency.md) **Idempotent**: safe to
++  repeat.
++
++Earlier too: a **partition** is one piece of a split database; a **broker**
++holds queued messages.
+ 
+ ## In plain words
+ 
+ The parcel tracker now lets a customer book a collection from their door.
+-One booking is two changes. The booking service saves the booking in its
+-database. The van service, which has a database of its own, puts the stop on
+-a van's route.
+-
+-A transaction's promise ends at the edge of its database, so no transaction
+-covers both. The obvious code makes the two changes in turn. Amazon Web
+-Services (AWS), in its design guidance, calls this a **dual write**: one
+-program writing to two different systems. It goes wrong in two ways.
++A booking is three changes. The booking service saves the booking in its
++database. The van service, with its own database, puts the stop on
++a van's route. An outside payment company charges the card.
++
++Take the first two. A transaction's promise ends at the edge of its
++database, so one cannot cover both. The obvious code makes the two changes
++in turn. Amazon Web Services (AWS), in its design guidance, calls this a
++**dual write**: one program changing two separate systems. It goes wrong in
++two ways.
+ 
+ - **One write lands and the other does not.** Save first, and a crash before
+   the second write leaves a booking that no van will collect. Tell the van
+   service first, and a failed save sends a van to a booking that does not
+   exist.
+-- **Two requests cross.** Two changes to one booking can reach the two
+-  systems in opposite orders. Each system keeps a different final value, and
+-  no error is raised.
++- **Two requests cross.** Suppose a customer picks Tuesday, then at once
++  Wednesday, and two copies of the booking service handle the requests. The
++  database takes Tuesday, then Wednesday. The van service hears Wednesday,
++  then Tuesday. Each system keeps a different final value, and no error is
++  raised.
+ 
+ ![Two orders for the same two writes, and both fail. Save the booking, then tell the van service: a crash between the two leaves a booking that no van will collect. Tell the van service, then save the booking: the save fails, and a van is sent to a booking that does not exist. Neither order is safe.](../assets/cross-service-transactions/two-writes-in-turn.svg)
+ 
+ *Two writes in turn, in either order. Our own drawing.*
+ 
+ You met the same trap when
+-[copying data to make reads fast](denormalise.md): such a difference does
+-not mend itself. It stays until someone finds it.
+-
+-
++[copying data to make reads fast](denormalise.md): nothing brings the two
++back into line until someone finds the difference.
+ 
+ ## When to choose what
+ 
+-### First: must one transaction cover the change?
++### First: must the change be all or nothing?
++
++If it must, and nobody may see it half done, keep that data in one
++database.
+ 
+-If the change must be all or nothing, and nobody may see it half done, keep
+-that data in one database. Between two services, as in
+-[One database or one per service?](shared-or-separate-database.md), one
+-service owns both tables and the other asks it to make the change.
+-
+-Pat Helland, then at Amazon, argued in a 2007 paper he labels as personal
+-opinion for designing around this: decide which data must always be
+-updated together, keep each such group in one place, and connect the
+-groups with messages. Dropbox, the file storage company,
+-wrote in 2018 that it places related data on one partition so that most
+-transactions stay inside it.
+-
+-A database product that spreads over many machines and offers transactions
+-across them counts as one database here, by our reading. Its makers built
+-the commit across machines, the **two-phase commit** you met under
+-[agreement](../blocks/agreement.md). Do not assemble one yourself from two
+-different products; "Going deeper" says why.
++**The test.** Microsoft's architecture guidance keeps one transaction for
++systems that cannot tolerate a spell of inconsistency, or where an undo
++could not restore a valid state. Our test: can it be put right if someone
++acts on the data between the two changes? The booking can, so it need not be all or nothing: shown as "pending" it misleads
++nobody, and it can be cancelled.
++
++**It must, but cannot share a database.** The payment company will never
++share yours. Then all or nothing is not on offer. Our advice: go on to the
++second question, and make the half-done state safe to see. Pat Helland,
++then at Amazon, described one way in a 2007 paper he labels as personal
++opinion: ask the other party for a tentative change, a hold, to confirm or
++cancel later.
+ 
+ ### Then: can the other system refuse?
+ 
+-**It only needs to be told.** An invoice service that must hear of each
+-booking is one example. Save the message with the change, in one
+-transaction: a row in a table of your own database, written beside the
+-booking. That table is an **outbox**. A separate program, the **relay**,
+-reads committed rows, hands each to a
+-[broker](../blocks/queues-and-logs.md), and deletes or marks a row only
+-once the broker has accepted it. Brandur Leach, an engineer writing on his
+-own site in 2017, gives the reasoning: the message exists exactly when the
+-change committed, and a relay that dies partway starts again from the rows
+-still there. So a message can go out twice, and the receiver must make
+-repeats harmless.
+-
+-**It can refuse.** The van service may have no free slot, and a card can be
+-declined. A retry will not change that answer. Run the steps one at a time,
+-each with an undo. Each step is an ordinary transaction in one system. Its
+-**undo** is a new action that reverses the step's effect for the business:
+-release the slot, refund the card. If a step refuses, run the undos of the
+-finished steps, last first. This is a **saga**, named in a 1987 paper by
+-Hector Garcia-Molina and Kenneth Salem of Princeton University. Their promise:
+-every step completes, or the ones that ran are undone. Their paper is about
+-long transactions in one database, not about services.
++**It only needs to be told.** Save the message with the change, in one
++transaction: a row in a table of your own database, the **outbox**. A
++separate program, the **relay**, hands each committed row to a
++[broker](../blocks/queues-and-logs.md), and deletes or marks it only once
++the broker has accepted it. Brandur Leach, an engineer writing on his own
++site in 2017, gives the reasoning: the message exists exactly when the
++change committed, and a relay that stops midway resumes from the rows still
++there. So a message can go out twice, and the receiver must make
++repeats harmless. AWS adds that messages must go out in the order the
++database changed. That is our answer to crossed requests: Tuesday arrives
++before Wednesday.
++
++**It can refuse.** No van may be free, or the card declined, and a retry
++will not change that. Run the steps one at a time, each an ordinary
++transaction in one system: save the booking as "pending", put the stop on a
++van's route, charge the card, then confirm and e-mail the customer. Each
++has an **undo**, a new action that reverses its effect for the business:
++cancel the booking, refund the card. If a step refuses, run the undos of
++the finished steps, last first.
++
++Two things separate this from two writes in turn; the contrast is ours.
++Every step has an undo. And the program saves a record of its progress
++before each step, where a crash cannot lose it, so afterwards it can finish
++the steps or run the undos.
++
++This is a **saga**, named in a 1987 paper by Hector Garcia-Molina and
++Kenneth Salem. Their promise: every step completes,
++or the ones that ran are undone. Their system logs each command before
++acting on it.
++Their paper is about long transactions in a database system, not services.
+ 
+-![A saga for one booking, in three steps. Step 1 holds a van slot; its undo releases the slot. Step 2 takes the payment; its undo is a refund. Step 3 sends the confirmation e-mail, which cannot be undone, so it comes after both steps that can refuse and is retried until it is sent. In the case drawn, the card is declined at step 2, so the undo of step 1 runs and the slot is released.](../assets/cross-service-transactions/steps-and-undos.svg)
++![A saga for one booking, in four steps, beside the saved record of its progress. Step 1 saves the booking as pending; its undo cancels it. Step 2 puts the stop on a van's route; here the van service refuses, because no van is free. The refusal starts the undo of step 1, and the booking is cancelled. Each start, finish, refusal and undo is written to the record, so after a crash the program reads the record and carries on from its last line. Step 3, charging the card, and step 4, confirming and e-mailing the customer, are not reached this time. Step 4 cannot be undone, so it comes after every step that can refuse.](../assets/cross-service-transactions/steps-and-undos.svg)
+ 
+-*Our own example. The card is declined, so the slot is released.*
++*Our own example: the van service refuses.*
+ 
+ **A step cannot be undone.** A sent e-mail stays sent. Put a step that
+-cannot be undone after every step that can refuse. Microsoft's architecture
+-guidance says to place such steps after every check that could fail.
++cannot be undone after every step that can refuse. Microsoft's guidance
++says to place such steps after all critical checks pass.
+ Steps before it can be undone; steps after it are retried until they
+-succeed.
++succeed. Our addition: if it can itself refuse, the earlier steps can still
++be undone; with two such steps, turn one into a hold confirmed afterwards.
+ 
+-| Situation | Do this | You give up |
+-|---|---|---|
+-| One transaction must cover the change | Keep that data in one database | Separate ownership of that data |
+-| The other system only needs to be told | Save the message with the change, in one transaction | It learns a little late, and may hear twice |
+-| The other system can refuse | Run the steps one at a time, each with an undo | Others can see the action half done |
+-| A step cannot be undone | Put it after every step that can refuse | Nothing: it is only an ordering |
++| Situation | Do this |
++|---|---|
++| Must be all or nothing | Keep its data in one database |
++| Need not be, or cannot share one; the other system only needs to be told | Save the message with the change, in one transaction |
++| The same, but it can refuse | Run the steps from a saved record, each with an undo; a step that cannot be undone goes after those that can refuse |
++| Always | Never write to both in turn; make every step, undo and message safe to repeat |
+ 
+ ### The decision in one picture
+ 
+-![Two questions in order. Must one transaction cover the change: all or nothing, never seen half done? If yes, keep that data in one database. If no: can the other system refuse? If no, it only needs to be told: save the message with the change, in one transaction, and send it afterwards. If yes, run the steps one at a time, each with an undo, and put a step that cannot be undone after every step that can refuse. Whichever answer: never write to both systems in turn, and make every step and every undo safe to repeat.](../assets/cross-service-transactions/two-questions.svg)
++![Two questions in order. Must the change be all or nothing, never seen half done? If yes, keep its data in one database. If no, or if the data cannot share one database, go to the second question: can the other system refuse? If no, it only needs to be told: save the message with the change, in one transaction, and send it afterwards. If yes, run the steps from a saved record, each with an undo, and put a step that cannot be undone after every step that can refuse. Whichever answer: never write to both systems in turn, and make every step, undo and message safe to repeat.](../assets/cross-service-transactions/two-questions.svg)
+ 
+-*Two questions, three outcomes, and one rule for all of them.*
++*Two questions, three outcomes, one rule.*
+ 
+ ## What it costs
+ 
+-**One database** costs what the earlier step counted: the services that
++**One database** costs what
++[an earlier step](shared-or-separate-database.md) counted: the services that
+ share those tables are tied to one owner and one schema.
+ 
+ **An outbox** costs:
+ 
+ - **Lateness.** The other system learns after the commit, not with it.
+-- **Repeats and order.** Each message arrives at least once. AWS adds that
+-  messages must go out in the order the database changed.
+-- **A relay to run**, and a table to keep small.
++- **Repeats.** Each message arrives at least once.
++- **A relay to run**, an order to keep, and a table to keep small.
+ 
+ **A saga** costs more:
+ 
+@@ -159,38 +170,39 @@
+   changed the data since. A refund, our example, is a second payment the
+   other way, not the first one erased. Microsoft notes that business rules
+   may apply to an undo.
+-- **A record of progress.** In the paper, the system logs each command of a
+-  saga before acting on it, so that after a crash it can find the sagas
+-  that never finished.
++- **A record of progress** to store, and to read after every crash.
+ 
+-All three need every repeated step to be harmless, which was the previous
+-step's subject.
++An outbox and a saga both need every repeated step to be harmless, which
++was the previous step's subject.
+ 
+ ## Rough numbers
+ 
+ We found no measured number for an outbox's delay, a saga's cost or how
+ often an undo fails. The figures we have are for commits across machines
+-inside one database product.
++inside one database product. A **participant** is one group of copies of
++the data that the transaction writes to.
+ 
+ - **Spanner**, Google's database, 2012 paper. A test across 3 zones of 25
+-  servers each gave a mean commit time of 17.0 ms with one participant,
+-  24.5 ms with two and 150.5 ms with 200. Each participant is itself a
+-  group of copies. Our sums: 24.5 − 17.0 = 7.5 ms more for the second
+-  participant, and 7.5 ÷ 17.0 = 0.44, so 44% more. 150.5 ÷ 17.0 = 8.9
+-  times.
++  servers each gave a mean commit time of 17.0 ms
++  with one participant, 24.5 ms with two and 150.5 ms with 200. Our sums:
++  24.5 − 17.0 = 7.5 ms more for the second participant, and
++  7.5 ÷ 17.0 = 0.44, so 44% more. 150.5 ÷ 17.0 = 8.9 times.
+ - **DynamoDB**, an AWS database, 2023 paper. A transaction that writes one
+   item took about 4 times as long as a plain write of one item, at 100,000
+   requests a second with 900-byte items and evenly spread keys.
+-- **Dropbox**, 2018. Between 5% and 10% of its transactions crossed
+-  partitions. It gives no timing for those.
++- **Dropbox**, the file storage company, 2018: 5% to 10% of its
++  transactions crossed partitions.
+ 
+-Each is its owner's own figure. We found none for a commit across two
+-different products.
++All are their owners' figures, none for two different products. Our
++reading: a product that spreads one database over many machines still
++counts as one database, since a second participant costs milliseconds, or a
++few times a plain write. That is little beside an outbox or a saga to build
++and run.
+ 
+ **What a rare crash adds up to.** Suppose 200,000 bookings a day, written
+ to two systems in turn, and one in 100,000 hits a crash between the writes.
+-200,000 ÷ 100,000 = 2 mismatched bookings a day, and 2 × 30 = 60 a month,
+-each waiting to be found. The inputs are invented.
++200,000 ÷ 100,000 = 2 mismatched bookings a day, and 2 × 30 = 60 a month.
++The inputs are invented.
+ 
+ ## How it fails
+ 
+@@ -199,19 +211,17 @@
+ GitLab, which makes a code-hosting product, warns its own developers. A
+ transaction opened on one database's connection does not cover
+ statements sent to another database inside the same block: they are not
+-rolled back with it. The same guideline keeps e-mail, HTTP calls and
+-queued jobs out of a transaction block.
++rolled back with it.
+ 
+-*Defence:* a transaction block holds statements for one database and
+-nothing else.
++*Defence:* a transaction block holds statements for one database.
+ 
+ ### A step runs twice, or its undo runs for nothing
+ 
+ The documentation of Temporal, a product that runs multi-step work, says a
+-step that finished can run again if the worker crashed before reporting it,
+-and gives a second card charge as the result. Caitie McCaffrey, in 2015
+-conference slides on sagas across services, derives the matching rule for
+-undos: they are re-sent until they succeed, so they must be idempotent.
++step that finished can run again if the program running it crashed before
++reporting it, and gives duplicate charges as the result. Caitie McCaffrey,
++in 2015 conference slides on sagas across services, derives the matching
++rule for undos: they are sent at least once, so they must be idempotent.
+ Temporal's blog adds that an undo can be asked for when its step never took
+ effect.
+ 
+@@ -220,13 +230,13 @@
+ 
+ ### The undo misses a case, or fails
+ 
+-GitHub, the code-hosting company, posted a short notice in 2009. A monthly
++GitHub, the code-hosting company, posted a short notice in 2009. A
+ billing batch had been processed twice, and a second batch was run to void
+-the duplicates. Two days later a customer reported a double charge. The
+-void had not covered customers whose card had been declined earlier and was
+-being retried; they were refunded by hand. The notice gives no cause
+-for the double run and no count, and is not about services. Our reading:
+-an undo written for the usual state of a step.
++the duplicates. Two days later a double charge was reported. The void had
++missed customers being re-billed after an earlier decline; they were
++refunded by hand. The notice gives no cause and no count, and is not
++about services. Our reading: the undo was written for a step's usual
++state and missed another.
+ 
+ The saga paper says what a failed undo means: the saga can go neither back
+ nor forward. Microsoft's answer is to record progress, retry, and alert a
+@@ -237,59 +247,51 @@
+ 
+ ### Someone acts on a half-done action
+ 
+-Between steps, a held slot or a taken payment is real data. Anyone can
+-read it and act before an undo runs.
++Between steps, a pending booking or a taken payment is real data. Anyone
++can read it and act before an undo runs.
+ 
+ *Defence:* show the state. Randy Shoup, then at the company Stitch Fix,
+-said in a 2017 talk that the in-between states are visible and should be
+-modelled openly, for instance as "pending".
++said in a 2017 talk that the in-between states are visible and can be shown
++as such, for instance as "pending".
+ 
+ ## Going deeper
+ 
+ **Two-phase commit works inside one product and struggles between two.**
+ Martin Kleppmann, Alastair Beresford and Boerge Svingen drew that line in a
+-2019 article: transactions across machines running the same database
+-software have worked, and those across different products remain a problem,
+-since they can use only what every participant supports. Spanner's paper
+-says each participant and the coordinator record their decisions through a
+-replicated group. DynamoDB's says its coordinator writes each transaction
+-to a durable ledger, and stalled ones are handed to a new coordinator.
++2019 article: some transactions among machines running one database product
++have worked, and those across different products remain a problem,
++since they can use only what every participant supports. That line is why
++a product spreading one database over many machines counted as one
++database above.
+ Dropbox added cross-partition commits to its own store under conditions
+-it names, among them that few transactions cross. Without them, it says,
++it names, among them that few transactions cross. Without that, it says,
+ applications might not have tolerated the cost. Helland wrote in 2007 that
+ projects attempting such transactions at scale had foundered, and Shoup, in
+-his 2017 talk, called two-phase commit a scalability killer. Read both as speaking of
++his 2017 talk, called them a "scalability killer". Read both as speaking of
+ commits between separate systems; that reconciliation is ours.
+ 
+-
+-
+ **Who drives a saga.** In **choreography** each service's step publishes an
+ event that starts the next. In **orchestration** one component tells each
+ service what to do and runs the undos. Microsoft and AWS give the same
+-trade: choreography needs no extra part but is hard to follow as steps are
+-added; an orchestrator is clearer, and one more part that can fail.
+-
+-**Hold, then confirm.** Helland describes asking the other party for a
+-tentative change that is later confirmed or cancelled, so the doubt sits in
+-business data, such as held stock, not in a lock. Apache Seata, a
+-transaction framework, offers this as three operations the service writes
+-itself.
++trade: choreography needs no extra part but grows hard to trace as steps
++multiply; an orchestrator is clearer, and one more part that can fail.
+ 
+ **Workflow engines** such as Temporal and AWS Step Functions keep a saga's
+ record for you. We read only their documentation. Step Functions' says its
+-Standard workflows run each step exactly once unless a retry is configured;
++Standard workflows run each step exactly once unless you ask for retries;
+ Temporal's says steps may run more than once. Our reading: no engine can
+-make a call to an outside system happen exactly once by itself.
++make an outside call happen exactly once by itself.
+ 
+ ## Check yourself
+ 
+ <details>
+ <summary>1. In one sentence each, what are the default and the two alternatives?</summary>
+ 
+-Keep data that must change together in one database. If the other system
+-only needs to be told, save the message with the change, in one
+-transaction. If it can refuse, run the steps one at a time, each with an
+-undo. Never write to both in turn.
++Keep a change that must be all or nothing in one database. If it need not
++be, or cannot share one, and the other system only needs to be told, save
++the message with the change, in one transaction. If it can refuse, run the
++steps from a saved record, each with an undo. Never write to both in turn,
++and make every step safe to repeat.
+ 
+ </details>
+ 
+@@ -307,7 +309,7 @@
+ 
+ The e-mail cannot be undone, and it was sent before the payment, which can
+ refuse. Put a step that cannot be undone after every step that can refuse:
+-hold the slot, take the payment, then send the e-mail.
++the e-mail goes after the van and the card.
+ 
+ </details>
+ 
+@@ -317,17 +319,11 @@
+   section 9 is on designing steps.
+   [Read](https://www.cs.princeton.edu/techreports/1987/070.pdf)
+ - **Brandur Leach, "Transactionally Staged Job Drains in Postgres"** (about
+-  1,200 words). The outbox, explained from the bug it fixes.
++  1,200 words). The same idea for queued jobs, from its bug.
+   [Read](https://brandur.org/job-drain)
+ - **Microsoft, "Compensating Transaction pattern"** (about 2,500 words).
+   What an undo can and cannot do, and when to ask a person.
+   [Read](https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction)
+-- **Daniel Tahara, "Cross shard transactions at 10 million requests per
+-  second"** (about 3,000 words). Dropbox adds two-phase commit to a live
+-  store, with its limits stated.
+-  [Read](https://dropbox.tech/infrastructure/cross-shard-transactions-at-10-million-requests-per-second)
+-
+-
+ Lengths are our estimates.
+ 
+ ## Sources
+@@ -339,28 +335,25 @@
+ 
+ | Source | Access | Used for |
+ |---|---|---|
+-| Hector Garcia-Molina and Kenneth Salem, [Sagas](https://www.cs.princeton.edu/techreports/1987/070.pdf), Princeton technical report, January 1987 | full text read: the technical report, as scanned page images; the later conference version was not read | The word saga and its promise; that it concerns long transactions in one database; that sagas see each other's partial results; the log of saga commands; a failed undo leaves the saga stuck; the quotation |
+-| Pat Helland, [Life beyond Distributed Transactions: an Apostate's Opinion](https://www.cidrdb.org/cidr2007/papers/cidr07p15.pdf), CIDR 2007 | partial read: the abstract and opening of section 1, the opening of section 2, part of section 3, the first part of section 5, sections 6 and 7 | Grouping data that must be updated together and joining groups with messages; tentative changes confirmed or cancelled; that projects attempting such transactions at scale foundered |
+-| Corbett, Dean and others, Google, [Spanner: Google's Globally-Distributed Database](https://research.google/pubs/spanner-googles-globally-distributed-database-2/), OSDI 2012 | partial read: one paragraph of section 2, the read-write transaction protocol in section 4, Table 4 and its paragraph, the set-up of the experiments | The three commit times and their test conditions; participants and coordinator recording through replicated groups |
+-| Idziorek and others, Amazon Web Services, [Distributed Transactions at Scale in Amazon DynamoDB](https://www.usenix.org/system/files/atc23-idziorek.pdf), USENIX ATC 2023 | partial read: the abstract, section 1, the opening of the write protocol, recovery and fault tolerance, the prose of the first three parts of section 5; charts not seen | About 4 times a plain write and its conditions; the ledger and the hand-over of stalled transactions |
+-| Daniel Tahara, Dropbox, [Cross shard transactions at 10 million requests per second](https://dropbox.tech/infrastructure/cross-shard-transactions-at-10-million-requests-per-second), 2018 | full text read; diagrams not seen | Related data kept together; 5 to 10% of transactions crossing; few crossings as a named condition; that applications might not have tolerated the cost otherwise; no timing given |
+-
++| Hector Garcia-Molina and Kenneth Salem, [Sagas](https://www.cs.princeton.edu/techreports/1987/070.pdf), Princeton technical report, January 1987 | full text read: the technical report, as scanned page images; the later conference version was not read | The word saga and its promise; that it concerns long transactions in a database system; that sagas see each other's partial results; the log of saga commands, read after a crash to finish the steps or run the undos; that an undo is not a restore; a failed undo leaves the saga stuck; the quotation |
++| Pat Helland, [Life beyond Distributed Transactions: an Apostate's Opinion](https://www.cidrdb.org/cidr2007/papers/cidr07p15.pdf), CIDR 2007 | partial read: the abstract and opening of section 1, the opening of section 2, part of section 3, the first part of section 5, sections 6 and 7 | Tentative changes confirmed or cancelled; that projects attempting such transactions at scale foundered |
++| Corbett, Dean and others, Google, [Spanner: Google's Globally-Distributed Database](https://research.google.com/archive/spanner-osdi2012.pdf), OSDI 2012 | partial read: one paragraph of section 2, the read-write transaction protocol in section 4, Table 4 and its paragraph, the set-up of the experiments | The three commit times and their test conditions; each participant being a group of copies |
++| Idziorek and others, Amazon Web Services, [Distributed Transactions at Scale in Amazon DynamoDB](https://www.usenix.org/system/files/atc23-idziorek.pdf), USENIX ATC 2023 | partial read: the abstract, section 1, the opening of the write protocol, recovery and fault tolerance, the prose of the first three parts of section 5; charts not seen | About 4 times a plain write and its conditions |
++| Daniel Tahara, Dropbox, [Cross shard transactions at 10 million requests per second](https://dropbox.tech/infrastructure/cross-shard-transactions-at-10-million-requests-per-second), 2018 | full text read; diagrams not seen | 5 to 10% of transactions crossing; few crossings as a named condition; that applications might not have tolerated the cost otherwise |
+ | Kleppmann, Beresford and Svingen, [Online Event Processing](https://martin.kleppmann.com/papers/olep-cacm.pdf), Communications of the ACM, 2019 | partial read: the introduction, the section on transactions across different products, the start of the section on event logs, part of the section on atomicity | Two requests reaching two systems in opposite orders; the line between same-software and different-product transactions |
++| Martin Kleppmann, [Using logs to build a solid data infrastructure](https://martin.kleppmann.com/2015/05/27/logs-for-data-infrastructure.html), talk at Craft Conference 2015 | partial read: the speaker's written version, the section on dual writes and the closing section; not watched | That the two systems end up different with no error; that such a difference does not mend itself |
+ | Microsoft, Azure Architecture Center, [Saga distributed transactions pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/saga), page dated 2026-11-07 | full text read; diagrams not seen | Steps before the one that cannot be undone can be undone, steps after it are retried; choreography and orchestration |
+-| Microsoft, Azure Architecture Center, [Compensating Transaction pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction), page dated 2026-04-20 | full text read; diagrams not seen | Placing steps that cannot be undone after every check that could fail; business rules on an undo; record progress, retry, alert a person; that an undo is not needed where a retry would do |
++| Microsoft, Azure Architecture Center, [Compensating Transaction pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction), page dated 2026-04-20 | full text read; diagrams not seen | Placing steps that cannot be undone after all critical checks pass; business rules on an undo; record progress, retry, alert a person; that an undo is not needed where a retry would do; one transaction where inconsistency cannot be tolerated or an undo could not restore a valid state |
+ | Amazon Web Services, Prescriptive Guidance: [Transactional outbox](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html), [Saga orchestration](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga-orchestration.html), [Saga choreography](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga-choreography.html), undated | partial read: the outbox page without its sample code; the issues sections of the other two | The term dual write and its two directions of failure; the outbox; messages in the order of the database's changes; the trade between choreography and orchestration |
+ | Chris Richardson, [Transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html), undated | partial read: context, problem, forces, solution and the start of the result | The outbox and its relay; delivery more than once |
+ | Brandur Leach, [Transactionally Staged Job Drains in Postgres](https://brandur.org/job-drain), 2017 | full text read; diagrams not seen | Why neither order of two writes is safe; why the outbox works; the relay starting again |
+-| Apache Seata documentation, [Seata TCC Mode](https://seata.apache.org/docs/user/mode/tcc/), version 2.6 | partial read: overview, advantages, disadvantages, use cases, overall mechanism | Three operations that the service writes itself |
+-| Temporal documentation, [Activity Definition](https://docs.temporal.io/activity-definition), as served December 2026 | partial read: the section on idempotency | A finished step run again after a worker crash; the second card charge |
++| Temporal documentation, [Activity Definition](https://docs.temporal.io/activity-definition), as served December 2026 | partial read: the section on idempotency | A finished step run again after a worker crash; the duplicate charges |
+ | Emily Fortuna, Temporal blog, [Saga compensating actions design pattern](https://temporal.io/blog/compensating-actions-part-of-a-complete-breakfast-with-sagas), 2023 | partial read: the opening and the section on ordering compensations | An undo asked for when its step never took effect |
+ | Amazon Web Services, [Choosing workflow type in Step Functions](https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html), as served December 2026 | partial read: the two opening paragraphs and two rows of the comparison table | Standard workflows run each step exactly once unless a retry is configured |
+-| Caitie McCaffrey, [Applying the Saga Pattern](https://speakerdeck.com/caitiem20/applying-the-saga-pattern), slides dated May 2015 | slides read: the text of the slides as the host gives it; fourteen picture slides not seen; talk not watched | Undos re-sent until they succeed, so they must be idempotent |
+-| Randy Shoup, [Managing Data in Microservices](https://www.infoq.com/presentations/microservices-managing-data/), QCon San Francisco 2017 | partial read of the official transcript: the section on workflows and sagas and the first question after the talk. Not watched | In-between states are visible and should be shown, for instance as pending; his calling two-phase commit a scalability killer |
++| Caitie McCaffrey, [Applying the Saga Pattern](https://speakerdeck.com/caitiem20/applying-the-saga-pattern), slides dated May 2015 | slides read: the text of the slides as the host gives it; fourteen picture slides not seen; talk not watched | Undos sent at least once, so they must be idempotent |
++| Randy Shoup, [Managing Data in Microservices](https://www.infoq.com/presentations/microservices-managing-data/), QCon San Francisco 2017 | partial read of the official transcript: the section on workflows and sagas and the first question after the talk. Not watched | In-between states are visible and can be shown, for instance as pending; his "scalability killer" remark |
+ | GitHub, [Revenge of the double billing](https://github.blog/news-insights/revenge-of-the-double-billing/), 2009 | full text read: a notice of about 150 words | The batch run twice, the void that missed retried cards, the refunds by hand |
+-| GitLab developer documentation, [Transaction guidelines](https://docs.gitlab.com/development/database/transaction_guidelines/), as served December 2026 | full text read | Statements for another database are not part of the transaction; what to keep out of a transaction block |
+-
+-| Chris Richardson, [Data Consistency in Microservice Using Sagas](https://www.infoq.com/presentations/saga-microservices/), QCon talk, 2017 | abstract only | Nothing on the page rests on it |
++| GitLab developer documentation, [Transaction guidelines](https://docs.gitlab.com/development/database/transaction_guidelines/), as served December 2026 | full text read | Statements for another database are not part of the transaction |
+ 
+ **Our own reasoning, not taken from a source:**
+ 
+@@ -370,13 +363,29 @@
+ - The two questions, and "can the other system refuse?" as the test
+   between an outbox and a saga. Microsoft's page says an undo is not needed
+   where a retry would do; making that the dividing question is ours.
++- The test question for "must be all or nothing" (can it be put right if
++  someone acts in between?) and its answer for the booking. The two
++  conditions before it are Microsoft's.
++- The advice for a change that must be all or nothing but cannot share a
++  database: that all or nothing is then not on offer, and to go on to the
++  second question and make the half-done state safe to see. The hold is
++  Helland's.
++- The contrast between a saga and two writes in turn: an undo for every
++  step and a saved record. The undo and the record are the saga paper's;
++  setting them against the dual write is ours.
+ - The wording "put a step that cannot be undone after every step that can
+   refuse". The placement is Microsoft's; these words are ours.
++- What to do when a step that cannot be undone can itself refuse, and when
++  there are two such steps.
+ - That a database product with transactions across its own machines counts
+-  as one database for this decision.
+-
+-- The collection booking, its three steps, both drawings of it, the table,
+-  and all three self-check scenarios.
++  as one database for this decision, and the reading of the measured
++  figures that goes with it: small beside an outbox or a saga to build
++  and run.
++- The collection booking, its four steps, the saved record as drawn, both
++  drawings of the booking, the table, and all three self-check scenarios.
++- The Tuesday and Wednesday example of crossed requests, and applying
++  AWS's ordering rule to it. The 2019 article by Kleppmann and others
++  argues for one ordered log on like grounds; we do not present that case.
+ - The refund as an example of an undo that is not a restore. That an undo
+   cannot put back the old value is the saga paper's point.
+ - All arithmetic: 7.5 ms, 44% and 8.9 times from Spanner's table; the 2 a
+diff -ru reviews/cross-service-transactions/before-r1/steps-and-undos.svg reviews/cross-service-transactions/after-r1/steps-and-undos.svg
+--- reviews/cross-service-transactions/before-r1/steps-and-undos.svg
++++ reviews/cross-service-transactions/after-r1/steps-and-undos.svg
+@@ -1,6 +1,6 @@
+-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 392" role="img" aria-labelledby="t d">
+-  <title id="t">Three steps of a booking, each with its undo</title>
+-  <desc id="d">A booking runs as three steps. Holding a van slot and taking the payment can each refuse, and each has an undo: release the slot, refund the card. Sending the confirmation e-mail cannot be undone, so it comes after both steps that can refuse and is retried until sent. Here the card is declined at step 2, so the undo of step 1 runs and the slot is released.</desc>
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 622" role="img" aria-labelledby="t d">
++  <title id="t">Four steps of a booking, their undos, and the saved record</title>
++  <desc id="d">A booking runs as four steps, and each start, finish, refusal and undo is written to a saved record. Step 1 saves the booking as pending. Step 2 asks the van service to put the stop on a route, and here it refuses because no van is free. The refusal starts the undo of step 1, which cancels the booking. After a crash the program reads the record and carries on from its last line. Charging the card and the confirmation e-mail are not reached; the e-mail cannot be undone, so it comes after every step that can refuse.</desc>
+   <style>
+     text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+     .h { font-size: 15px; font-weight: 700; }
+@@ -37,41 +37,57 @@
+     </marker>
+   </defs>
+ 
+-  <text class="h" x="6" y="20">The card is declined at step 2</text>
++  <text class="h" x="6" y="20">The van service refuses at step 2</text>
+ 
+-  <!-- step 1 and its undo -->
+-  <rect class="q" x="6" y="32" width="166" height="78" rx="8"/>
+-  <text class="b" x="18" y="55">1. Hold a van slot</text>
+-  <text x="18" y="74">can refuse</text>
+-  <path class="tick" d="M18 90L23 96L32 84"/>
+-  <text x="38" y="95">done</text>
+-  <rect class="okbox" x="192" y="32" width="162" height="78" rx="8"/>
+-  <text class="b" x="204" y="55">Undo of step 1</text>
+-  <text x="204" y="74">Release the slot</text>
+-  <path class="tick" d="M204 90L209 96L218 84"/>
+-  <text x="224" y="95">runs</text>
+-
+-  <!-- step 2 refuses; its undo is not needed -->
+-  <path class="line" d="M89 110V150" marker-end="url(#a)"/>
+-  <rect class="fail" x="6" y="152" width="166" height="78" rx="8"/>
+-  <text class="b" x="18" y="175">2. Take payment</text>
+-  <text x="18" y="194">can refuse</text>
+-  <path class="cross" d="M18 204L30 216M18 216L30 204"/>
+-  <text x="38" y="215">card declined</text>
+-  <rect class="stop" x="192" y="152" width="162" height="78" rx="8"/>
+-  <text class="b" x="204" y="175">Undo of step 2</text>
+-  <text x="204" y="194">Refund the card</text>
+-  <text class="m" x="204" y="215">not needed here</text>
++  <!-- the saved record: the one thing to notice -->
++  <rect class="notice" x="210" y="32" width="144" height="344" rx="8"/>
++  <text class="b" x="222" y="55">Saved record</text>
++  <text x="222" y="80">start step 1</text>
++  <text x="222" y="99">step 1 done</text>
++  <text x="222" y="187">start step 2</text>
++  <text x="222" y="206">step 2 refused</text>
++  <text x="222" y="315">start undo 1</text>
++  <text x="222" y="334">undo 1 done</text>
++  <text x="222" y="359">end: undone</text>
++
++  <!-- step 1 -->
++  <rect class="q" x="6" y="32" width="194" height="100" rx="8"/>
++  <text class="b" x="18" y="55">1. Save the booking</text>
++  <text x="18" y="74">as "pending"</text>
++  <text class="m" x="18" y="93">Undo: cancel it</text>
++  <path class="tick" d="M18 109L23 115L32 103"/>
++  <text x="38" y="114">done</text>
++
++  <!-- step 2 refuses -->
++  <path class="line" d="M40 132V160" marker-end="url(#a)"/>
++  <text class="b" x="50" y="152">saved, so go on</text>
++  <rect class="fail" x="6" y="162" width="194" height="100" rx="8"/>
++  <text class="b" x="18" y="185">2. Put the stop on</text>
++  <text class="b" x="18" y="204">a van's route</text>
++  <text class="m" x="18" y="223">Undo: remove the stop</text>
++  <path class="cross" d="M18 233L30 245M18 245L30 233"/>
++  <text x="38" y="244">refuses: no van free</text>
+ 
+   <!-- the refusal starts the undo of step 1 -->
+-  <path class="line" d="M172 191H182V71H190" marker-end="url(#a)"/>
++  <path class="line" d="M40 262V290" marker-end="url(#a)"/>
++  <text class="b" x="50" y="282">refused, so undo</text>
++  <rect class="okbox" x="6" y="292" width="194" height="84" rx="8"/>
++  <text class="b" x="18" y="315">Undo of step 1</text>
++  <text x="18" y="334">Cancel the booking</text>
++  <path class="tick" d="M18 351L23 357L32 345"/>
++  <text x="38" y="356">runs</text>
++
++  <!-- what the record is for -->
++  <text x="6" y="402">After a crash, the program reads the record</text>
++  <text x="6" y="421">and carries on from its last line.</text>
+ 
+-  <!-- step 3 cannot be undone, so it is last -->
+-  <path class="line" d="M89 230V270" marker-end="url(#a)"/>
+-  <text x="97" y="255">if paid</text>
+-  <rect class="notice" x="6" y="272" width="348" height="114" rx="8"/>
+-  <text class="b" x="18" y="296">3. Send the confirmation e-mail</text>
+-  <text x="18" y="317">Cannot be undone, so it comes after both</text>
+-  <text x="18" y="336">steps that can refuse. Retried until sent.</text>
+-  <text class="m" x="18" y="369">not reached here</text>
++  <!-- the steps not reached this time -->
++  <text class="b" x="6" y="456">Not reached this time</text>
++  <rect class="stop" x="6" y="468" width="348" height="58" rx="8"/>
++  <text class="b" x="18" y="491">3. Charge the card</text>
++  <text x="18" y="511">Can refuse. Undo: refund</text>
++  <rect class="stop" x="6" y="536" width="348" height="80" rx="8"/>
++  <text class="b" x="18" y="559">4. Confirm, and e-mail the customer</text>
++  <text x="18" y="579">Cannot be undone, so it comes after</text>
++  <text x="18" y="598">every step that can refuse</text>
+ </svg>
+diff -ru reviews/cross-service-transactions/before-r1/two-questions.svg reviews/cross-service-transactions/after-r1/two-questions.svg
+--- reviews/cross-service-transactions/before-r1/two-questions.svg
++++ reviews/cross-service-transactions/after-r1/two-questions.svg
+@@ -1,6 +1,6 @@
+ <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 500" role="img" aria-labelledby="t d">
+   <title id="t">Two questions before changing two systems</title>
+-  <desc id="d">Ask two questions in order. If one transaction must cover the change, all or nothing and never seen half done, keep that data in one database. If not, and the other system only needs to be told, save the message with the change in one transaction and send it afterwards. If the other system can refuse, run the steps one at a time, each with an undo, and put a step that cannot be undone after every step that can refuse. In every case, never write to both systems in turn, and make every step and every undo safe to repeat.</desc>
++  <desc id="d">Ask two questions in order. If the change must be all or nothing, never seen half done, keep its data in one database. If it need not be, or the data cannot share one database, ask whether the other system can refuse. If it only needs to be told, save the message with the change in one transaction and send it afterwards. If it can refuse, run the steps from a saved record, each with an undo, and put a step that cannot be undone after every step that can refuse. In every case, never write to both systems in turn, and make every step, undo and message safe to repeat.</desc>
+   <style>
+     text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+     .h { font-size: 15px; font-weight: 700; }
+@@ -39,22 +39,25 @@
+ 
+   <!-- question 1 -->
+   <rect class="q" x="6" y="6" width="170" height="114" rx="8"/>
+-  <text x="18" y="30"><tspan class="b">1.</tspan> Must one</text>
+-  <text x="18" y="49">transaction cover</text>
+-  <text x="18" y="68">the change: all or</text>
+-  <text x="18" y="87">nothing, never</text>
+-  <text x="18" y="106">seen half done?</text>
++  <text x="18" y="39"><tspan class="b">1.</tspan> Must the change</text>
++  <text x="18" y="58">be all or nothing,</text>
++  <text x="18" y="77">never seen half</text>
++  <text x="18" y="96">done?</text>
+   <path class="line" d="M176 63H204" marker-end="url(#a)"/>
+   <text class="b" x="179" y="56">yes</text>
+   <rect class="go" x="206" y="20" width="148" height="86" rx="8"/>
+   <text class="b" x="218" y="45">One database</text>
+-  <text x="218" y="66">Keep that data in</text>
++  <text x="218" y="66">Keep its data in</text>
+   <text x="218" y="85">one database</text>
+ 
+   <!-- no, down to question 2 -->
+   <path class="line" d="M91 120V166" marker-end="url(#a)"/>
+   <text class="b" x="99" y="148">no</text>
+ 
++  <!-- must, but the data cannot share a database: also question 2 -->
++  <path class="line" d="M280 106V166" marker-end="url(#a)"/>
++  <text class="b" x="272" y="148" text-anchor="end">cannot share one</text>
++
+   <!-- question 2, full width -->
+   <rect class="q" x="6" y="168" width="348" height="42" rx="8"/>
+   <text x="18" y="194"><tspan class="b">2.</tspan> Can the other system refuse?</text>
+@@ -75,15 +78,15 @@
+   <!-- dashed amber: the costlier outcome -->
+   <rect class="care" x="176" y="259" width="178" height="156" rx="8"/>
+   <text class="b" x="188" y="284">Steps with undos</text>
+-  <text x="188" y="305">Run the steps one at</text>
+-  <text x="188" y="324">a time, each with an</text>
+-  <text x="188" y="343">undo. Put a step that</text>
+-  <text x="188" y="362">cannot be undone</text>
+-  <text x="188" y="381">after every step that</text>
+-  <text x="188" y="400">can refuse</text>
++  <text x="188" y="305">Run the steps from a</text>
++  <text x="188" y="324">saved record, each</text>
++  <text x="188" y="343">with an undo. Put a</text>
++  <text x="188" y="362">step that cannot be</text>
++  <text x="188" y="381">undone after every</text>
++  <text x="188" y="400">step that can refuse</text>
+ 
+   <!-- the rule for every outcome -->
+   <rect class="notice" x="6" y="430" width="348" height="64" rx="8"/>
+   <text x="18" y="455"><tspan class="b">Always:</tspan> never write to both in turn.</text>
+-  <text x="18" y="476">Every step and every undo: safe to repeat.</text>
++  <text x="18" y="476">Every step, undo and message: safe to repeat.</text>
+ </svg>
