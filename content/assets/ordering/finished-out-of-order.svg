@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 436" role="img" aria-labelledby="t d">
+  <title id="t">Sent in order, applied out of order</title>
+  <desc id="d">Two events for one parcel leave the broker in order, but two consumers share the work. The consumer holding the earlier event stalls, so the later event is written first and the earlier one is written over it. The customer is left seeing the older status.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .h { font-size: 15px; font-weight: 700; }
+    .note { font-size: 13px; fill: #5B6268; }
+    .b { font-weight: 700; }
+    .box, .q { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .stop { fill: none; stroke: #5B6268; stroke-width: 1.5; }
+    .rule { stroke: #DAD5CB; stroke-width: 1; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .go { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .fail { fill: none; stroke: #C01F45; stroke-width: 2; stroke-dasharray: 6 4; }
+    .failhead { fill: #C01F45; }
+    .ok { fill: none; stroke: #2E7D4F; stroke-width: 2.5; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .box, .q { fill: #1C2024; stroke: #ECE9E3; }
+      .line { stroke: #ECE9E3; }
+      .stop { stroke: #A3A8AD; }
+      .rule { stroke: #343A40; }
+      .head { fill: #ECE9E3; }
+      .go { stroke: #5AA5E6; }
+      .fail { stroke: #F0668A; }
+      .failhead { fill: #F0668A; }
+      .ok { stroke: #5BBF86; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+    <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="failhead" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- the broker holds the two events in order -->
+  <text class="h" x="6" y="20">Parcel 81: sent in order</text>
+  <rect class="box" x="6" y="30" width="348" height="62" rx="8"/>
+  <text class="b" x="18" y="54">Broker</text>
+  <text x="18" y="76">3 out for delivery, then 4 delivered</text>
+
+  <!-- two consumers share the work -->
+  <path class="line" d="M89 92V122" marker-end="url(#a)"/>
+  <path class="line" d="M271 92V122" marker-end="url(#a)"/>
+  <rect class="box" x="6" y="126" width="166" height="82" rx="8"/>
+  <text class="b" x="18" y="150">Consumer A</text>
+  <text x="18" y="172">takes event 3,</text>
+  <text x="18" y="191">then stalls</text>
+  <rect class="box" x="188" y="126" width="166" height="82" rx="8"/>
+  <text class="b" x="200" y="150">Consumer B</text>
+  <text x="200" y="172">takes event 4,</text>
+  <text x="200" y="191">finishes first</text>
+
+  <!-- B writes first; A writes late, dashed and red -->
+  <path class="fail" d="M89 208V249" marker-end="url(#f)"/>
+  <text class="b" x="99" y="234">2nd, late</text>
+  <path class="line" d="M271 208V250" marker-end="url(#a)"/>
+  <text class="b" x="281" y="234">1st</text>
+
+  <!-- the status row takes both writes as they come -->
+  <rect class="box" x="6" y="254" width="348" height="84" rx="8"/>
+  <text class="b" x="18" y="278">Status row for parcel 81</text>
+  <text x="18" y="300">1st write, from B: delivered</text>
+  <text x="18" y="319">2nd write, from A: out for delivery</text>
+
+  <!-- the wrong result, with a cross -->
+  <path class="line" d="M180 338V364" marker-end="url(#a)"/>
+  <rect class="fail" x="6" y="368" width="348" height="62" rx="8"/>
+  <path class="fail" style="stroke-dasharray:none" d="M20 388L32 400M32 388L20 400"/>
+  <text class="b" x="42" y="392">Customer sees "out for delivery"</text>
+  <text x="42" y="413">for a parcel already delivered</text>
+</svg>

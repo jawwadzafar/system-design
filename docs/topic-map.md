@@ -33,7 +33,7 @@ positions; three of them ended up early in the path, six later.
 ## The path
 
 <!-- progress:start -->
-37 of 72 pages published.
+38 of 72 pages published.
 
 ### Foundations: how to approach a design
 
@@ -90,7 +90,7 @@ The choices you make with those parts: storing data, scaling it, keeping it corr
 | 33 | How do you make a retry safe? `idempotency` (published) | decision |
 | 34 | How do you change two systems at once? `cross-service-transactions` (published) | decision |
 | 35 | Do you need a lock, and can you trust it? `distributed-locks` (published) | decision |
-| 36 | Does order matter, and how do you keep it? `ordering` | decision |
+| 36 | Does order matter, and how do you keep it? `ordering` (published) | decision |
 | 37 | When do you need consensus, and what do you use for it? `consensus` | decision |
 | 38 | Call it now or queue it for later? `sync-or-async` (published) | decision |
 | 39 | A queue or a log? `queue-or-log` | decision |

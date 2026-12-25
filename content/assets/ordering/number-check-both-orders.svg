@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 486" role="img" aria-labelledby="t d">
+  <title id="t">The number check on a first event, and on two events in both arrival orders</title>
+  <desc id="d">A parcel with no row gets one at number 0, so its first event, number 1, is higher and is applied. After that the consumer stores the number of the last event it applied and applies an event only if its number is higher. Whether event 3 arrives before event 4 or after it, the row ends at delivered, number 4: the late event 3 is not higher than 4 and is dropped.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .h { font-size: 15px; font-weight: 700; }
+    .note { font-size: 13px; fill: #5B6268; }
+    .b { font-weight: 700; }
+    .box, .q { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .stop { fill: none; stroke: #5B6268; stroke-width: 1.5; }
+    .rule { stroke: #DAD5CB; stroke-width: 1; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .go { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .fail { fill: none; stroke: #C01F45; stroke-width: 2; stroke-dasharray: 6 4; }
+    .failhead { fill: #C01F45; }
+    .ok { fill: none; stroke: #2E7D4F; stroke-width: 2.5; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .box, .q { fill: #1C2024; stroke: #ECE9E3; }
+      .line { stroke: #ECE9E3; }
+      .stop { stroke: #A3A8AD; }
+      .rule { stroke: #343A40; }
+      .head { fill: #ECE9E3; }
+      .go { stroke: #5AA5E6; }
+      .fail { stroke: #F0668A; }
+      .failhead { fill: #F0668A; }
+      .ok { stroke: #5BBF86; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+    <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="failhead" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- a parcel's first event: no row yet -->
+  <rect class="box" x="6" y="6" width="348" height="74" rx="8"/>
+  <text class="b" x="16" y="29">First event for a parcel: no row yet</text>
+  <text x="16" y="49">Create the row at number 0. Event 1:</text>
+  <text x="16" y="68">1 is higher than 0. Apply.</text>
+  <path class="line" d="M180 80V106" marker-end="url(#a)"/>
+
+  <!-- what the consumer holds before either event -->
+  <rect class="box" x="6" y="110" width="348" height="44" rx="8"/>
+  <text x="180" y="137" text-anchor="middle">Later, stored for parcel 81: at depot, number 2</text>
+
+  <!-- left column: older event first -->
+  <text class="h" x="6" y="180">Arrives 3, then 4</text>
+  <rect class="box" x="6" y="192" width="168" height="92" rx="8"/>
+  <text class="b" x="16" y="214">Event 3</text>
+  <text x="16" y="234">3 is higher than 2.</text>
+  <text x="16" y="253">Apply. Row is now</text>
+  <text x="16" y="272">out for delivery, 3.</text>
+  <path class="line" d="M90 284V310" marker-end="url(#a)"/>
+  <rect class="box" x="6" y="314" width="168" height="92" rx="8"/>
+  <text class="b" x="16" y="336">Event 4</text>
+  <text x="16" y="356">4 is higher than 3.</text>
+  <text x="16" y="375">Apply. Row is now</text>
+  <text x="16" y="394">delivered, 4.</text>
+  <path class="line" d="M90 406V432" marker-end="url(#a)"/>
+
+  <!-- right column: newer event first, older one dropped -->
+  <text class="h" x="186" y="180">Arrives 4, then 3</text>
+  <rect class="box" x="186" y="192" width="168" height="92" rx="8"/>
+  <text class="b" x="196" y="214">Event 4</text>
+  <text x="196" y="234">4 is higher than 2.</text>
+  <text x="196" y="253">Apply. Row is now</text>
+  <text x="196" y="272">delivered, 4.</text>
+  <path class="line" d="M270 284V310" marker-end="url(#a)"/>
+  <rect class="stop" x="186" y="314" width="168" height="92" rx="8" stroke-dasharray="6 4"/>
+  <text class="b" x="196" y="336">Event 3</text>
+  <text x="196" y="356">3 is not higher</text>
+  <text x="196" y="375">than 4. Drop it.</text>
+  <text x="196" y="394">Row is unchanged.</text>
+  <path class="line" d="M270 406V432" marker-end="url(#a)"/>
+
+  <!-- the same end state, with a tick -->
+  <rect class="ok" x="6" y="436" width="348" height="44" rx="8"/>
+  <path class="ok" d="M52 458L59 465L72 450"/>
+  <text class="b" x="84" y="463">Both end at: delivered, number 4</text>
+</svg>

@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 537" role="img" aria-labelledby="t d">
+  <title id="t">Two questions that say how much order to ask for</title>
+  <desc id="d">Ask for the least order that keeps the result right. If swapping two events never changes the result, ask for no order. If it changes even across entities, one writer numbers every event and consumers apply only the next number. If it changes only when both events concern one entity, number each entity's events where they are made, and have the consumer apply an event only if its number is higher than the last it applied, in the same write. A late or repeated event is not higher and is dropped. If the event is a change, not the whole new state, also key delivery by the entity's id, apply only the next number, and hold a higher one until the gap fills, up to a time limit.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .h { font-size: 15px; font-weight: 700; }
+    .note { font-size: 13px; fill: #5B6268; }
+    .b { font-weight: 700; }
+    .box, .q { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .stop { fill: none; stroke: #5B6268; stroke-width: 1.5; }
+    .rule { stroke: #DAD5CB; stroke-width: 1; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .go { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .fail { fill: none; stroke: #C01F45; stroke-width: 2; stroke-dasharray: 6 4; }
+    .failhead { fill: #C01F45; }
+    .ok { fill: none; stroke: #2E7D4F; stroke-width: 2.5; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .box, .q { fill: #1C2024; stroke: #ECE9E3; }
+      .line { stroke: #ECE9E3; }
+      .stop { stroke: #A3A8AD; }
+      .rule { stroke: #343A40; }
+      .head { fill: #ECE9E3; }
+      .go { stroke: #5AA5E6; }
+      .fail { stroke: #F0668A; }
+      .failhead { fill: #F0668A; }
+      .ok { stroke: #5BBF86; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+    <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="failhead" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- question 1 -->
+  <rect class="q" x="6" y="6" width="170" height="97" rx="8"/>
+  <text x="18" y="30"><tspan class="b">1.</tspan> Would the result</text>
+  <text x="18" y="49">change if two</text>
+  <text x="18" y="68">events swapped</text>
+  <text x="18" y="87">places?</text>
+  <path class="line" d="M176 54H202" marker-end="url(#a)"/>
+  <text class="b" x="181" y="47">no</text>
+  <rect class="stop" x="206" y="24" width="148" height="60" rx="8"/>
+  <text class="b" x="280" y="49" text-anchor="middle">Ask for</text>
+  <text class="b" x="280" y="68" text-anchor="middle">no order</text>
+
+  <!-- yes, down to question 2 -->
+  <path class="line" d="M91 103V147" marker-end="url(#a)"/>
+  <text class="b" x="99" y="130">yes</text>
+
+  <!-- question 2 -->
+  <rect class="q" x="6" y="151" width="170" height="78" rx="8"/>
+  <text x="18" y="175"><tspan class="b">2.</tspan> Does it change</text>
+  <text x="18" y="194">only if both events</text>
+  <text x="18" y="213">concern one entity?</text>
+  <path class="line" d="M176 190H202" marker-end="url(#a)"/>
+  <text class="b" x="181" y="183">no</text>
+  <rect class="stop" x="206" y="122" width="148" height="136" rx="8"/>
+  <text class="b" x="218" y="146">One writer</text>
+  <text class="b" x="218" y="165">numbers every</text>
+  <text class="b" x="218" y="184">event</text>
+  <text x="218" y="206">Consumers apply</text>
+  <text x="218" y="225">only the next</text>
+  <text x="218" y="244">number</text>
+
+  <!-- yes, down to the usual outcome -->
+  <path class="line" d="M91 229V275" marker-end="url(#a)"/>
+  <text class="b" x="99" y="257">yes</text>
+
+  <!-- the usual outcome, with the two standing rules -->
+  <rect class="go" x="6" y="279" width="348" height="252" rx="8"/>
+  <text class="h" x="18" y="304">Number each entity's events</text>
+  <text x="18" y="326">where they are made. The consumer applies</text>
+  <text x="18" y="345">an event only if its number is higher than</text>
+  <text x="18" y="364">the last it applied, in the same write.</text>
+  <line class="rule" x1="18" y1="377" x2="342" y2="377"/>
+  <text x="18" y="400"><tspan class="b">Late or repeated event:</tspan> its number is</text>
+  <text x="18" y="419">not higher. Drop it.</text>
+  <text class="b" x="18" y="441">Event is a change, not the whole new</text>
+  <text x="18" y="460"><tspan class="b">state:</tspan> also key delivery by the entity's</text>
+  <text x="18" y="479">id. Apply only the next number. Hold a</text>
+  <text x="18" y="498">higher one until the gap fills, up to a</text>
+  <text x="18" y="517">time limit.</text>
+</svg>
