@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 372" role="img" aria-labelledby="t d">
+  <title id="t">A coordination service on the request path, and off it</title>
+  <desc id="d">On the request path the program asks the coordination service on every user request, so a slow or failed service makes every request wait or fail. Off the request path the program reads at start, is told of changes and keeps the last answer, so user requests need no call to the service and only changes wait when it is down.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .h { font-size: 15px; font-weight: 700; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; font-size: 13px; }
+    .c { text-anchor: middle; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .stop { fill: none; stroke: #5B6268; stroke-width: 1.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .go { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .steel { fill: none; stroke: #1F6FB2; stroke-width: 2; }
+    .shead { fill: #1F6FB2; }
+    .rule { stroke: #DAD5CB; stroke-width: 1; }
+    .fail { fill: none; stroke: #C01F45; stroke-width: 2; stroke-dasharray: 6 4; }
+    .cross { fill: none; stroke: #C01F45; stroke-width: 2.5; }
+    .tick { fill: none; stroke: #2E7D4F; stroke-width: 2.5; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .m { fill: #A3A8AD; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .stop { stroke: #A3A8AD; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+      .go { stroke: #5AA5E6; }
+      .steel { stroke: #5AA5E6; }
+      .shead { fill: #5AA5E6; }
+      .rule { stroke: #343A40; }
+      .fail { stroke: #F0668A; }
+      .cross { stroke: #F0668A; }
+      .tick { stroke: #5BBF86; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+    <marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="shead" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- panel 1: on the request path -->
+  <path class="cross" d="M8 8l10 10M18 8l-10 10"/>
+  <text class="h" x="26" y="19">On the request path</text>
+  <rect class="box" x="6" y="32" width="96" height="56" rx="8"/>
+  <text class="c" x="54" y="56">User</text>
+  <text class="c" x="54" y="75">request</text>
+  <path class="line" d="M102 60H124" marker-end="url(#a)"/>
+  <rect class="box" x="128" y="32" width="84" height="56" rx="8"/>
+  <text class="c" x="170" y="65">Program</text>
+  <!-- the call made on every request: a working call, drawn as the request arrow is -->
+  <path class="line" d="M212 60H234" marker-end="url(#a)"/>
+  <rect class="box" x="238" y="32" width="116" height="56" rx="8"/>
+  <text class="c" x="296" y="56">Coordination</text>
+  <text class="c" x="296" y="75">service</text>
+  <text x="6" y="112">The program asks on every request.</text>
+  <text class="b" x="6" y="134">Service slow or down:</text>
+  <text class="b" x="6" y="153">every request waits or fails.</text>
+
+  <path class="rule" d="M6 170H354"/>
+
+  <!-- panel 2: off the request path -->
+  <path class="tick" d="M8 190l4 5l8-10"/>
+  <text class="h" x="26" y="196">Off the request path</text>
+  <rect class="box" x="6" y="208" width="96" height="56" rx="8"/>
+  <text class="c" x="54" y="232">User</text>
+  <text class="c" x="54" y="251">request</text>
+  <path class="line" d="M102 236H124" marker-end="url(#a)"/>
+  <rect class="box" x="128" y="208" width="120" height="56" rx="8"/>
+  <text class="c" x="188" y="232">Program,</text>
+  <text class="c" x="188" y="251">answer kept</text>
+  <!-- the service sits to one side and feeds the program -->
+  <rect class="go" x="129" y="296" width="170" height="40" rx="8"/>
+  <text class="c" x="214" y="321">Coordination service</text>
+  <path class="steel" d="M160 295V268" marker-end="url(#s)"/>
+  <text class="m" x="170" y="286">at start, and on changes</text>
+  <text class="b" x="6" y="322">Service down:</text>
+  <text class="b" x="6" y="341">only changes</text>
+  <text class="b" x="6" y="360">wait.</text>
+</svg>

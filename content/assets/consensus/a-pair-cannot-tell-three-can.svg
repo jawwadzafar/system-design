@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 478" role="img" aria-labelledby="t d">
+  <title id="t">A pair cannot tell a dead peer from a cut link; three need not</title>
+  <desc id="d">Two planners with the link between them cut each hear nothing and cannot tell whether the other is dead: taking the spare van on silence gives it two holders, and waiting on silence lets one crash block it. Asking a group of three with the same cut, the planner that reaches 2 of 3, a majority, gets an answer and takes the van; the planner that reaches 1 of 3 gets none and waits. Whichever side each is on, there is one holder at most.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .h { font-size: 15px; font-weight: 700; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; font-size: 13px; }
+    .c { text-anchor: middle; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .stop { fill: none; stroke: #5B6268; stroke-width: 1.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .go { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .steel { fill: none; stroke: #1F6FB2; stroke-width: 2; }
+    .shead { fill: #1F6FB2; }
+    .rule { stroke: #DAD5CB; stroke-width: 1; }
+    .fail { fill: none; stroke: #C01F45; stroke-width: 2; stroke-dasharray: 6 4; }
+    .cross { fill: none; stroke: #C01F45; stroke-width: 2.5; }
+    .tick { fill: none; stroke: #2E7D4F; stroke-width: 2.5; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .m { fill: #A3A8AD; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .stop { stroke: #A3A8AD; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+      .go { stroke: #5AA5E6; }
+      .steel { stroke: #5AA5E6; }
+      .shead { fill: #5AA5E6; }
+      .rule { stroke: #343A40; }
+      .fail { stroke: #F0668A; }
+      .cross { stroke: #F0668A; }
+      .tick { stroke: #5BBF86; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+    <marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="shead" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- part 1: two planners and a cut link -->
+  <text class="h" x="6" y="20">Two planners, and the link is cut</text>
+  <rect class="box" x="6" y="32" width="136" height="80" rx="8"/>
+  <text class="b" x="18" y="56">North planner</text>
+  <text x="18" y="75">hears nothing.</text>
+  <text x="18" y="94">Is South dead?</text>
+  <rect class="box" x="218" y="32" width="136" height="80" rx="8"/>
+  <text class="b" x="230" y="56">South planner</text>
+  <text x="230" y="75">hears nothing.</text>
+  <text x="230" y="94">Is North dead?</text>
+  <!-- the cut link: dashed, red and crossed -->
+  <path class="fail" d="M144 72H216"/>
+  <path class="cross" d="M174 66l12 12M186 66l-12 12"/>
+  <text class="c" x="180" y="54">link</text>
+  <text class="c" x="180" y="100">cut</text>
+  <!-- neither rule is safe -->
+  <path class="cross" d="M8 126l10 10M18 126l-10 10"/>
+  <text class="b" x="26" y="136">Take on silence: both hold van 12.</text>
+  <path class="cross" d="M8 150l10 10M18 150l-10 10"/>
+  <text class="b" x="26" y="160">Wait on silence: one crash blocks it.</text>
+
+  <path class="rule" d="M6 178H354"/>
+
+  <!-- part 2: the same cut, with both planners asking a group of three -->
+  <text class="h" x="6" y="204">The same cut, asking a group of three</text>
+  <rect class="box" x="6" y="218" width="160" height="42" rx="8"/>
+  <text class="b c" x="86" y="244">North planner</text>
+  <rect class="box" x="222" y="218" width="132" height="42" rx="8"/>
+  <text class="b c" x="288" y="244">South planner</text>
+  <!-- North asks members 1 and 2 -->
+  <path class="line" d="M86 260V280M43 280H129"/>
+  <path class="line" d="M43 280V300" marker-end="url(#a)"/>
+  <path class="line" d="M129 280V300" marker-end="url(#a)"/>
+  <!-- South asks member 3 -->
+  <path class="line" d="M288 260V300" marker-end="url(#a)"/>
+  <rect class="box" x="6" y="304" width="74" height="42" rx="8"/>
+  <text class="c" x="43" y="330">Member 1</text>
+  <rect class="box" x="92" y="304" width="74" height="42" rx="8"/>
+  <text class="c" x="129" y="330">Member 2</text>
+  <rect class="box" x="251" y="304" width="74" height="42" rx="8"/>
+  <text class="c" x="288" y="330">Member 3</text>
+  <!-- the cut: dashed, red and crossed -->
+  <path class="fail" d="M194 216V358"/>
+  <path class="cross" d="M188 319l12 12M200 319l-12 12"/>
+  <text x="202" y="286" class="m">cut</text>
+  <!-- the asker on the majority side -->
+  <path class="tick" d="M8 374l4 5l8-10"/>
+  <text class="b" x="26" y="380">2 of 3: a majority.</text>
+  <text x="26" y="399">The group answers.</text>
+  <text class="b" x="26" y="418">North takes van 12.</text>
+  <!-- the asker on the minority side -->
+  <text class="b" x="222" y="380">1 of 3: too few.</text>
+  <text x="222" y="399">No answer.</text>
+  <text class="b" x="222" y="418">South waits.</text>
+  <!-- the sides swapped -->
+  <text x="6" y="446">Swap the sides: South takes it, North waits.</text>
+  <text class="b" x="6" y="465">Either way, one holder at most.</text>
+</svg>

@@ -22,7 +22,7 @@ Each finished page is its own commit. Pages written before the path existed
 sit at their new step numbers; the gaps before them are the next work.
 
 <!-- progress:start -->
-38 of 72 pages published.
+39 of 72 pages published.
 
 | # | Page | State |
 |---|---|---|
@@ -62,9 +62,9 @@ sit at their new step numbers; the gaps before them are the next work.
 | 34 | cross-service-transactions | **published** |
 | 35 | distributed-locks | **published** |
 | 36 | ordering | **published** |
-| 37 | consensus | written, in review (round 1) |
+| 37 | consensus | **published** |
 | 38 | sync-or-async | **published** |
-| 39 | queue-or-log | researched, not written |
+| 39 | queue-or-log | written, awaiting review |
 | 44 | monolith-or-services | researched, not written |
 | | Trade-offs and decisions: 40 delivery-guarantees, 41 api-style, 42 push-or-poll, 43 api-gateway, 45 service-boundaries, 46 where-state-lives, 47 batch-or-stream | planned |
 | 48 | timeouts-and-retries | **published** |
