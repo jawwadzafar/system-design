@@ -1,5 +1,12 @@
 # Research notes: "Do you need a lock, and can you trust it?" (written sources)
 
+> **Corrections after the page's first fact check (2026-12-25).** Three statements in these
+> notes were found wrong against the sources and are not used on the page. The lock service
+> paper calls its sequence numbers simple to use and gives slow-changing protocols, not cost,
+> as the reason for its lock-delay. One company's failed lock came from an old version of a
+> client library; it was not written in-house. One cloud provider's report speaks of newer and
+> older plans, not numbered ones. See `reviews/distributed-locks/fact-check-1.md`.
+
 Researcher pass over written sources for step 35 of the path (slug `distributed-locks`), a decision
 page: when several processes on different machines must not do the same thing at once, should a
 team use a distributed lock, which kind, and what can the lock actually guarantee. Talks and

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 400" role="img" aria-labelledby="t d">
+  <title id="t">Two workers believe they hold one lock</title>
+  <desc id="d">At second 30 the lock service says worker B holds the lock, under grant 8. Worker B agrees. Worker A, stalled from second 8 to second 30 while its 20-second lease ran out, still believes it holds the lock under grant 7. A table that does not check takes A's write and some senders get two invoices; a table that checks the grant number refuses 7 once B has written, because it has then seen 8.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .h { font-size: 15px; font-weight: 700; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; font-size: 13px; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .key { fill: #F1EDE5; stroke: #B5411A; stroke-width: 3; }
+    .failbox { fill: none; stroke: #C01F45; stroke-width: 2; stroke-dasharray: 6 4; }
+    .okbox { fill: none; stroke: #2E7D4F; stroke-width: 2; }
+    .cross { fill: none; stroke: #C01F45; stroke-width: 2.5; }
+    .tick { fill: none; stroke: #2E7D4F; stroke-width: 2.5; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .m { fill: #A3A8AD; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .key { fill: #1C2024; stroke: #F0834F; }
+      .failbox { stroke: #F0668A; }
+      .okbox { stroke: #5BBF86; }
+      .cross { stroke: #F0668A; }
+      .tick { stroke: #5BBF86; }
+    }
+  </style>
+
+  <!-- the question -->
+  <text class="h" x="6" y="20">Second 30: who holds the lock?</text>
+
+  <!-- what the lock service says -->
+  <rect class="box" x="6" y="32" width="348" height="52" rx="8"/>
+  <text class="b" x="18" y="54">Lock service</text>
+  <text x="18" y="73">"Worker B. Grant 8, given at 22 s."</text>
+
+  <!-- what worker B believes -->
+  <rect class="box" x="6" y="92" width="348" height="52" rx="8"/>
+  <text class="b" x="18" y="114">Worker B</text>
+  <text x="18" y="133">"I do. Grant 8."</text>
+
+  <!-- what worker A believes: the one thing to notice -->
+  <rect class="key" x="7" y="153" width="346" height="90" rx="8"/>
+  <text class="b" x="18" y="176">Worker A</text>
+  <text x="18" y="195">"I do. Grant 7."</text>
+  <text class="m" x="18" y="215">Stalled from 8 s to 30 s.</text>
+  <text class="m" x="18" y="233">Its 20 s lease ended at 20 s.</text>
+
+  <text class="b" x="6" y="268">Two workers believe they hold it.</text>
+
+  <!-- what the resource does with A's write -->
+  <text x="6" y="292">A writes to the invoice table:</text>
+
+  <!-- no check: a failure, dashed and crossed -->
+  <rect class="failbox" x="7" y="303" width="166" height="90" rx="8"/>
+  <path class="cross" d="M18 316l10 10M28 316l-10 10"/>
+  <text class="b" x="36" y="326">No check</text>
+  <text x="18" y="347">Takes the write.</text>
+  <text x="18" y="366">Some senders get</text>
+  <text x="18" y="385">two invoices.</text>
+
+  <!-- a check: a defence working, ticked -->
+  <rect class="okbox" x="187" y="303" width="166" height="90" rx="8"/>
+  <path class="tick" d="M198 321l4 6l9 -12"/>
+  <text class="b" x="217" y="326">Checks the grant</text>
+  <text x="198" y="347">B has written, so</text>
+  <text x="198" y="366">it has seen 8.</text>
+  <text x="198" y="385">It refuses 7.</text>
+</svg>

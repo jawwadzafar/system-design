@@ -22,7 +22,7 @@ Each finished page is its own commit. Pages written before the path existed
 sit at their new step numbers; the gaps before them are the next work.
 
 <!-- progress:start -->
-36 of 72 pages published.
+37 of 72 pages published.
 
 | # | Page | State |
 |---|---|---|
@@ -60,10 +60,12 @@ sit at their new step numbers; the gaps before them are the next work.
 | 32 | how-consistent | **published** |
 | 33 | idempotency | **published** |
 | 34 | cross-service-transactions | **published** |
-| 35 | distributed-locks | written, awaiting review |
+| 35 | distributed-locks | **published** |
+| 36 | ordering | written, awaiting review |
+| 37 | consensus | written, awaiting review |
 | 38 | sync-or-async | **published** |
 | 44 | monolith-or-services | researched, not written |
-| | Trade-offs and decisions: 36 ordering, 37 consensus, 39 queue-or-log, 40 delivery-guarantees, 41 api-style, 42 push-or-poll, 43 api-gateway, 45 service-boundaries, 46 where-state-lives, 47 batch-or-stream | planned |
+| | Trade-offs and decisions: 39 queue-or-log, 40 delivery-guarantees, 41 api-style, 42 push-or-poll, 43 api-gateway, 45 service-boundaries, 46 where-state-lives, 47 batch-or-stream | planned |
 | 48 | timeouts-and-retries | **published** |
 | | Strategies: surviving, running and growing: 49 overload, 50 rate-limiting, 51 redundancy, 52 degrade-gracefully, 53 hot-keys, 54 multi-region, 55 backup-and-recovery, 56 what-to-measure, 57 safe-deploys, 58 capacity-headroom, 59 cost, 60 multi-tenancy, 61 event-driven, 62 fan-out, 63 add-search, 64 counting | planned |
 | | Case studies and drills: 65 url-shortener, 66 rate-limiter, 67 notification-service, 68 news-feed, 69 chat-service, 70 payment-ledger, 71 file-sharing, 72 metrics-pipeline | planned |
