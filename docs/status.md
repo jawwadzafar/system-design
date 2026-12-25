@@ -8,6 +8,11 @@ stages, and each page gets one fact check and one comprehension review.
 
 ## How to resume
 
+**Paused by the owner on 2026-12-25** with 39 of 72 steps published. In a new
+session at the repository root, say "resume" (see `CLAUDE.md`). Unreviewed
+drafts for `queue-or-log` (and research for `delivery-guarantees`) may be
+uncommitted on the machine that wrote them; a fresh clone redoes them.
+
 1. Read this file, [topic-map.md](topic-map.md) and [workflow.md](workflow.md)
    ("How the pipeline is run").
 2. Write **strictly in path order**: take the lowest-numbered step below that

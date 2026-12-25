@@ -11,3 +11,20 @@ Keep `docs/status.md` current: what is done, what is next, what is blocked.
 - The repo is PUBLIC and every push to `main` deploys the site to
   https://jawwadzafar.github.io/system-design/. Treat every commit as published:
   never skip the hooks. Do not change repository settings or visibility.
+
+## When the owner says "resume"
+
+Carry on writing without asking questions.
+
+1. Run `scripts/setup.sh`, then read `docs/status.md`, `docs/workflow.md` and
+   `content/topic-map.json`.
+2. Check `git status` for unfinished drafts and finish those first.
+3. Take unpublished steps strictly in path order. Spin up the agents in
+   `.claude/agents/` for each: `researcher-written` and `researcher-talks`,
+   then `writer` (with `diagrammer`), then `fact-checker` and
+   `comprehension-reviewer`. Publish only when both reviews pass.
+4. Keep two pages in progress (one if the owner wants to save usage). Commit and
+   push each finished page, check the deploy, and update `docs/status.md`.
+5. A number limits the run: "resume 5" means publish five pages, then stop.
+
+Use whichever model the session is running; no agent depends on a specific one.
