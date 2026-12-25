@@ -1,0 +1,280 @@
+--- reviews/queues-and-logs/page-before-round-1-fixes.md.orig
++++ content/blocks/queues-and-logs.md
+@@ -7,7 +7,7 @@
+   - "Trace a message through a queue and through a log, and say when each one deletes it."
+   - "Explain why a message can arrive twice in either design, and where its order is kept and where it is not."
+   - "Recognise a poison message, a timeout shorter than the work and a backlog that fills its store from their symptoms."
+-summary: "A queue hands each message to one consumer and deletes it once acknowledged; a log keeps every message and each reader remembers its place. In both, a message can arrive twice."
++summary: "A queue hands each message to one consumer and deletes it once acknowledged; a log keeps every message and a place for each reader. In both, a message can arrive twice."
+ minutes: 14
+ status: in-review
+ fact_check: pending
+@@ -20,7 +20,7 @@
+ ## The short version
+ 
+ **A queue forgets a message once a consumer confirms it. A log keeps the
+-message, and each reader remembers its own place.**
++message and each reader's place.**
+ 
+ Both sit between a program that produces work and a program that does it,
+ so the two need not run at the same moment or the same pace.
+@@ -57,7 +57,7 @@
+ Our sources name three things this buys. The producer does not wait for
+ the consumer. The consumer can be away: an Amazon article gives a device
+ that is offline when a message is published and expects to catch up when
+-it reconnects. And work is kept through a failure of what sits behind,
++it reconnects. And work is kept while the consumer's side is failing,
+ where a direct call would have dropped it.
+ 
+ Brokers are built in two ways, and the difference is what each one
+@@ -73,15 +73,15 @@
+ ### A queue hands a message out, waits, then deletes it
+ 
+ A **queue** keeps messages in the order they arrived and gives each one to
+-a consumer. Several consumers can take from one queue. Any of them might
+-get a given message, and only one does. They share the work much as the
+-servers of step 17, on spreading traffic, share requests.
++a consumer. Several consumers can take from one queue, and only one of
++them gets a given message.
+ 
+ The broker has to know when it may delete. RabbitMQ, a broker, offers two
+ answers. It can delete as soon as it has sent the message, which loses the
+ message if the connection closes before the consumer has it. Or it can
+-wait for an **acknowledgement**: a note from the consumer, which chooses
+-when to send it: on receipt, or after the work is finished.
++wait for an **acknowledgement**: a confirming note from the consumer,
++sent when the consumer chooses. On this page that is after the work is
++finished.
+ 
+ If the consumer's connection closes with messages unacknowledged, RabbitMQ
+ puts them back on the queue. They are delivered again, perhaps to another
+@@ -101,12 +101,13 @@
+ 
+ ### A log appends and keeps, and a reader's place is one number
+ 
+-All of that is bookkeeping for every single message. The documentation of
+-Kafka, a broker whose authors, then at LinkedIn, described it in a 2011
+-paper, lists it: a message is locked so it is not handed out twice, then
+-marked as consumed so it can be removed.
++All of that is bookkeeping for every single message. Kafka is a broker
++whose design avoids it. Its authors, then at LinkedIn, described it in a
++2011 paper, called the Kafka paper below. Kafka's documentation lists
++what a queue must track: a message is locked so it is not handed out
++twice, then marked as consumed so it can be removed.
+ 
+-Kafka's design avoids that. A **topic** is a named stream of messages,
++In Kafka, a **topic** is a named stream of messages,
+ split into partitions. Each partition is a **log**: a sequence that is
+ only ever added to at the end. A new message gets an **offset**, a number
+ that only grows within its partition.
+@@ -115,11 +116,11 @@
+ from offset N on. So, in the documentation's words, "the position of a
+ consumer in each partition is just a single integer, the offset of the
+ next message to consume". Saving that number is called **committing**. It
+-means: I have everything before this. The number is stored apart from the
+-messages.
++means: I have everything before this. Kafka stores the number in an
++internal topic, apart from the messages.
+ 
+-Nobody tells the broker that a message is finished, so it cannot delete
+-on consumption. It deletes by age: a message is removed after a set
++The number is a place, not a list of finished messages, so the broker
++cannot delete on consumption. It deletes by age: a message is removed after a set
+ period, its **retention**. Two things follow:
+ 
+ - **Replay.** A consumer can move its position back and read again, for
+@@ -130,19 +131,18 @@
+   RabbitMQ's documentation says, that takes a queue for each reader.
+ 
+ A Kafka consumer asks for messages; the broker does not push them. A
+-consumer slower than the producers falls behind and catches up when it
+-can.
++consumer slower than the producers lags, and makes up the gap later.
+ 
+ ### Either way, a message can arrive twice
+ 
+ The consumer does two things: the work, and telling the broker. They
+ cannot happen at the same instant. Kafka's documentation describes the
+-gap: if the consumer processes a message and fails before its
+-acknowledgement is sent, the message is consumed twice.
++gap: when a consumer fails after the work and before the
++acknowledgement, the message ends up consumed twice.
+ 
+ ![A timeline in five steps. The broker delivers a message to consumer 1. Consumer 1 does the work: the email is sent. Consumer 1 crashes before its acknowledgement reaches the broker. The broker, having heard nothing, delivers the same message to consumer 2. Consumer 2 does the work again, so the email is sent twice.](../assets/queues-and-logs/done-but-not-acknowledged.svg)
+ 
+-*Work done, acknowledgement lost, message delivered again. Our own
++*Work done, no acknowledgement, message delivered again. Our own
+ drawing.*
+ 
+ A log has the same gap, in two forms. Process, then commit: a crash
+@@ -159,7 +159,7 @@
+ producer that gets a network error cannot tell whether its message was
+ stored, so sending again may store it twice.
+ 
+-RabbitMQ, SQS, Pub/Sub and Kafka give the same instruction: make the
++RabbitMQ, SQS and Pub/Sub give the same instruction: make the
+ consumer **idempotent**, meaning that doing the work twice has the same
+ effect as doing it once.
+ [How do you make a retry safe?](../decisions/idempotency.md) shows how.
+@@ -177,10 +177,11 @@
+ for one customer lands in one partition and stays in order.
+ 
+ To keep that order, a partition is read by one consumer of a group at a
+-time. The paper gives the reason: sharing a partition would need locks and
+-state for each message. So a group cannot use more consumers than the
+-topic has partitions, and an idle consumer cannot help a busy one. That is
+-why the paper advises many more partitions than consumers.
++time. The Kafka paper gives the reason: sharing a partition would need
++locks and state for each message. So a group cannot use more consumers
++than the topic has partitions, and an idle consumer cannot help a busy
++one. For balance, the paper advises far more partitions than consumers.
++With many partitions to share out, the load can be spread evenly.
+ 
+ ![A producer picks a partition by a hash of the customer ID. All messages of customer A are in partition 0 and are worked in order by consumer 1; those of customer B are in partition 1 with consumer 2. A third consumer in the same group has no partition and gets no work.](../assets/queues-and-logs/one-partition-one-consumer.svg)
+ 
+@@ -195,8 +196,8 @@
+ 
+ - **Delay.** Every message waits for a consumer. A 2019 article in the
+   Amazon Builders' Library, Amazon's collection of engineering articles,
+-  states the trade: more durability and availability, paid for with extra
+-  latency at times, from retries.
++  states the trade: a system that is more durable and more available,
++  and now and then slower, because of retries.
+ - **One more thing that can be down.** The producer is now only as
+   available as the broker. The broker is also a store that must survive
+   losing a machine. Kafka today keeps each partition as a replicated log
+@@ -204,7 +205,7 @@
+ - **Failures the producer never sees.** Once the broker accepts a message,
+   the producer has been told yes. A later failure shows only as retries or
+   as waiting messages. So Amazon measures on the consumer's side, and
+-  watches the age of the oldest message in the queue. For a log the
++  watches the age of the messages in the queue. For a log the
+   measure is **lag**: how far a group's committed offset is behind the
+   newest message in a partition. A talk from the company OneSignal counts
+   it in messages. Engineers at the company Cloudflare describe it as a
+@@ -230,8 +231,8 @@
+ | SQS, how long a message is kept | 4 days by default, 14 at most |
+ | Kafka version 4.4, retention | 7 days by default |
+ | Kafka version 4.4, longest gap between a consumer's requests before it is treated as failed | 5 minutes by default |
+-| Pub/Sub, deliveries before a message is set aside | 5 by default, counted approximately |
+-| RabbitMQ quorum queues, the same | 20 by default, from the repository copy named under Sources |
++| Pub/Sub, delivery attempts before a message is moved away (see "How it fails") | 5 by default, counted approximately |
++| RabbitMQ quorum queues (one of its queue types), the limit on delivery attempts | 20 failed deliveries by default, per the repository copy |
+ 
+ **What the acknowledgement times imply.** At Pub/Sub's default, a consumer
+ that takes 11 seconds over a message, and does not extend the deadline,
+@@ -246,7 +247,7 @@
+ 
+ **No rate of duplicates.** The sources say duplicates are rare and give no
+ figure, so we give none. We also found no current, like-for-like
+-comparison of the speed of a queue and a log.
++comparison of queue and log speed.
+ 
+ ## How it fails
+ 
+@@ -263,7 +264,7 @@
+ Amazon alarms on any message in a dead-letter queue, because it means a
+ bug.
+ 
+-A log keeps no count for each message. A consumer that cannot process the
++A plain log has no count per message. A consumer that cannot process the
+ message at its position stays there, and lag grows on that partition,
+ unless its own code skips past.
+ 
+@@ -291,20 +292,20 @@
+ ### A reader falls off the end of a log
+ 
+ Retention deletes messages whether or not they were read. A 2015 paper by
+-Martin Kleppmann and Jay Kreps says so directly: a consumer that falls
++Martin Kleppmann and Jay Kreps implies it: a consumer that falls
+ further behind than the retention period loses the messages it has not
+-read. A Kafka setting then decides where it resumes: the oldest message
+-left, the newest, or an error. Either jump skips messages without a word.
++read. A Kafka setting then decides: the oldest message left, the newest,
++a set time back, or an error. Each jump skips messages without an error.
+ 
+ ## Going deeper
+ 
+ **The two designs are mechanisms, not products.** RabbitMQ now has
+ streams: a log that reading does not consume, added, its documentation
+-says, because its queues delete on consumption and so cannot replay.
++says, in part as its queues delete on consumption and cannot replay.
+ Kafka's version 4.4 documentation describes share groups: several consumers on one partition,
+ each message acknowledged singly under a lock with a time limit, and
+-delivery attempts counted. The number of consumers may then exceed the
+-number of partitions. Redis Streams keeps a log and, for each group, a
++delivery attempts counted. A group may then have more consumers than
++partitions. Redis Streams keeps a log and, for each group, a
+ list of entries delivered and not yet acknowledged. It has no timeout by
+ default: entries of a consumer that died stay assigned to it until
+ another consumer claims them.
+@@ -322,10 +323,10 @@
+ default or, if set to, refuses new ones. Amazon's article says many of
+ its systems reject work at the producer when a backlog cannot be cleared,
+ while order processing accepts orders and lets the backlog build. Google's
+-book on site reliability engineering prefers a short queue inside a
+-server, so the server refuses early.
++book on site reliability engineering for steady load prefers a short
++queue in a server, to refuse early.
+ 
+-**Features named exactly once have small print.** Kafka's documentation
++**Features called "exactly once" have small print.** Kafka's documentation
+ says so of such claims in general. Its own producer can remove the
+ duplicates that producer resends cause. SQS's first-in-first-out queues
+ drop a resend of the same message within 5 minutes. Neither covers a
+@@ -390,27 +391,27 @@
+ 
+ | Source | Access | Used for |
+ |---|---|---|
+-| Kreps, Narkhede and Rao, [Kafka: a Distributed Messaging System for Log Processing](https://www.microsoft.com/en-us/research/wp-content/uploads/2017/09/Kafka.pdf), NetDB 2011, the venue's copy on Microsoft Research | partial read: sections 1, 2, 3, 5 and 6 in full, the closing paragraph of section 4; figures not seen | The authors' employer and the year; a partition as a log with offsets; an acknowledged offset covering everything before it; deletion by age; moving the position back; consumer groups; one partition read by one consumer of a group, and the reason; many more partitions than consumers; order within a partition only; a rebalance and what the new owner repeats |
+-| Apache Kafka documentation, [Design](https://kafka.apache.org/44/design/design/), version 4.4 | partial read: Motivation, Persistence, The Producer, The Consumer, Message Delivery Semantics, The Share Consumer, the first two paragraphs of Replication | The state a queue's broker keeps for each message; the quoted sentence on a consumer's position; the position stored apart from the messages; pulling and the slow consumer; the gap between work and acknowledgement; at least once and at most once; the producer that cannot tell; the producer choosing a partition by key; the instruction to be idempotent; the warning on exactly-once claims and the producer that removes duplicates; share groups; a partition as a replicated log with a leader and followers |
+-| Apache Kafka documentation, [Introduction](https://kafka.apache.org/44/getting-started/introduction/), version 4.4 | partial read: "Main Concepts and Terminology" only | Messages not deleted after consumption; a setting for each topic on how long to keep them; topics and partitions |
+-| Apache Kafka documentation, configuration reference for [topics](https://kafka.apache.org/44/configuration/topic-configs/) and [consumers](https://kafka.apache.org/44/configuration/consumer-configs/), version 4.4 | partial read: the entries for `retention.ms`, `max.poll.interval.ms` and `auto.offset.reset` among a dozen read | The 7 days; the 5 minutes, and the partitions going to another member; the three choices when the stored offset points at deleted data |
++| Kreps, Narkhede and Rao, [Kafka: a Distributed Messaging System for Log Processing](https://www.microsoft.com/en-us/research/wp-content/uploads/2017/09/Kafka.pdf), NetDB 2011, the copy Kafka's own site links to | partial read: sections 1, 2, 3, 5 and 6 in full, the closing paragraph of section 4; figures not seen | The authors' employer and the year; a partition as a log with offsets; an acknowledged offset covering everything before it; deletion by age; moving the position back; consumer groups; one partition read by one consumer of a group, and the reason; many more partitions than consumers, to spread load evenly; order within a partition only; a rebalance and what the new owner repeats |
++| Apache Kafka documentation, [Design](https://kafka.apache.org/44/design/design/), version 4.4 | partial read: Motivation, Persistence, The Producer, The Consumer, Message Delivery Semantics, The Share Consumer, the opening of Replication | The state a queue's broker keeps for each message; the quoted sentence on a consumer's position; the position stored in an internal topic, apart from the messages; pulling and the slow consumer; the gap between work and acknowledgement; at least once and at most once; the producer that cannot tell; the producer choosing a partition by key; idempotent updates; the warning on exactly-once claims and the producer that removes duplicates; share groups; a partition as a replicated log with a leader and followers |
++| Apache Kafka documentation, [Introduction](https://kafka.apache.org/44/getting-started/introduction/), version 4.4 | partial read: "Main Concepts and Terminology" only | Producers not waiting for consumers; messages kept after consumption for a per-topic time; topics, partitions |
++| Apache Kafka documentation, configuration reference for [topics](https://kafka.apache.org/44/configuration/topic-configs/) and [consumers](https://kafka.apache.org/44/configuration/consumer-configs/), version 4.4 | partial read: the entries for `retention.ms`, `max.poll.interval.ms` and `auto.offset.reset` among a dozen read | The 7 days; the 5 minutes, and the partitions going to another member; the choices when the stored offset points at deleted data |
+ | Kleppmann and Kreps, [Kafka, Samza and the Unix Philosophy of Distributed Data](http://sites.computer.org/debull/A15dec/p4.pdf), IEEE Data Engineering Bulletin, 2015 | partial read: the abstract, section 2 with 2.1, the passage of 4.2 on back-pressure, 4.4 | Each group keeping its own offsets; what repeats after a crash being everything since the last saved position; no more working consumers in a group than partitions; no back-pressure on topics; a consumer behind by more than the retention period losing unread messages |
+ | RabbitMQ team, [AMQP 0-9-1 Model Explained](https://www.rabbitmq.com/tutorials/amqp-concepts) | partial read: brokers, the model in brief, queues, consumers, acknowledgements, rejecting, prefetching | What a broker is; several consumers on one queue; the two times a broker may delete |
+ | RabbitMQ team, [Consumer Acknowledgements and Publisher Confirms](https://raw.githubusercontent.com/rabbitmq/rabbitmq-website/main/docs/confirms.md), repository copy | partial read: from the top to the start of negative acknowledgements for publishes; code skipped | The message lost when deletion is on sending; unacknowledged messages put back when the connection closes, and delivered perhaps to another consumer; the instruction to be idempotent |
+-| RabbitMQ team, [Quorum Queues](https://raw.githubusercontent.com/rabbitmq/rabbitmq-website/main/docs/quorum-queues/index.md), repository copy | partial read: the overview, length limit, the openings on dead lettering and consumer timeout, poison message handling, fault tolerance, data safety; about a fifth of the page | The name poison message; the delivery limit of 20; the message dropped when no destination for dead letters is configured |
++| RabbitMQ team, [Quorum Queues](https://raw.githubusercontent.com/rabbitmq/rabbitmq-website/main/docs/quorum-queues/index.md), repository copy | partial read: the overview, length limit, the openings on dead lettering and consumer timeout, poison message handling, fault tolerance, data safety; about a fifth of the page | Quorum queues as one of RabbitMQ's queue types; the name poison message; the delivery limit of 20; the message dropped when no destination for dead letters is configured |
+ | RabbitMQ team, [Dead Letter Exchanges](https://raw.githubusercontent.com/rabbitmq/rabbitmq-website/main/docs/dlx.md), repository copy | partial read: the first two sections and the first paragraph of "Safety" | The destination for dead letters being an ordinary one |
+ | RabbitMQ team, [Consumers](https://raw.githubusercontent.com/rabbitmq/rabbitmq-website/main/docs/consumers.md) and [Queues](https://raw.githubusercontent.com/rabbitmq/rabbitmq-website/main/docs/queues.md), repository copies | partial read: the openings on the acknowledgement timeout and the single active consumer; the two parts on message ordering | Several consumers and redelivery changing the order; one active consumer for strict order |
+ | RabbitMQ team, [Queue Length Limit](https://raw.githubusercontent.com/rabbitmq/rabbitmq-website/main/docs/maxlength/index.md) and [Streams](https://raw.githubusercontent.com/rabbitmq/rabbitmq-website/main/docs/streams.md), repository copies | partial read: the overview and the two parts on behaviour at the limit; "What is a Stream" and the use cases | The cap, dropping the oldest by default or refusing new messages; streams as a log that reading does not consume, the reason given, and a queue for each reader otherwise |
+ | Amazon Web Services, SQS Developer Guide, [visibility timeout](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html) | partial read: down to the second best-practice point; one figure not seen | Receiving hides and does not remove; deletion before the period ends; the message visible again; the heartbeat; 30 seconds and 12 hours |
+ | Amazon Web Services, SQS Developer Guide, [at-least-once delivery](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html) and [exactly-once processing](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-exactly-once-processing.html) | full text read | The instruction to be idempotent; the resend dropped within 5 minutes |
+ | Amazon Web Services, SQS Developer Guide, [dead-letter queues](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html) and [message quotas](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html) | full text read (dead-letter queues); partial read (quotas: five rows) | A count of receives, then the dead-letter queue, which is an ordinary queue; retention of 4 days and at most 14 |
+-| Google Cloud, Pub/Sub documentation: [subscription properties](https://docs.cloud.google.com/pubsub/docs/subscription-properties), [subscription overview](https://docs.cloud.google.com/pubsub/docs/subscription-overview) and [dead-letter topics](https://docs.cloud.google.com/pubsub/docs/dead-letter-topics), last updated December 2026 | partial read: the parts on retention and the acknowledgement deadline; the opening, workflow and default properties; how dead-letter topics work and how attempts are counted | The acknowledgement deadline, 10 and 600 seconds; the trade between duplicates and delay; the quoted phrase on redelivery; the instruction to be idempotent; 5 attempts, counted approximately |
+-| Amazon Builders' Library, [Avoiding insurmountable queue backlogs](https://builder.aws.com/content/3EuRcgkTP1MI0c7zM8W6HL3WIqA/avoiding-insurmountable-queue-backlogs), 2019 | partial read: the opening sections, the measurements, and from back-pressure to debugging across hosts | Work kept through failures; the offline device; durability and availability for latency; the producer's availability; measuring on the consumer's side and by the age of the oldest message; a second consumer given a message whose work outlasts the timeout, and a third under overload; the alarm on a dead-letter queue; rejecting at the producer, and order processing |
+-| Beyer and others (editors), [Site Reliability Engineering](https://sre.google/sre-book/addressing-cascading-failures/), chapter 22, 2016 | partial read: "Queue Management" only | A short queue inside a server, to refuse early |
++| Google Cloud, Pub/Sub documentation: [subscription properties](https://docs.cloud.google.com/pubsub/docs/subscription-properties), [subscription overview](https://docs.cloud.google.com/pubsub/docs/subscription-overview) , [dead-letter topics](https://docs.cloud.google.com/pubsub/docs/dead-letter-topics) and [lease management](https://docs.cloud.google.com/pubsub/docs/lease-management), last updated December 2026 | partial read: retention and the acknowledgement deadline; the opening, workflow and default properties; dead-letter topics and their count; the opening on lease management | The acknowledgement deadline, 10 and 600 seconds; the trade between duplicates and delay; the quoted phrase on redelivery; the instruction to be idempotent; 5 attempts, counted approximately |
++| Amazon Builders' Library, [Avoiding insurmountable queue backlogs](https://builder.aws.com/content/3EuRcgkTP1MI0c7zM8W6HL3WIqA/avoiding-insurmountable-queue-backlogs), 2019 | partial read: the opening sections, the measurements, and from back-pressure to debugging across hosts | Work kept through failures; the offline device; durability and availability for latency; the producer's availability; measuring on the consumer's side and by the age of messages; a second consumer given a message whose work outlasts the timeout, and a third under overload; the alarm on a dead-letter queue; rejecting at the producer, and order processing |
++| Beyer and others (editors), [Site Reliability Engineering](https://sre.google/sre-book/addressing-cascading-failures/), chapter 22 | partial read: "Queue Management" only | A short queue inside a server, to refuse early |
+ | Redis, [Redis Streams](https://redis.io/docs/latest/develop/data-types/streams/) | partial read: consumer groups, recovering from failures, claiming, the comparison with Kafka partitions | Consumers finishing in their own time; the list of unacknowledged entries; no timeout by default |
+ | Hohpe and Woolf, [Competing Consumers](https://www.enterpriseintegrationpatterns.com/patterns/messaging/CompetingConsumers.html) and [Point-to-Point Channel](https://www.enterpriseintegrationpatterns.com/patterns/messaging/PointToPointChannel.html), the free excerpts of a 2003 book | partial read: problem, solution and first paragraph of each, and the Kafka example | Only one consumer receiving a given message; the idle consumer that cannot help a busy one |
+ | Lily Mara, OneSignal, [How to Build a Reliable Kafka Data Processing Pipeline](https://www.infoq.com/presentations/reliable-kafka-data-processing-pipeline/), a talk on a page InfoQ dates January 2024 | partial read: passages of the official transcript on lag, partitions and the commit problem; video not watched | Lag counted in waiting messages; the messages 0 to 3 and the fix |
+-| Boyle and Medda, Cloudflare, [Tales of Kafka at Cloudflare](https://www.infoq.com/presentations/kafka-cloudflare/), QCon London 2023 (the title is written with an at sign) | transcript read: the full official transcript; video not watched | Lag described as a delay |
++| Boyle and Medda, Cloudflare, [Tales of Kafka at Cloudflare](https://www.infoq.com/presentations/kafka-cloudflare/), QCon London 2023 (the title has an at sign) | transcript read; video not watched | Lag as a delay; a partition's newest and committed offsets |
+ | Yadav, Smillie, Demmer and Johnson, Slack, [Scaling Slack's Job Queue](https://slack.engineering/scaling-slacks-job-queue/), December 2017 | partial read: the opening, the incident, the first architecture and its problems, the design for writing jobs to Kafka | The outage: the slow database, the memory limit, the failed operations, the memory needed to take a job off, the manual recovery, Kafka in front |
+ 
+ **Our own reasoning, not taken from a source:**
+@@ -419,7 +420,6 @@
+   by what each remembers. Kafka's documentation makes the contrast between
+   state for each message and one position.
+ - The first paragraph of "In plain words", on a direct call.
+-- The comparison with servers behind a load balancer.
+ - The sentence that SQS uses a clock in place of the connection, and that
+   Pub/Sub's deadline is the same idea. Each mechanism is the sources'.
+ - The email in the second picture, the customers in the third, and all
+@@ -431,8 +431,8 @@
+   unless its own code skips. It follows from an offset covering everything
+   before it. We did not establish whether Kafka has a dead-letter feature
+   for ordinary consumer groups, so the page claims none either way.
+-- That either jump after falling off the end skips messages without a
+-  word, and the name "falls off the end".
++- That each jump after falling off the end skips messages without an
++  error, and the name "falls off the end".
+ - That the symptom of a short timeout is more work at the slowest moment,
+   and that the exactly-once features described cover no side effect of a
+   consumer.

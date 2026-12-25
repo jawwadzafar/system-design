@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 352" role="img" aria-labelledby="t d">
+  <title id="t">Each partition is read by one consumer of a group, so a third consumer on two partitions gets no work</title>
+  <desc id="d">A producer picks a partition by a hash of the customer ID, so all messages of customer A are in partition 0 and are worked in order by consumer 1, and those of customer B are in partition 1 with consumer 2. A third consumer in the same group has no partition and gets no work.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .new { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 3; }
+    .bad { fill: #F1EDE5; stroke: #C01F45; stroke-width: 2; stroke-dasharray: 4 3; }
+    .ox { fill: #F1EDE5; stroke: #B5411A; stroke-width: 3; }
+    .cross { fill: none; stroke: #C01F45; stroke-width: 2.5; }
+    .idle { fill: #F1EDE5; stroke: #5B6268; stroke-width: 1.5; stroke-dasharray: 4 3; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .go { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .axis { fill: none; stroke: #5B6268; stroke-width: 1; }
+    .head { fill: #1B1F23; }
+    .gohead { fill: #1F6FB2; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .new { fill: #1C2024; stroke: #5AA5E6; }
+      .bad { fill: #1C2024; stroke: #F0668A; }
+      .ox { fill: #1C2024; stroke: #F0834F; }
+      .cross { stroke: #F0668A; }
+      .idle { fill: #1C2024; stroke: #A3A8AD; }
+      .line { stroke: #ECE9E3; }
+      .go { stroke: #5AA5E6; }
+      .axis { stroke: #A3A8AD; }
+      .head { fill: #ECE9E3; }
+      .gohead { fill: #5AA5E6; }
+      .m { fill: #A3A8AD; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path class="gohead" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+  <!-- producer and key -->
+  <text class="b" x="8" y="18">One partition, one consumer of a group</text>
+  <rect class="box" x="8" y="30" width="344" height="34" rx="6"/>
+  <text x="180" y="52" text-anchor="middle">producer: hash of the customer ID</text>
+  <path class="line" d="M100 64V96" marker-end="url(#a)"/>
+  <path class="line" d="M260 64V96" marker-end="url(#a)"/>
+  <rect class="box" x="8" y="100" width="164" height="74" rx="6"/>
+  <text class="b" x="90" y="121" text-anchor="middle">partition 0</text>
+  <rect class="box" x="22" y="132" width="42" height="30" rx="4"/>
+  <text x="43" y="152" text-anchor="middle">A1</text>
+  <rect class="box" x="68" y="132" width="42" height="30" rx="4"/>
+  <text x="89" y="152" text-anchor="middle">A2</text>
+  <rect class="box" x="114" y="132" width="42" height="30" rx="4"/>
+  <text x="135" y="152" text-anchor="middle">A3</text>
+  <path class="go" d="M90 174V206" marker-end="url(#g)"/>
+  <rect class="box" x="8" y="210" width="164" height="34" rx="6"/>
+  <text x="90" y="232" text-anchor="middle">consumer 1</text>
+  <rect class="box" x="188" y="100" width="164" height="74" rx="6"/>
+  <text class="b" x="270" y="121" text-anchor="middle">partition 1</text>
+  <rect class="box" x="202" y="132" width="42" height="30" rx="4"/>
+  <text x="223" y="152" text-anchor="middle">B1</text>
+  <rect class="box" x="248" y="132" width="42" height="30" rx="4"/>
+  <text x="269" y="152" text-anchor="middle">B2</text>
+  <rect class="box" x="294" y="132" width="42" height="30" rx="4"/>
+  <text x="315" y="152" text-anchor="middle">B3</text>
+  <path class="go" d="M270 174V206" marker-end="url(#g)"/>
+  <rect class="box" x="188" y="210" width="164" height="34" rx="6"/>
+  <text x="270" y="232" text-anchor="middle">consumer 2</text>
+  <text x="8" y="268">Customer A is always in partition 0,</text>
+  <text x="8" y="287">so A1, A2, A3 are worked in order.</text>
+  <rect class="idle" x="8" y="304" width="164" height="34" rx="6"/>
+  <text x="90" y="326" text-anchor="middle">consumer 3</text>
+  <text class="m" x="184" y="318">No partition is left,</text>
+  <text class="m" x="184" y="337">so it gets no work.</text>
+</svg>

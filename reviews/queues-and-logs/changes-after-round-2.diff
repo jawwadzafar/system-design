@@ -1,0 +1,33 @@
+--- before	2026-12-25 12:26:19.694925822 +0400
++++ content/blocks/queues-and-logs.md	2026-12-25 12:26:19.712049520 +0400
+@@ -119,8 +119,7 @@
+ means: I have everything before this. Kafka stores the number in an
+ internal topic, apart from the messages.
+ 
+-The number is a place, not a list of finished messages, so the broker
+-cannot delete on consumption. It deletes by age: a message is removed after a set
++The broker does not know whether every reader has finished, so it does not delete on consumption. It deletes by age: a message is removed after a set
+ period, its **retention**. Two things follow:
+ 
+ - **Replay.** A consumer can move its position back and read again, for
+@@ -231,7 +230,7 @@
+ | SQS, how long a message is kept | 4 days by default, 14 at most |
+ | Kafka version 4.4, retention | 7 days by default |
+ | Kafka version 4.4, longest gap between a consumer's requests before it is treated as failed | 5 minutes by default |
+-| Pub/Sub, delivery attempts before a message is moved away (see "How it fails") | 5 by default, counted approximately |
++| Pub/Sub with a dead-letter topic set, attempts before a message is moved to it | 5 by default, counted approximately |
+ | RabbitMQ quorum queues (one of its queue types), the limit on delivery attempts | 20 failed deliveries by default, per the repository copy |
+ 
+ **What the acknowledgement times imply.** At Pub/Sub's default, a consumer
+@@ -405,9 +404,9 @@
+ | Amazon Web Services, SQS Developer Guide, [visibility timeout](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html) | partial read: down to the second best-practice point; one figure not seen | Receiving hides and does not remove; deletion before the period ends; the message visible again; the heartbeat; 30 seconds and 12 hours |
+ | Amazon Web Services, SQS Developer Guide, [at-least-once delivery](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html) and [exactly-once processing](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-exactly-once-processing.html) | full text read | The instruction to be idempotent; the resend dropped within 5 minutes |
+ | Amazon Web Services, SQS Developer Guide, [dead-letter queues](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html) and [message quotas](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html) | full text read (dead-letter queues); partial read (quotas: five rows) | A count of receives, then the dead-letter queue, which is an ordinary queue; retention of 4 days and at most 14 |
+-| Google Cloud, Pub/Sub documentation: [subscription properties](https://docs.cloud.google.com/pubsub/docs/subscription-properties), [subscription overview](https://docs.cloud.google.com/pubsub/docs/subscription-overview) , [dead-letter topics](https://docs.cloud.google.com/pubsub/docs/dead-letter-topics) and [lease management](https://docs.cloud.google.com/pubsub/docs/lease-management), last updated December 2026 | partial read: retention and the acknowledgement deadline; the opening, workflow and default properties; dead-letter topics and their count; the opening on lease management | The acknowledgement deadline, 10 and 600 seconds; the trade between duplicates and delay; the quoted phrase on redelivery; the instruction to be idempotent; 5 attempts, counted approximately |
++| Google Cloud, Pub/Sub documentation: [subscription properties](https://docs.cloud.google.com/pubsub/docs/subscription-properties), [subscription overview](https://docs.cloud.google.com/pubsub/docs/subscription-overview), [dead-letter topics](https://docs.cloud.google.com/pubsub/docs/dead-letter-topics) and [lease management](https://docs.cloud.google.com/pubsub/docs/lease-management), last updated December 2026 | partial read: retention and the acknowledgement deadline; the opening, workflow and default properties; dead-letter topics and their count; the opening on lease management | The acknowledgement deadline, 10 and 600 seconds; the trade between duplicates and delay; the quoted phrase on redelivery; the instruction to be idempotent; 5 attempts, counted approximately |
+ | Amazon Builders' Library, [Avoiding insurmountable queue backlogs](https://builder.aws.com/content/3EuRcgkTP1MI0c7zM8W6HL3WIqA/avoiding-insurmountable-queue-backlogs), 2019 | partial read: the opening sections, the measurements, and from back-pressure to debugging across hosts | Work kept through failures; the offline device; durability and availability for latency; the producer's availability; measuring on the consumer's side and by the age of messages; a second consumer given a message whose work outlasts the timeout, and a third under overload; the alarm on a dead-letter queue; rejecting at the producer, and order processing |
+-| Beyer and others (editors), [Site Reliability Engineering](https://sre.google/sre-book/addressing-cascading-failures/), chapter 22 | partial read: "Queue Management" only | A short queue inside a server, to refuse early |
++| Beyer and others (editors), [Site Reliability Engineering](https://sre.google/sre-book/addressing-cascading-failures/), chapter 22 | partial read: "Queue Management" only | For steady load, a short queue in a server |
+ | Redis, [Redis Streams](https://redis.io/docs/latest/develop/data-types/streams/) | partial read: consumer groups, recovering from failures, claiming, the comparison with Kafka partitions | Consumers finishing in their own time; the list of unacknowledged entries; no timeout by default |
+ | Hohpe and Woolf, [Competing Consumers](https://www.enterpriseintegrationpatterns.com/patterns/messaging/CompetingConsumers.html) and [Point-to-Point Channel](https://www.enterpriseintegrationpatterns.com/patterns/messaging/PointToPointChannel.html), the free excerpts of a 2003 book | partial read: problem, solution and first paragraph of each, and the Kafka example | Only one consumer receiving a given message; the idle consumer that cannot help a busy one |
+ | Lily Mara, OneSignal, [How to Build a Reliable Kafka Data Processing Pipeline](https://www.infoq.com/presentations/reliable-kafka-data-processing-pipeline/), a talk on a page InfoQ dates January 2024 | partial read: passages of the official transcript on lag, partitions and the commit problem; video not watched | Lag counted in waiting messages; the messages 0 to 3 and the fix |

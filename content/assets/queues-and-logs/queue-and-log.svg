@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 428" role="img" aria-labelledby="t d">
+  <title id="t">A queue deletes a message once it is acknowledged; a log keeps it and each reader keeps a place</title>
+  <desc id="d">A queue hands message 1 to one of two consumers and deletes it when that consumer acknowledges it. A log appends message 7 at the end, numbers every message with an offset and deletes nothing on reading: reader group B is at offset 2 and group A at offset 5, each with its own place.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .new { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 3; }
+    .bad { fill: #F1EDE5; stroke: #C01F45; stroke-width: 2; stroke-dasharray: 4 3; }
+    .ox { fill: #F1EDE5; stroke: #B5411A; stroke-width: 3; }
+    .cross { fill: none; stroke: #C01F45; stroke-width: 2.5; }
+    .idle { fill: #F1EDE5; stroke: #5B6268; stroke-width: 1.5; stroke-dasharray: 4 3; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .go { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .axis { fill: none; stroke: #5B6268; stroke-width: 1; }
+    .head { fill: #1B1F23; }
+    .gohead { fill: #1F6FB2; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .new { fill: #1C2024; stroke: #5AA5E6; }
+      .bad { fill: #1C2024; stroke: #F0668A; }
+      .ox { fill: #1C2024; stroke: #F0834F; }
+      .cross { stroke: #F0668A; }
+      .idle { fill: #1C2024; stroke: #A3A8AD; }
+      .line { stroke: #ECE9E3; }
+      .go { stroke: #5AA5E6; }
+      .axis { stroke: #A3A8AD; }
+      .head { fill: #ECE9E3; }
+      .gohead { fill: #5AA5E6; }
+      .m { fill: #A3A8AD; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path class="gohead" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+  <!-- a queue -->
+  <text class="b" x="8" y="18">A queue: hand out, wait, delete</text>
+  <rect class="box" x="8" y="48" width="84" height="34" rx="6"/>
+  <text x="50" y="70" text-anchor="middle">producer</text>
+  <path class="line" d="M92 65H116" marker-end="url(#a)"/>
+  <rect class="box" x="120" y="40" width="118" height="50" rx="6"/>
+  <rect class="box" x="128" y="50" width="30" height="30" rx="4"/>
+  <text x="143" y="70" text-anchor="middle">3</text>
+  <rect class="box" x="164" y="50" width="30" height="30" rx="4"/>
+  <text x="179" y="70" text-anchor="middle">2</text>
+  <rect class="new" x="200" y="50" width="30" height="30" rx="4"/>
+  <text class="b" x="215" y="70" text-anchor="middle">1</text>
+  <path class="go" d="M238 58L266 46" marker-end="url(#g)"/>
+  <rect class="box" x="270" y="30" width="82" height="30" rx="6"/>
+  <text x="311" y="50" text-anchor="middle">consumer</text>
+  <rect class="box" x="270" y="70" width="82" height="30" rx="6"/>
+  <text x="311" y="90" text-anchor="middle">consumer</text>
+  <text x="8" y="124">Message 1 goes to one consumer.</text>
+  <text x="8" y="143">When that consumer acknowledges it,</text>
+  <text x="8" y="162">the queue deletes it.</text>
+  <path class="axis" d="M8 180H352"/>
+  <!-- a log -->
+  <text class="b" x="8" y="206">A log: append, keep, remember a place</text>
+  <text class="m" x="8" y="232">offset</text>
+  <text class="m" x="308" y="232" text-anchor="end">added at the end</text>
+  <path class="go" d="M330 220V244" marker-end="url(#g)"/>
+  <rect class="box" x="8" y="248" width="39" height="32" rx="4"/>
+  <text x="27.5" y="269" text-anchor="middle">0</text>
+  <rect class="box" x="51" y="248" width="39" height="32" rx="4"/>
+  <text x="70.5" y="269" text-anchor="middle">1</text>
+  <rect class="box" x="94" y="248" width="39" height="32" rx="4"/>
+  <text x="113.5" y="269" text-anchor="middle">2</text>
+  <rect class="box" x="137" y="248" width="39" height="32" rx="4"/>
+  <text x="156.5" y="269" text-anchor="middle">3</text>
+  <rect class="box" x="180" y="248" width="39" height="32" rx="4"/>
+  <text x="199.5" y="269" text-anchor="middle">4</text>
+  <rect class="box" x="223" y="248" width="39" height="32" rx="4"/>
+  <text x="242.5" y="269" text-anchor="middle">5</text>
+  <rect class="box" x="266" y="248" width="39" height="32" rx="4"/>
+  <text x="285.5" y="269" text-anchor="middle">6</text>
+  <rect class="new" x="309" y="248" width="39" height="32" rx="4"/>
+  <text class="b" x="328.5" y="269" text-anchor="middle">7</text>
+  <path class="line" d="M113.5 312V286" marker-end="url(#a)"/>
+  <text class="b" x="113.5" y="330" text-anchor="middle">group B</text>
+  <text class="m" x="113.5" y="349" text-anchor="middle">next is 2</text>
+  <path class="line" d="M242.5 312V286" marker-end="url(#a)"/>
+  <text class="b" x="242.5" y="330" text-anchor="middle">group A</text>
+  <text class="m" x="242.5" y="349" text-anchor="middle">next is 5</text>
+  <text x="8" y="378">Reading deletes nothing. Each group</text>
+  <text x="8" y="397">of readers keeps its own place, and a</text>
+  <text x="8" y="416">message goes when it is too old.</text>
+</svg>
