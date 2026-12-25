@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 496" role="img" aria-labelledby="t d">
+  <title id="t">Sharing the tables, or asking the service that owns them</title>
+  <desc id="d">Two arrangements for a tracking service and a billing service. With a shared database both services use one database holding the parcels and invoices tables, and billing reads parcels directly. With a database per service, only tracking uses parcels, only billing uses invoices, and billing asks the tracking service for a parcel's weight. Both services' private tables can sit on one database server.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .mono { font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace; font-size: 13px; }
+    .h { font-size: 15px; font-weight: 700; }
+    .note { font-size: 13px; fill: #5B6268; }
+    .b { font-weight: 700; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .db { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .server { fill: none; stroke: #5B6268; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .rule { stroke: #DAD5CB; stroke-width: 1; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .notice { fill: none; stroke: #B5411A; stroke-width: 2.5; }
+    .noticehead { fill: #B5411A; }
+    .go { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .gohead { fill: #1F6FB2; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .db { stroke: #ECE9E3; }
+      .server { stroke: #A3A8AD; }
+    .rule { stroke: #343A40; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+      .notice { stroke: #F0834F; }
+      .noticehead { fill: #F0834F; }
+      .go { stroke: #5AA5E6; }
+      .gohead { fill: #5AA5E6; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+    <marker id="n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="noticehead" d="M0 0L10 5L0 10z"/>
+    </marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="gohead" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- A. shared database: both services use the same tables -->
+  <text class="h" x="6" y="20">Shared database</text>
+  <text class="note" x="6" y="40">Both services use the same tables.</text>
+
+  <rect class="box" x="6" y="52" width="110" height="46" rx="8"/>
+  <text class="b" x="61" y="72" text-anchor="middle">Tracking</text>
+  <text class="note" x="61" y="90" text-anchor="middle">service</text>
+  <rect class="box" x="244" y="52" width="110" height="46" rx="8"/>
+  <text class="b" x="299" y="72" text-anchor="middle">Billing</text>
+  <text class="note" x="299" y="90" text-anchor="middle">service</text>
+
+  <!-- one database holding both tables -->
+  <rect class="db" x="40" y="138" width="280" height="76" rx="8"/>
+  <rect class="box" x="52" y="148" width="110" height="30" rx="4"/>
+  <text class="mono" x="107" y="168" text-anchor="middle">parcels</text>
+  <rect class="box" x="198" y="148" width="110" height="30" rx="4"/>
+  <text class="mono" x="253" y="168" text-anchor="middle">invoices</text>
+  <text class="note" x="180" y="202" text-anchor="middle">one database</text>
+
+  <path class="line" d="M70 98V146" marker-end="url(#a)"/>
+  <path class="line" d="M296 98V146" marker-end="url(#a)"/>
+  <!-- the one thing to notice: billing reads the tracker's table -->
+  <path class="notice" d="M256 98L146 146" marker-end="url(#n)"/>
+
+  <path class="notice" d="M6 232H30"/>
+  <text x="38" y="237">Billing reads parcels directly.</text>
+
+  <line class="rule" x1="6" y1="254" x2="354" y2="254"/>
+
+  <!-- B. a database per service: one owner per table, still one server -->
+  <text class="h" x="6" y="282">A database per service</text>
+  <text class="note" x="6" y="302">Each table has one owner.</text>
+
+  <rect class="box" x="6" y="314" width="110" height="46" rx="8"/>
+  <text class="b" x="61" y="334" text-anchor="middle">Tracking</text>
+  <text class="note" x="61" y="352" text-anchor="middle">service</text>
+  <rect class="box" x="244" y="314" width="110" height="46" rx="8"/>
+  <text class="b" x="299" y="334" text-anchor="middle">Billing</text>
+  <text class="note" x="299" y="352" text-anchor="middle">service</text>
+
+  <!-- billing asks tracking through its interface -->
+  <path class="go" d="M244 344H119" marker-end="url(#g)"/>
+  <text x="180" y="334" text-anchor="middle">asks for weight</text>
+
+  <!-- one server, dashed, holding each service's private tables -->
+  <rect class="server" x="6" y="386" width="348" height="104" rx="8"/>
+  <text class="note" x="180" y="405" text-anchor="middle">one database server</text>
+
+  <path class="line" d="M61 360V414" marker-end="url(#a)"/>
+  <path class="line" d="M299 360V414" marker-end="url(#a)"/>
+
+  <rect class="db" x="16" y="416" width="140" height="64" rx="8"/>
+  <text class="note" x="28" y="435">tracking's tables</text>
+  <rect class="box" x="28" y="442" width="116" height="28" rx="4"/>
+  <text class="mono" x="86" y="461" text-anchor="middle">parcels</text>
+
+  <rect class="db" x="204" y="416" width="140" height="64" rx="8"/>
+  <text class="note" x="216" y="435">billing's tables</text>
+  <rect class="box" x="216" y="442" width="116" height="28" rx="4"/>
+  <text class="mono" x="274" y="461" text-anchor="middle">invoices</text>
+</svg>
