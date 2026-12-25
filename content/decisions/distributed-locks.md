@@ -31,7 +31,7 @@ so a stalled worker can lose it unaware.
     write conditional.
   - Otherwise: a lock whose fencing token the resource checks on every
     write.
-  - It cannot check: no lock makes it safe. Make the action safe to repeat, or claim it first in your own database.
+  - Cannot check: no lock makes it safe. Make the action safe to repeat, or claim it first in your own database.
 
 ## Before you read
 
