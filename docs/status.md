@@ -22,7 +22,7 @@ Each finished page is its own commit. Pages written before the path existed
 sit at their new step numbers; the gaps before them are the next work.
 
 <!-- progress:start -->
-26 of 72 pages published.
+27 of 72 pages published.
 
 | # | Page | State |
 |---|---|---|
@@ -45,16 +45,17 @@ sit at their new step numbers; the gaps before them are the next work.
 | 17 | load-balancing | **published** |
 | 18 | queues-and-logs | **published** |
 | 19 | time-and-order | **published** |
-| 20 | agreement | written, in review (round 1) |
+| 20 | agreement | **published** |
 | 21 | which-database | **published** |
-| 22 | denormalise | written, awaiting review |
+| 22 | denormalise | written, in review (round 1) |
+| 23 | shared-or-separate-database | written, awaiting review |
 | 27 | add-a-cache | **published** |
 | 28 | read-replicas | **published** |
 | 32 | how-consistent | **published** |
 | 33 | idempotency | **published** |
 | 38 | sync-or-async | **published** |
 | 44 | monolith-or-services | researched, not written |
-| | Trade-offs and decisions: 23 shared-or-separate-database, 24 choose-ids, 25 blob-storage, 26 schema-changes, 29 scale-up-or-out, 30 shard-a-database, 31 use-a-cdn, 34 cross-service-transactions, 35 distributed-locks, 36 ordering, 37 consensus, 39 queue-or-log, 40 delivery-guarantees, 41 api-style, 42 push-or-poll, 43 api-gateway, 45 service-boundaries, 46 where-state-lives, 47 batch-or-stream | planned |
+| | Trade-offs and decisions: 24 choose-ids, 25 blob-storage, 26 schema-changes, 29 scale-up-or-out, 30 shard-a-database, 31 use-a-cdn, 34 cross-service-transactions, 35 distributed-locks, 36 ordering, 37 consensus, 39 queue-or-log, 40 delivery-guarantees, 41 api-style, 42 push-or-poll, 43 api-gateway, 45 service-boundaries, 46 where-state-lives, 47 batch-or-stream | planned |
 | 48 | timeouts-and-retries | **published** |
 | | Strategies: surviving, running and growing: 49 overload, 50 rate-limiting, 51 redundancy, 52 degrade-gracefully, 53 hot-keys, 54 multi-region, 55 backup-and-recovery, 56 what-to-measure, 57 safe-deploys, 58 capacity-headroom, 59 cost, 60 multi-tenancy, 61 event-driven, 62 fan-out, 63 add-search, 64 counting | planned |
 | | Case studies and drills: 65 url-shortener, 66 rate-limiter, 67 notification-service, 68 news-feed, 69 chat-service, 70 payment-ledger, 71 file-sharing, 72 metrics-pipeline | planned |
@@ -86,6 +87,11 @@ marks a page published after checking that both reports open with PASS.
 ## Blocked or waiting on the owner
 
 Nothing blocks the writing, and nothing waits on the owner.
+
+One reading the owner may want to overrule: a robots block that names AI
+clients but disallows only some folders is treated as refusing those folders
+only ([sources.md](sources.md)). It was applied to GitLab's blog for step 23
+(`shared-or-separate-database`); the notes there say which claims depend on it.
 
 ## Known limits and honest notes
 

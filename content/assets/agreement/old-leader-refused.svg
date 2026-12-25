@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 250" role="img" aria-labelledby="t d">
+  <title id="t">An old leader is refused by a follower with a later term</title>
+  <desc id="d">A leader that has been replaced without knowing sends an entry marked with its old term. A follower in a later term refuses it and replies with the later term. The old leader then adopts that term and becomes a follower, so its entries cannot be committed.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .new { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 2.5; }
+    .wait { fill: #F1EDE5; stroke: #9A5B00; stroke-width: 2; }
+    .key { fill: #F1EDE5; stroke: #B5411A; stroke-width: 3; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .steel { fill: none; stroke: #1F6FB2; stroke-width: 2; }
+    .ok { fill: none; stroke: #2E7D4F; stroke-width: 2; }
+    .okhead { fill: #2E7D4F; }
+    .mark { fill: none; stroke: #B5411A; stroke-width: 3; }
+    .life { fill: none; stroke: #5B6268; stroke-width: 1; }
+    .head { fill: #1B1F23; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .new { fill: #1C2024; stroke: #5AA5E6; }
+      .wait { fill: #1C2024; stroke: #E0A030; }
+      .key { fill: #1C2024; stroke: #F0834F; }
+      .line { stroke: #ECE9E3; }
+      .steel { stroke: #5AA5E6; }
+      .ok { stroke: #5BBF86; }
+      .okhead { fill: #5BBF86; }
+      .mark { stroke: #F0834F; }
+      .life { stroke: #A3A8AD; }
+      .head { fill: #ECE9E3; }
+      .m { fill: #A3A8AD; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="okhead" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+  <!-- the two machines -->
+  <rect class="box" x="8" y="8" width="150" height="52" rx="8"/>
+  <text class="b" x="83" y="30" text-anchor="middle">Old leader</text>
+  <text x="83" y="50" text-anchor="middle">still in term 3</text>
+  <rect class="box" x="202" y="8" width="150" height="52" rx="8"/>
+  <text class="b" x="277" y="30" text-anchor="middle">Follower</text>
+  <text x="277" y="50" text-anchor="middle">now in term 4</text>
+  <path class="life" d="M83 60V168M277 60V176"/>
+
+  <!-- the stale request -->
+  <text x="180" y="92" text-anchor="middle">new entry, term 3</text>
+  <path class="line" d="M83 100H275" marker-end="url(#a)"/>
+
+  <!-- the refusal: a defence working, marked with a tick -->
+  <path class="ok" d="M108 132l5 6l10 -12"/>
+  <text x="188" y="138" text-anchor="middle">refused: term is 4</text>
+  <path class="ok" d="M277 148H85" marker-end="url(#g)"/>
+
+  <!-- the result -->
+  <rect class="box" x="8" y="170" width="206" height="40" rx="8"/>
+  <text x="111" y="195" text-anchor="middle">adopts term 4, steps down</text>
+
+  <!-- what to notice -->
+  <text class="b" x="8" y="238">A smaller term is always refused.</text>
+</svg>

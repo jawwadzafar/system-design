@@ -1,0 +1,676 @@
+diff -ru before/agreement.md after/agreement.md
+--- before/agreement.md	2026-12-25 12:38:38.296943648 +0400
++++ after/agreement.md	2026-12-25 12:44:28.223000900 +0400
+@@ -7,8 +7,8 @@
+   - "Work out the majority for a group of any size, and how many failed members the group survives."
+   - "Explain why a newly elected leader cannot lack a change that an earlier leader committed."
+   - "Tell a group that has stopped deciding from one that decided wrongly, and name what stopped it."
+-summary: "A group of machines agrees by majority: one leader per numbered term, and a change is final once a majority has stored it. The group never decides wrongly, but it can stop deciding."
+-minutes: 13
++summary: "A group of machines agrees by majority: one leader per numbered term, and a change is final once its leader has it on a majority. The group never decides wrongly, but it can stop deciding."
++minutes: 14
+ status: in-review
+ fact_check: pending
+ comprehension: pending
+@@ -23,7 +23,7 @@
+ cannot both win.**
+ 
+ A group of machines agrees by electing one leader for each numbered term,
+-and by counting a change as decided once a majority has stored it. A later
++and a change is decided once its leader has it on a majority. A later
+ leader needs votes from a majority. One of those voters holds the change,
+ so nothing decided is lost.
+ 
+@@ -49,28 +49,29 @@
+ agreement protocol.
+ 
+ The difficulty is the one from the
+-[networks step](unreliable-networks.md). Kleppmann notes that a detector
+-built on timeouts may suspect a leader that is working, for instance after
+-a spike in network delay. Two machines can then each believe they lead.
++[networks step](unreliable-networks.md). Kleppmann notes that a timeout
++can wrongly blame a healthy leader, say when the network slows for a
++moment. Two machines can then each believe they lead.
+ 
+ Leslie Lamport, a computer scientist, states the problem in a 2001 paper:
+-machines propose values, and a single one of them is chosen. Kleppmann
++machines propose values, and exactly one of those is picked. Kleppmann
+ adds that the choice is final. Getting a group to do this is called
+ **consensus**.
+ 
+ Real systems agree on a list, not on one value. The paper on Raft, an
+ agreement protocol published in 2014 by Diego Ongaro and John Ousterhout
+ of Stanford University, describes the arrangement. Each machine keeps a
+-log of commands and runs them in order. If a command gives the same result
++log of commands, one entry per command, and runs them in order. If a command gives the same result
+ wherever it runs, every machine reaches the same state. The paper calls
+ this a **replicated state machine**.
+ 
+-![Five machines each hold a copy of one log. The leader and follower A hold entries 1 to 4, follower B holds 1 to 3, and followers C and D hold 1 and 2. Entries 1 to 3 are on at least three of the five machines, a majority, so they are committed. Entry 4 is on two machines and is not committed yet.](../assets/agreement/one-log-five-copies.svg)
++![One log kept on five machines, drawn as a list of four entries with a mark for each machine that has stored the entry. Entries 1 and 2 are on all five machines. Entry 3 is on the leader and followers A and B, three of five, a majority, so entries 1 to 3 are final. Entry 4 is on the leader and follower A only, and is not final yet.](../assets/agreement/one-log-five-copies.svg)
+ 
+-*One log, five copies. Illustrative; our own drawing.*
++*One log, five copies, counted entry by entry. Illustrative; our own
++drawing.*
+ 
+-Google's book *Site Reliability Engineering* says choosing a leader is an
+-equivalent problem, and that locking is a version of it. The protocols
++Google's book *Site Reliability Engineering* treats choosing a leader as
++the same problem in another form, and locking as one more. The protocols
+ here assume machines that stop and restart, and messages that are lost,
+ late or repeated. They do not cover a machine that sends false messages.
+ 
+@@ -83,15 +84,15 @@
+ groups.
+ 
+ Lamport's paper builds on this: if each machine accepts at most one value,
+-a majority can accept at most one value. Raft uses the overlap twice, once
++no two values can each be accepted by a majority. Raft uses the overlap twice, once
+ to choose a leader and once to keep what was decided. The rest of this
+ section follows Raft. Two stores that other systems coordinate through,
+ etcd and Consul, use it.
+ 
+ ### A term has at most one leader
+ 
+-Raft numbers its **terms** 1, 2, 3 and so on. Each term begins with an
+-election, and each machine stores the current term, which only goes up.
++Raft numbers its **terms** 1, 2, 3 and so on. An election opens each
++term, and each machine stores the current term, which only goes up.
+ 
+ The leader sends regular messages, called **heartbeats**, to show it is
+ alive. A follower that hears nothing for a set time, its **election
+@@ -106,26 +107,26 @@
+ A term can end with no winner, when the votes split. The candidates then
+ time out and try again in a higher term. To stop that repeating, each
+ machine picks its timeout at random from a range, 150 to 300 ms in the
+-paper's example. One machine usually times out first, wins, and sends
+-heartbeats before the others time out.
++paper's example. Usually one machine's timer runs out well ahead, and it
++is leader before any other starts.
+ 
+ ### An old leader is refused, not stopped
+ 
+-Kleppmann's notes are exact about what this gives. One leader per term can
++Kleppmann's notes say what this gives. One leader per term can
+ be guaranteed. Two machines that each believe they lead, in different
+ terms, cannot be prevented.
+ 
+ So every message carries its sender's term. A machine that sees a larger
+-term than its own adopts it. A machine that receives a request with a
+-smaller term rejects it, and replies with its own term. The old leader
++term than its own adopts it. A request marked with a smaller term is
++turned down, and the reply carries the receiver's own term. The old leader
+ reads the reply and goes back to being a follower.
+ 
+ ![An old leader still in term 3 sends an entry to a follower that has moved to term 4. The follower refuses the entry and replies with term 4. The old leader adopts term 4 and steps down to follower. The refusal is what tells the old leader it has been replaced.](../assets/agreement/old-leader-refused.svg)
+ 
+ *A stale term is refused. Our own drawing.*
+ 
+-Raft's paper says terms act as a logical clock, the kind of counter the
+-step on time and order described.
++Raft's paper likens terms to a logical clock, the kind of counter the step
++on time and order described.
+ 
+ ### An entry is committed once a majority has stored it
+ 
+@@ -139,15 +140,17 @@
+ committed, and they run the commands up to that point.
+ 
+ A slow minority does not delay this. The leader keeps resending to the
+-others for as long as it takes.
++others for as long as needed.
+ 
+-A check keeps the logs identical. Each message carries the position and
+-term of the entry before the new ones, and a follower that lacks that
+-exact entry refuses. The leader steps back until the two logs match. The
+-follower deletes what comes after the match and takes the leader's
+-entries. etcd's documentation says what a leader change can cost: entries
+-the old leader had not committed may be rewritten, and no committed write
+-is lost.
++A leader change can leave logs that differ. etcd's documentation says
++what that can cost: entries the old leader had not committed may be
++rewritten, and what was committed always survives.
++
++A check finds and repairs the difference. Each message carries the
++position and term of the entry just before the new ones. A follower that
++lacks that exact entry refuses. The leader then retries from further back,
++until it reaches an entry both logs hold. The follower deletes
++what comes after that entry and takes the leader's entries.
+ 
+ ### A new leader holds every committed entry
+ 
+@@ -155,58 +158,61 @@
+ than its own. The comparison is of the last entries. The later term wins,
+ and with equal terms the longer log wins.
+ 
+-Now use the overlap. A committed entry is on a majority. A winning
++A committed entry is on a majority. A winning
+ candidate has votes from a majority. At least one machine is in both: it
+-holds the entry and it voted for the winner. It would have refused a
+-candidate whose log lacked the entry.
++holds the entry and it voted for the winner. The paper shows it refuses a
++candidate whose log lacks it.
+ 
+-![Five machines in a row. Machines A, B and C hold a committed entry. A candidate needs three votes, and any three machines, here C, D and E, include at least one that holds the entry. Machine C is in both groups, and it refuses its vote to a candidate whose log lacks the entry.](../assets/agreement/two-majorities-share-a-member.svg)
++![The five machines of the first picture, drawn as a count of votes after the leader has crashed. The leader and followers A and B hold a committed entry, entry 3. Follower D, whose log stops at entry 2, asks for votes and needs three. It gets its own and follower C's. The third could only come from a machine that holds the entry, and those refuse a candidate whose log lacks it. D stays at two votes and cannot lead.](../assets/agreement/two-majorities-share-a-member.svg)
+ 
+-*The overlap that keeps a decision. Our own drawing.*
++*One candidate's vote count. Illustrative; our own drawing.*
+ 
+-This is the outline of the paper's argument, not its proof, which has
+-more steps.
++In the picture the refusal is plain: follower D's log is the shorter one.
++The general case is the step we skip: the paper's proof, not this outline,
++shows that a log without a committed entry always loses the comparison.
+ 
+ ### It never decides wrongly, and it may not decide
+ 
+ The group makes two promises of different strength. **Safety** means
+ nothing wrong happens: one entry per position, and a committed entry
+-stays. Raft's paper says safety does not depend on timing. It survives
++stays. Raft's paper says safety is kept whatever the timing. It survives
+ delay, loss, repeats, reordering and restarts.
+ 
+ **Liveness** means something is eventually decided. The paper promises it
+-only while a majority of the machines run and can reach each other and
+-the clients. It also needs the time to send a message to every member and
++only when more than half the machines are up, connected to one another
++and reachable by clients. It also needs the time to send a message to every member and
+ hear back to be far shorter than the election timeout.
+ 
+-The theorem in the [networks step](unreliable-networks.md) says this gap
+-cannot be closed: with no limit on delay, no deterministic protocol is
+-guaranteed to finish if even one machine may die. Its authors add that this does not show the problem
+-is unsolvable in practice. Lamport draws the consequence: a reliable
+-election must use randomness or real time, such as timeouts. Raft uses
+-both.
++Liveness cannot be promised outright. The theorem in the
++[networks step](unreliable-networks.md) says why: with no limit on delay,
++no deterministic protocol is guaranteed to finish if even one machine may
++die. Deterministic means it never uses chance. Its authors caution that
++this does not rule out solving the problem in practice. Lamport draws the
++consequence: a reliable election needs chance or a clock, such as a
++timeout. Raft uses both.
+ 
+ ## What it costs
+ 
+ - **A round trip and disk writes on every write.** The leader writes the
+   entry, sends it out, and waits until a majority has written it. Google's
+-  book lists those steps, and etcd's documentation says a majority of
+-  members must write every request to disk.
++  book lists those steps, and etcd's documentation says every request has
++  to reach the disks of a majority of members.
+ - **One machine in the path of every write.** Google's book notes that all
+   changes go through the leader. A client far from it pays an extra
+-  network trip, and the leader's outgoing bandwidth is a bottleneck.
+-- **Slower writes as the group grows.** etcd's documentation says a
+-  cluster should probably have no more than seven members, because each
+-  write goes to more machines.
+-- **Stops.** During an election etcd accepts no writes. With no majority,
++  network trip, and what the leader can send limits the group.
++- **Slower writes as the group grows.** etcd's documentation advises
++  against more than seven members, because each write goes to more
++  machines.
++- **Stops.** In an election etcd processes no writes. With no majority,
+   a group commits nothing at all.
+ - **Distance.** A group spread over data centres waits on every write for
+   the nearest majority to answer.
+ - **A hard thing to build.** *Paxos Made Live*, a 2007 paper from Google,
+   reports that a page of pseudocode became several thousand lines of C++.
+-  Google's book advises using an implementation that is proven and tested.
++  Google's book advises relying on an implementation that others have
++  proven and tested hard.
+ 
+-When agreement is worth these costs is settled on a later page.
++A later page settles when agreement is worth these costs.
+ 
+ ## Rough numbers
+ 
+@@ -226,13 +232,15 @@
+ **Time without a leader.** etcd 3.6 ships with a heartbeat every 100 ms
+ and an election timeout of 1,000 ms, and says an election takes about one
+ election timeout. So a crashed leader costs about a second without writes.
+-That is our sum, not a measurement. The 2006 paper on Chubby, Google's
+-lock service, reports two elections of 6 and 4 seconds. These are
+-different systems and different measures. We found no first-party
+-measurement of etcd's failover time in production.
++That is our sum, not a measurement. Google's 2006 paper on Chubby, its
++lock service, reports elections of 6, 4 and up to 30 s. These are
++different systems and different measures. One production report of an
++etcd failover, below, says about 10 seconds. It does not give that
++cluster's timeout setting, so the two do not conflict: ours is arithmetic
++on defaults, theirs is one event.
+ 
+ **What one write waits for.** Google's book, 2016, uses working figures,
+-not measurements. A round trip inside a data centre is on the order of a
++not measurements. A round trip inside a data centre takes about a
+ millisecond, and New York to London is 70 ms. If a small disk write takes
+ about 10 ms, then 1,000 ÷ 10 = 100 operations a second, before several are
+ grouped into one disk write.
+@@ -242,8 +250,8 @@
+ ### Without a majority, it stops
+ 
+ The Raft project's site says a group with more failures than it tolerates
+-stops making progress "but will never return an incorrect result". Consul's
+-documentation says recovery typically needs manual intervention. Google's
++gets no further "but will never return an incorrect result". Consul's
++documentation says a person usually has to step in to recover. Google's
+ book warns why: the missing members may have seen a decision the survivors
+ did not, so forcing a new group risks losing data.
+ 
+@@ -252,31 +260,37 @@
+ ### With a majority up, it can still decide nothing
+ 
+ Cloudflare, a network company, reported that on 2 November 2020 a switch
+-began to half-work. Behind it sat one member of a three-member etcd
+-cluster. That member could not reach the leader but could reach the third
+-member, which could reach both.
+-
+-By Cloudflare's account, the cut-off member kept starting elections and
+-voting for itself, while the third member kept voting for the leader.
+-Elections block writes, so the cluster was read-only for the six minutes
+-until the switch recovered. Databases that depended on it then promoted a
+-replica. The effects lasted six hours and 33 minutes.
++began to half-work. Behind it sat one of the three etcd members it names.
++That member could not reach the leader but could reach the third member,
++which could reach both.
++
++By its account, the cut-off member called election after election and
++backed itself; the third member backed the leader each time. Elections
++block writes, so the cluster was read-only until the switch recovered six
++minutes later. The effects lasted six hours and 33 minutes.
++
++The report does not say why two healthy members stalled. Our guess, from
++the term rule: each election raised the term, and a leader shown a larger
++term steps down.
+ 
+ *How it shows:* repeated elections, with a majority running.
+ 
+-### A slow member hurts more than a dead one
++### It keeps deciding, too slowly to use
+ 
+ Roblox, an online games platform, was down for 73 hours in October 2021.
+-Its report describes one Consul cluster of five voting members that many
+-systems depended on. No majority was lost. The median time to write to
+-Consul rose from under 300 ms to 2 seconds.
++Its report describes one Consul cluster of five voting members, used by
++many systems. It reports no lost majority. Median Consul write time
++rose from under 300 ms to 2 seconds.
+ 
+-The report gives two causes, both beneath the protocol: a new Consul
++The report gives two causes, neither in the protocol's rules: a new Consul
+ feature that blocked writes under heavy load, and the library that stores
+ Consul's log. It also notes that hardware which is slow, not failed, can
+ drag down the whole cluster.
+ 
+-*How it shows:* write times climb with every member up.
++That fits the earlier rule: a slow follower in a minority is not waited
++for. The leader is in every write's path, as is software all members run.
++
++*How it shows:* write times climb, and no majority is lost.
+ 
+ ### The election is quick and the client is not
+ 
+@@ -285,8 +299,8 @@
+ about 10 seconds, as designed. Two clients kept a connection to the dead
+ machine, and some writes failed for about 12 minutes until they were restarted.
+ 
+-A leader change also leaves the unknown outcome of the networks step. A
+-write that timed out may or may not be committed. Raft's paper has clients
++After a leader change, a write that timed out may or may not be
++committed: the unknown outcome of the networks step. Raft's paper has clients
+ number their commands, so a retry is not run twice, as in the
+ [step on safe retries](../decisions/idempotency.md).
+ 
+@@ -297,21 +311,21 @@
+ numbered lower, and to report what they have already accepted. It must
+ then propose the highest-numbered value reported, or its own if none was.
+ A 2020 paper by Heidi Howard and Richard Mortier finds the two protocols
+-very similar. They differ mainly in the election: Raft lets only a machine
+-with an up-to-date log lead, and Paxos lets any machine lead and then
+-catch up.
++very similar. They differ mainly in the election. A Raft leader must
++already have an up-to-date log. A Paxos leader may fill its log in after
++winning.
+ 
+-**"Stored on a majority" has a condition.** The rule says the leader that
+-created the entry. Raft's paper explains that an entry from an earlier
++**"Stored on a majority" has a condition.** The rule: "the leader that
++created the entry". Raft's paper explains that an entry from an earlier
+ term can sit on a majority and still be overwritten. A leader counts
+ copies only for entries of its own term, and earlier ones become committed
+ along with them.
+ 
+ **A read needs care too.** A leader that has been replaced without knowing
+-could answer from an old copy. Raft has it exchange heartbeats with a
+-majority before answering a read. Chubby gives its leader a lease
++could answer from an old copy. Raft has it check with a majority, by
++heartbeat, before it answers. Chubby gives its leader a lease
+ instead, a promise from a majority that lasts a few seconds. The Raft
+-paper objects that a lease relies on timing for safety.
++paper objects that a lease's safety hangs on clocks.
+ 
+ **A majority is enough, and not required.** A 2016 paper, *Flexible
+ Paxos*, shows the overlap is needed only between electing and replicating.
+@@ -349,11 +363,11 @@
+ </details>
+ 
+ <details>
+-<summary>3. In a three-member cluster all three processes run, and two can reach each other. Writes fail for minutes and the logs show election after election. Was anything decided wrongly?</summary>
++<summary>3. In a three-member cluster all three processes run. One cannot reach the leader but can reach the third. Writes fail for minutes and the logs show election after election. Was anything decided wrongly?</summary>
+ 
+-No. Safety is intact: nothing wrong was committed. Liveness is lost. One
+-member cannot reach the leader and keeps starting elections, and
+-elections block writes. Look at the network path to that member.
++No. Safety is intact: nothing wrong was committed. Liveness is lost: that
++member keeps starting elections, and elections block writes. Look at its
++network path.
+ 
+ </details>
+ 
+@@ -365,12 +379,12 @@
+   compaction.
+   [Read](https://raft.github.io/raft.pdf)
+ - **Martin Kleppmann, Distributed Systems lecture notes, chapter 6**
+-  (about 12 pages). From one leader to terms and quorums in small steps.
++  (about 10 pages). From one leader to terms and quorums in small steps.
+   Read in part.
+   [Read](https://www.cl.cam.ac.uk/teaching/2122/ConcDisSys/dist-sys-notes.pdf)
+ - **Chandra, Griesemer and Redstone, "Paxos Made Live"** (16 pages). What
+   it took to run the algorithm in production. Read in part.
+-  [Read](https://research.google/pubs/paxos-made-live-an-engineering-perspective-2006-invited-talk/)
++  [Read](https://research.google.com/archive/paxos_made_live.pdf)
+ - **Roblox, "Roblox Return to Service"** (a long read). A coordination
+   cluster as a single point of failure. Read in part.
+   [Read](https://blog.roblox.com/2022/01/roblox-return-to-service-10-28-10-31-2021/)
+@@ -387,9 +401,9 @@
+ | Raft project, [The Raft Consensus Algorithm](https://raft.github.io/) | partial read: the opening sections and the lists of publications and talks | Stopping without returning an incorrect result |
+ | Leslie Lamport, [Paxos Made Simple](https://lamport.azurewebsites.net/pubs/paxos-simple.pdf), 2001 | partial read: sections 1 and 2 and the start of 3 | The problem of choosing a single value; two majorities sharing a member, and at most one value; randomness or real time for elections; the outline of Paxos |
+ | Fischer, Lynch and Paterson, [Impossibility of Distributed Consensus with One Faulty Process](https://groups.csail.mit.edu/tds/papers/Lynch/jacm85.pdf), 1985 | partial read: the abstract, the introduction, one paragraph of section 2, Theorem 2 and the conclusion; the proof not read | The theorem as restated from the networks step; the authors' remark about practice |
+-| Martin Kleppmann, [Distributed Systems lecture notes](https://www.cl.cam.ac.uk/teaching/2122/ConcDisSys/dist-sys-notes.pdf), University of Cambridge, 2021 | partial read: the opening of chapter 6, section 6.1, the first page of 6.2 and four slides of 7.1 | A fixed leader as a single point of failure; a timeout detector suspecting a working leader; the choice being final; one leader per term and two leaders in different terms; "deterministic" in the theorem; consensus against atomic commit |
++| Martin Kleppmann, [Distributed Systems lecture notes](https://www.cl.cam.ac.uk/teaching/2122/ConcDisSys/dist-sys-notes.pdf), University of Cambridge, 2021 | partial read: the opening of chapter 6, section 6.1, the first page of 6.2 and four slides of 7.1 | A fixed leader as a single point of failure; a timeout wrongly blaming a healthy leader; the choice being final; one leader per term and two leaders in different terms; "deterministic" in the theorem; consensus against atomic commit |
+ | Google, *Site Reliability Engineering*, [ch. 23, Managing Critical State](https://sre.google/sre-book/managing-critical-state/), 2016 | partial read: how consensus works, the Paxos overview, architecture patterns through locking, and the performance parts on latency, stable leaders, batching, disk access and number of replicas; figures not seen | Leader election and locking as the same problem; faults not covered; the steps of one write; writes through the leader; forcing a new group risking data loss; the advice on implementations; the working figures and the 100 a second |
+-| Chandra, Griesemer and Redstone, [Paxos Made Live](https://research.google/pubs/paxos-made-live-an-engineering-perspective-2006-invited-talk/), 2007 | partial read: sections 1 to 4, 5.1 to 5.4, the end of 6, section 7 and the start of 8 | Pseudocode becoming several thousand lines |
++| Chandra, Griesemer and Redstone, [Paxos Made Live](https://research.google.com/archive/paxos_made_live.pdf), 2007 | partial read: sections 1 to 4, 5.1 to 5.4, the end of 6, section 7 and the start of 8 | Pseudocode becoming several thousand lines |
+ | Mike Burrows, [The Chubby lock service for loosely-coupled distributed systems](https://research.google/pubs/the-chubby-lock-service-for-loosely-coupled-distributed-systems/), 2006 | partial read: the abstract, section 1, 2.1, half of 2.2, 2.4 and part of 4.1 | Elections of 6 and 4 seconds; the leader's lease |
+ | etcd, [Frequently asked questions](https://etcd.io/docs/v3.6/faq/), documentation for v3.6 | full text read | The table of majorities; why odd sizes; no more than seven members; waiting on a distant majority |
+ | etcd, [Tuning](https://etcd.io/docs/v3.6/tuning/), documentation for v3.6 | full text read | The 100 ms heartbeat and 1,000 ms election timeout |
+@@ -408,16 +422,21 @@
+   under them are Lamport's, the Raft paper's and Kleppmann's.
+ - The count of six places among five machines. Lamport and Google's book
+   state the overlap; the arithmetic is ours.
+-- Calling the follower's term check the fencing of the replication step,
+-  in the picture.
+-- Reducing the paper's argument for a new leader to two steps. The paper's
+-  own sketch is longer and we do not present ours as a proof.
++- Reducing the paper's argument for a new leader to two steps, and naming
++  the step we skip. The paper's own sketch is longer and we do not present
++  ours as a proof. That follower D's shorter log makes the refusal plain
++  is true of our picture only.
+ - That a second without writes follows from etcd's defaults: 1,000 ms,
+-  and its statement that an election takes about one timeout.
+-- Reading Cloudflare's incident as a majority up and nothing decided, and
+-  the heading over Roblox's. Cloudflare calls its fault Byzantine and its
+-  own postscript accepts that an omission fault describes it better. We
+-  do not say why that member's elections kept disrupting the cluster.
++  and its statement that an election takes about one timeout. Also that
++  this does not conflict with Grafana's ten seconds.
++- Reading Cloudflare's incident as a majority up and nothing decided.
++  Cloudflare calls its fault Byzantine and its own postscript accepts that
++  an omission fault describes it better.
++- The guess at why Cloudflare's two healthy members stalled. It
++  joins two rules from the Raft paper. The report does not give it, and we
++  do not know that it is what happened.
++- The heading over Roblox's incident, and squaring that incident with the
++  rule that a slow minority delays nothing.
+ - That a timed-out write after a leader change is the unknown outcome of
+   the networks step.
+ - The four "how it shows" lines, the three pictures, and the self-check
+diff -ru before/assets/one-log-five-copies.svg after/assets/one-log-five-copies.svg
+--- before/assets/one-log-five-copies.svg	2026-12-25 12:38:38.297734021 +0400
++++ after/assets/one-log-five-copies.svg	2026-12-25 12:44:28.222966994 +0400
+@@ -1,6 +1,6 @@
+-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 322" role="img" aria-labelledby="t d">
+-  <title id="t">One log copied on five machines, committed up to the entry a majority holds</title>
+-  <desc id="d">Five machines hold copies of the same log. An entry stored on at least three of the five is committed and final. The newest entry is on two machines only, so it is not committed yet.</desc>
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 318" role="img" aria-labelledby="t d">
++  <title id="t">One log of four entries, with a count of the machines that have stored each</title>
++  <desc id="d">Five machines keep copies of one log. Entries 1 and 2 are stored on all five, and entry 3 on three of five, a majority, so those three entries are final. Entry 4 is on two machines only and is not final yet.</desc>
+   <style>
+     text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+     .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+@@ -14,6 +14,9 @@
+     .mark { fill: none; stroke: #B5411A; stroke-width: 3; }
+     .life { fill: none; stroke: #5B6268; stroke-width: 1; }
+     .head { fill: #1B1F23; }
++    .dot { fill: #1B1F23; }
++    .nodot { fill: none; stroke: #5B6268; stroke-width: 1.5; stroke-dasharray: 3 3; }
++    .gone { fill: none; stroke: #5B6268; stroke-width: 1.5; stroke-dasharray: 5 4; }
+     .b { font-weight: 700; }
+     .m { fill: #5B6268; }
+     @media (prefers-color-scheme: dark) {
+@@ -29,66 +32,67 @@
+       .mark { stroke: #F0834F; }
+       .life { stroke: #A3A8AD; }
+       .head { fill: #ECE9E3; }
++      .dot { fill: #ECE9E3; }
++      .nodot { stroke: #A3A8AD; }
++      .gone { stroke: #A3A8AD; }
+       .m { fill: #A3A8AD; }
+     }
+   </style>
+-  <defs>
+-    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+-      <path class="head" d="M0 0L10 5L0 10z"/>
+-    </marker>
+-    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+-      <path class="okhead" d="M0 0L10 5L0 10z"/>
+-    </marker>
+-  </defs>
+-  <!-- positions in the log -->
+-  <text class="m" x="8" y="24">position</text>
+-  <text class="m" x="135" y="24" text-anchor="middle">1</text>
+-  <text class="m" x="187" y="24" text-anchor="middle">2</text>
+-  <text class="m" x="239" y="24" text-anchor="middle">3</text>
+-  <text class="m" x="299" y="24" text-anchor="middle">4</text>
++  <!-- column heads: one column per machine -->
++  <text class="m" x="20" y="22">entry</text>
++  <text class="b" x="180" y="22" text-anchor="middle">L</text>
++  <text class="b" x="206" y="22" text-anchor="middle">A</text>
++  <text class="b" x="232" y="22" text-anchor="middle">B</text>
++  <text class="b" x="258" y="22" text-anchor="middle">C</text>
++  <text class="b" x="284" y="22" text-anchor="middle">D</text>
++  <text class="m" x="342" y="22" text-anchor="end">on</text>
+ 
+-  <!-- one row per machine -->
+-  <text x="8" y="57" class="b">Leader</text>
+-  <rect class="box" x="112" y="36" width="46" height="32" rx="5"/>
+-  <text x="135" y="57" text-anchor="middle">a=1</text>
+-  <rect class="box" x="164" y="36" width="46" height="32" rx="5"/>
+-  <text x="187" y="57" text-anchor="middle">b=7</text>
+-  <rect class="box" x="216" y="36" width="46" height="32" rx="5"/>
+-  <text x="239" y="57" text-anchor="middle">a=2</text>
+-  <rect class="wait" x="276" y="36" width="46" height="32" rx="5"/>
+-  <text x="299" y="57" text-anchor="middle">b=3</text>
+-  <text x="8" y="99">Follower A</text>
+-  <rect class="box" x="112" y="78" width="46" height="32" rx="5"/>
+-  <text x="135" y="99" text-anchor="middle">a=1</text>
+-  <rect class="box" x="164" y="78" width="46" height="32" rx="5"/>
+-  <text x="187" y="99" text-anchor="middle">b=7</text>
+-  <rect class="box" x="216" y="78" width="46" height="32" rx="5"/>
+-  <text x="239" y="99" text-anchor="middle">a=2</text>
+-  <rect class="wait" x="276" y="78" width="46" height="32" rx="5"/>
+-  <text x="299" y="99" text-anchor="middle">b=3</text>
+-  <text x="8" y="141">Follower B</text>
+-  <rect class="box" x="112" y="120" width="46" height="32" rx="5"/>
+-  <text x="135" y="141" text-anchor="middle">a=1</text>
+-  <rect class="box" x="164" y="120" width="46" height="32" rx="5"/>
+-  <text x="187" y="141" text-anchor="middle">b=7</text>
+-  <rect class="box" x="216" y="120" width="46" height="32" rx="5"/>
+-  <text x="239" y="141" text-anchor="middle">a=2</text>
+-  <text x="8" y="183">Follower C</text>
+-  <rect class="box" x="112" y="162" width="46" height="32" rx="5"/>
+-  <text x="135" y="183" text-anchor="middle">a=1</text>
+-  <rect class="box" x="164" y="162" width="46" height="32" rx="5"/>
+-  <text x="187" y="183" text-anchor="middle">b=7</text>
+-  <text x="8" y="225">Follower D</text>
+-  <rect class="box" x="112" y="204" width="46" height="32" rx="5"/>
+-  <text x="135" y="225" text-anchor="middle">a=1</text>
+-  <rect class="box" x="164" y="204" width="46" height="32" rx="5"/>
+-  <text x="187" y="225" text-anchor="middle">b=7</text>
++  <!-- one card per entry: a filled mark means that machine has stored it -->
++  <rect class="box" x="8" y="32" width="344" height="38" rx="6"/>
++  <text class="b" x="20" y="56">1</text>
++  <text x="42" y="56">set a to 1</text>
++  <circle class="dot" cx="180" cy="51" r="8"/>
++  <circle class="dot" cx="206" cy="51" r="8"/>
++  <circle class="dot" cx="232" cy="51" r="8"/>
++  <circle class="dot" cx="258" cy="51" r="8"/>
++  <circle class="dot" cx="284" cy="51" r="8"/>
++  <text x="342" y="56" text-anchor="end">5 of 5</text>
++  <rect class="box" x="8" y="78" width="344" height="38" rx="6"/>
++  <text class="b" x="20" y="102">2</text>
++  <text x="42" y="102">set b to 7</text>
++  <circle class="dot" cx="180" cy="97" r="8"/>
++  <circle class="dot" cx="206" cy="97" r="8"/>
++  <circle class="dot" cx="232" cy="97" r="8"/>
++  <circle class="dot" cx="258" cy="97" r="8"/>
++  <circle class="dot" cx="284" cy="97" r="8"/>
++  <text x="342" y="102" text-anchor="end">5 of 5</text>
++  <rect class="box" x="8" y="124" width="344" height="38" rx="6"/>
++  <text class="b" x="20" y="148">3</text>
++  <text x="42" y="148">set a to 2</text>
++  <circle class="dot" cx="180" cy="143" r="8"/>
++  <circle class="dot" cx="206" cy="143" r="8"/>
++  <circle class="dot" cx="232" cy="143" r="8"/>
++  <circle class="nodot" cx="258" cy="143" r="8"/>
++  <circle class="nodot" cx="284" cy="143" r="8"/>
++  <text x="342" y="148" text-anchor="end">3 of 5</text>
+ 
+-  <!-- the one thing to notice: how far the log is committed -->
+-  <path class="mark" d="M269 30V244"/>
+-  <text class="b" x="266" y="262" text-anchor="end">committed up to here</text>
++  <!-- the one thing to notice: where final ends -->
++  <text class="b" x="8" y="182">Final above this line.</text>
++  <path class="mark" d="M8 192H352"/>
++
++  <!-- the newest entry, still waiting for a majority -->
++  <rect class="wait" x="8" y="204" width="344" height="38" rx="6"/>
++  <text class="b" x="20" y="228">4</text>
++  <text x="42" y="228">set b to 3</text>
++  <circle class="dot" cx="180" cy="223" r="8"/>
++  <circle class="dot" cx="206" cy="223" r="8"/>
++  <circle class="nodot" cx="232" cy="223" r="8"/>
++  <circle class="nodot" cx="258" cy="223" r="8"/>
++  <circle class="nodot" cx="284" cy="223" r="8"/>
++  <text x="342" y="228" text-anchor="end">2 of 5</text>
+ 
+   <!-- what to notice -->
+-  <text x="8" y="290">Entry 3 is on 3 of 5 machines: committed.</text>
+-  <text x="8" y="310">Entry 4 is on 2 of 5: not committed yet.</text>
++  <text x="8" y="266">Entry 3 is on 3 of 5, a majority: final.</text>
++  <text x="8" y="286">Entry 4 is on 2 of 5: not final yet.</text>
++  <text class="m" x="8" y="306">L is the leader. A to D are followers.</text>
+ </svg>
+diff -ru before/assets/two-majorities-share-a-member.svg after/assets/two-majorities-share-a-member.svg
+--- before/assets/two-majorities-share-a-member.svg	2026-12-25 12:38:38.297750724 +0400
++++ after/assets/two-majorities-share-a-member.svg	2026-12-25 12:44:28.222982064 +0400
+@@ -1,6 +1,6 @@
+-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 238" role="img" aria-labelledby="t d">
+-  <title id="t">Two majorities of five machines share a member</title>
+-  <desc id="d">Three of five machines hold a committed entry, and a candidate needs three votes. Any two groups of three among five share at least one machine. That machine holds the entry and will not vote for a log without it, so no leader can be elected without the entry.</desc>
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 392" role="img" aria-labelledby="t d">
++  <title id="t">A candidate without a committed entry counts its votes and falls one short</title>
++  <desc id="d">Follower D lacks committed entry 3 and needs three of five votes. It gets its own and one from follower C, which also lacks the entry. Every other machine holds entry 3 and gives no vote, so D cannot become leader. Any majority of votes must include a machine that holds the entry.</desc>
+   <style>
+     text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+     .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+@@ -14,6 +14,9 @@
+     .mark { fill: none; stroke: #B5411A; stroke-width: 3; }
+     .life { fill: none; stroke: #5B6268; stroke-width: 1; }
+     .head { fill: #1B1F23; }
++    .dot { fill: #1B1F23; }
++    .nodot { fill: none; stroke: #5B6268; stroke-width: 1.5; stroke-dasharray: 3 3; }
++    .gone { fill: none; stroke: #5B6268; stroke-width: 1.5; stroke-dasharray: 5 4; }
+     .b { font-weight: 700; }
+     .m { fill: #5B6268; }
+     @media (prefers-color-scheme: dark) {
+@@ -29,42 +32,47 @@
+       .mark { stroke: #F0834F; }
+       .life { stroke: #A3A8AD; }
+       .head { fill: #ECE9E3; }
++      .dot { fill: #ECE9E3; }
++      .nodot { stroke: #A3A8AD; }
++      .gone { stroke: #A3A8AD; }
+       .m { fill: #A3A8AD; }
+     }
+   </style>
+-  <defs>
+-    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+-      <path class="head" d="M0 0L10 5L0 10z"/>
+-    </marker>
+-    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+-      <path class="okhead" d="M0 0L10 5L0 10z"/>
+-    </marker>
+-  </defs>
+-  <!-- the group that holds the entry -->
+-  <text x="110" y="24" text-anchor="middle">hold the committed entry</text>
+-  <path class="steel" d="M10 48V36H210V48"/>
++  <!-- the candidate -->
++  <rect class="new" x="12" y="8" width="336" height="52" rx="8"/>
++  <text class="b" x="180" y="30" text-anchor="middle">Follower D asks for votes</text>
++  <text x="180" y="50" text-anchor="middle">Its log stops at entry 2. It needs 3 votes.</text>
+ 
+-  <!-- five machines -->
+-  <rect class="box" x="10" y="56" width="60" height="52" rx="8"/>
+-  <text class="b" x="40" y="78" text-anchor="middle">A</text>
+-  <text x="40" y="98" text-anchor="middle">entry</text>
+-  <rect class="box" x="80" y="56" width="60" height="52" rx="8"/>
+-  <text class="b" x="110" y="78" text-anchor="middle">B</text>
+-  <text x="110" y="98" text-anchor="middle">entry</text>
+-  <rect class="key" x="150" y="56" width="60" height="52" rx="8"/>
+-  <text class="b" x="180" y="78" text-anchor="middle">C</text>
+-  <text x="180" y="98" text-anchor="middle">entry</text>
+-  <rect class="box" x="220" y="56" width="60" height="52" rx="8"/>
+-  <text class="b" x="250" y="78" text-anchor="middle">D</text>
+-  <rect class="box" x="290" y="56" width="60" height="52" rx="8"/>
+-  <text class="b" x="320" y="78" text-anchor="middle">E</text>
++  <!-- the count, one row per machine -->
++  <text class="m" x="24" y="84">machine</text>
++  <text class="m" x="150" y="84">log</text>
++  <text class="m" x="232" y="84">vote for D</text>
++  <rect class="box" x="12" y="94" width="336" height="34" rx="6"/>
++  <text x="24" y="116">Follower D</text>
++  <text x="150" y="116">1 to 2</text>
++  <text class="b" x="232" y="116">yes, its own</text>
++  <rect class="box" x="12" y="136" width="336" height="34" rx="6"/>
++  <text x="24" y="158">Follower C</text>
++  <text x="150" y="158">1 to 2</text>
++  <text class="b" x="232" y="158">yes</text>
+ 
+-  <!-- any three voters -->
+-  <path class="line" d="M150 116V128H350V116"/>
+-  <text x="250" y="150" text-anchor="middle">three votes to win</text>
++  <!-- the one thing to notice: the machines that hold entry 3 -->
++  <rect class="mark" x="5" y="181" width="350" height="136" rx="10"/>
++  <rect class="box" x="12" y="190" width="336" height="34" rx="6"/>
++  <text x="24" y="212">Follower B</text>
++  <text x="150" y="212">1 to 3</text>
++  <text x="232" y="212">refuses</text>
++  <rect class="box" x="12" y="232" width="336" height="34" rx="6"/>
++  <text x="24" y="254">Follower A</text>
++  <text x="150" y="254">1 to 4</text>
++  <text x="232" y="254">refuses</text>
++  <rect class="gone" x="12" y="274" width="336" height="34" rx="6"/>
++  <text x="24" y="296">Leader</text>
++  <text x="150" y="296">1 to 4</text>
++  <text x="232" y="296">crashed</text>
+ 
+   <!-- what to notice -->
+-  <text class="b" x="8" y="186">C is in both groups.</text>
+-  <text x="8" y="206">It holds the entry, and it refuses its vote</text>
+-  <text x="8" y="226">to a candidate whose log lacks the entry.</text>
++  <text class="b" x="8" y="340">Only these three could give vote 3.</text>
++  <text x="8" y="360">Each holds entry 3, so none votes for D.</text>
++  <text x="8" y="380">D has 2 of the 3 votes and cannot lead.</text>
+ </svg>

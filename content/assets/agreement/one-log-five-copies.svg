@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 318" role="img" aria-labelledby="t d">
+  <title id="t">One log of four entries, with a count of the machines that have stored each</title>
+  <desc id="d">Five machines keep copies of one log. Entries 1 and 2 are stored on all five, and entry 3 on three of five, a majority, so those three entries are final. Entry 4 is on two machines only and is not final yet.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .new { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 2.5; }
+    .wait { fill: #F1EDE5; stroke: #9A5B00; stroke-width: 2; }
+    .key { fill: #F1EDE5; stroke: #B5411A; stroke-width: 3; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .steel { fill: none; stroke: #1F6FB2; stroke-width: 2; }
+    .ok { fill: none; stroke: #2E7D4F; stroke-width: 2; }
+    .okhead { fill: #2E7D4F; }
+    .mark { fill: none; stroke: #B5411A; stroke-width: 3; }
+    .life { fill: none; stroke: #5B6268; stroke-width: 1; }
+    .head { fill: #1B1F23; }
+    .dot { fill: #1B1F23; }
+    .nodot { fill: none; stroke: #5B6268; stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .gone { fill: none; stroke: #5B6268; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .new { fill: #1C2024; stroke: #5AA5E6; }
+      .wait { fill: #1C2024; stroke: #E0A030; }
+      .key { fill: #1C2024; stroke: #F0834F; }
+      .line { stroke: #ECE9E3; }
+      .steel { stroke: #5AA5E6; }
+      .ok { stroke: #5BBF86; }
+      .okhead { fill: #5BBF86; }
+      .mark { stroke: #F0834F; }
+      .life { stroke: #A3A8AD; }
+      .head { fill: #ECE9E3; }
+      .dot { fill: #ECE9E3; }
+      .nodot { stroke: #A3A8AD; }
+      .gone { stroke: #A3A8AD; }
+      .m { fill: #A3A8AD; }
+    }
+  </style>
+  <!-- column heads: one column per machine -->
+  <text class="m" x="20" y="22">entry</text>
+  <text class="b" x="180" y="22" text-anchor="middle">L</text>
+  <text class="b" x="206" y="22" text-anchor="middle">A</text>
+  <text class="b" x="232" y="22" text-anchor="middle">B</text>
+  <text class="b" x="258" y="22" text-anchor="middle">C</text>
+  <text class="b" x="284" y="22" text-anchor="middle">D</text>
+  <text class="m" x="342" y="22" text-anchor="end">on</text>
+
+  <!-- one card per entry: a filled mark means that machine has stored it -->
+  <rect class="box" x="8" y="32" width="344" height="38" rx="6"/>
+  <text class="b" x="20" y="56">1</text>
+  <text x="42" y="56">set a to 1</text>
+  <circle class="dot" cx="180" cy="51" r="8"/>
+  <circle class="dot" cx="206" cy="51" r="8"/>
+  <circle class="dot" cx="232" cy="51" r="8"/>
+  <circle class="dot" cx="258" cy="51" r="8"/>
+  <circle class="dot" cx="284" cy="51" r="8"/>
+  <text x="342" y="56" text-anchor="end">5 of 5</text>
+  <rect class="box" x="8" y="78" width="344" height="38" rx="6"/>
+  <text class="b" x="20" y="102">2</text>
+  <text x="42" y="102">set b to 7</text>
+  <circle class="dot" cx="180" cy="97" r="8"/>
+  <circle class="dot" cx="206" cy="97" r="8"/>
+  <circle class="dot" cx="232" cy="97" r="8"/>
+  <circle class="dot" cx="258" cy="97" r="8"/>
+  <circle class="dot" cx="284" cy="97" r="8"/>
+  <text x="342" y="102" text-anchor="end">5 of 5</text>
+  <rect class="box" x="8" y="124" width="344" height="38" rx="6"/>
+  <text class="b" x="20" y="148">3</text>
+  <text x="42" y="148">set a to 2</text>
+  <circle class="dot" cx="180" cy="143" r="8"/>
+  <circle class="dot" cx="206" cy="143" r="8"/>
+  <circle class="dot" cx="232" cy="143" r="8"/>
+  <circle class="nodot" cx="258" cy="143" r="8"/>
+  <circle class="nodot" cx="284" cy="143" r="8"/>
+  <text x="342" y="148" text-anchor="end">3 of 5</text>
+
+  <!-- the one thing to notice: where final ends -->
+  <text class="b" x="8" y="182">Final above this line.</text>
+  <path class="mark" d="M8 192H352"/>
+
+  <!-- the newest entry, still waiting for a majority -->
+  <rect class="wait" x="8" y="204" width="344" height="38" rx="6"/>
+  <text class="b" x="20" y="228">4</text>
+  <text x="42" y="228">set b to 3</text>
+  <circle class="dot" cx="180" cy="223" r="8"/>
+  <circle class="dot" cx="206" cy="223" r="8"/>
+  <circle class="nodot" cx="232" cy="223" r="8"/>
+  <circle class="nodot" cx="258" cy="223" r="8"/>
+  <circle class="nodot" cx="284" cy="223" r="8"/>
+  <text x="342" y="228" text-anchor="end">2 of 5</text>
+
+  <!-- what to notice -->
+  <text x="8" y="266">Entry 3 is on 3 of 5, a majority: final.</text>
+  <text x="8" y="286">Entry 4 is on 2 of 5: not final yet.</text>
+  <text class="m" x="8" y="306">L is the leader. A to D are followers.</text>
+</svg>

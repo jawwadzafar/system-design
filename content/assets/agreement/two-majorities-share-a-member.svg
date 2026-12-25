@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 392" role="img" aria-labelledby="t d">
+  <title id="t">A candidate without a committed entry counts its votes and falls one short</title>
+  <desc id="d">Follower D lacks committed entry 3 and needs three of five votes. It gets its own and one from follower C, which also lacks the entry. Every other machine holds entry 3 and gives no vote, so D cannot become leader. Any majority of votes must include a machine that holds the entry.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .new { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 2.5; }
+    .wait { fill: #F1EDE5; stroke: #9A5B00; stroke-width: 2; }
+    .key { fill: #F1EDE5; stroke: #B5411A; stroke-width: 3; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .steel { fill: none; stroke: #1F6FB2; stroke-width: 2; }
+    .ok { fill: none; stroke: #2E7D4F; stroke-width: 2; }
+    .okhead { fill: #2E7D4F; }
+    .mark { fill: none; stroke: #B5411A; stroke-width: 3; }
+    .life { fill: none; stroke: #5B6268; stroke-width: 1; }
+    .head { fill: #1B1F23; }
+    .dot { fill: #1B1F23; }
+    .nodot { fill: none; stroke: #5B6268; stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .gone { fill: none; stroke: #5B6268; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .new { fill: #1C2024; stroke: #5AA5E6; }
+      .wait { fill: #1C2024; stroke: #E0A030; }
+      .key { fill: #1C2024; stroke: #F0834F; }
+      .line { stroke: #ECE9E3; }
+      .steel { stroke: #5AA5E6; }
+      .ok { stroke: #5BBF86; }
+      .okhead { fill: #5BBF86; }
+      .mark { stroke: #F0834F; }
+      .life { stroke: #A3A8AD; }
+      .head { fill: #ECE9E3; }
+      .dot { fill: #ECE9E3; }
+      .nodot { stroke: #A3A8AD; }
+      .gone { stroke: #A3A8AD; }
+      .m { fill: #A3A8AD; }
+    }
+  </style>
+  <!-- the candidate -->
+  <rect class="new" x="12" y="8" width="336" height="52" rx="8"/>
+  <text class="b" x="180" y="30" text-anchor="middle">Follower D asks for votes</text>
+  <text x="180" y="50" text-anchor="middle">Its log stops at entry 2. It needs 3 votes.</text>
+
+  <!-- the count, one row per machine -->
+  <text class="m" x="24" y="84">machine</text>
+  <text class="m" x="150" y="84">log</text>
+  <text class="m" x="232" y="84">vote for D</text>
+  <rect class="box" x="12" y="94" width="336" height="34" rx="6"/>
+  <text x="24" y="116">Follower D</text>
+  <text x="150" y="116">1 to 2</text>
+  <text class="b" x="232" y="116">yes, its own</text>
+  <rect class="box" x="12" y="136" width="336" height="34" rx="6"/>
+  <text x="24" y="158">Follower C</text>
+  <text x="150" y="158">1 to 2</text>
+  <text class="b" x="232" y="158">yes</text>
+
+  <!-- the one thing to notice: the machines that hold entry 3 -->
+  <rect class="mark" x="5" y="181" width="350" height="136" rx="10"/>
+  <rect class="box" x="12" y="190" width="336" height="34" rx="6"/>
+  <text x="24" y="212">Follower B</text>
+  <text x="150" y="212">1 to 3</text>
+  <text x="232" y="212">refuses</text>
+  <rect class="box" x="12" y="232" width="336" height="34" rx="6"/>
+  <text x="24" y="254">Follower A</text>
+  <text x="150" y="254">1 to 4</text>
+  <text x="232" y="254">refuses</text>
+  <rect class="gone" x="12" y="274" width="336" height="34" rx="6"/>
+  <text x="24" y="296">Leader</text>
+  <text x="150" y="296">1 to 4</text>
+  <text x="232" y="296">crashed</text>
+
+  <!-- what to notice -->
+  <text class="b" x="8" y="340">Only these three could give vote 3.</text>
+  <text x="8" y="360">Each holds entry 3, so none votes for D.</text>
+  <text x="8" y="380">D has 2 of the 3 votes and cannot lead.</text>
+</svg>

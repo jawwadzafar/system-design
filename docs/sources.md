@@ -129,6 +129,12 @@ A robots file with no rule against the path, for anyone, is not a refusal,
 even if it carries a preamble that sets no value. A path the file disallows
 is not opened, whatever the page says it holds.
 
+A block that names AI clients but disallows only certain folders refuses
+those folders, not the site: other paths may be read, and the access log
+says what the block disallows. (Orchestrator's reading, 2026-12-25, first
+applied to `about.gitlab.com` for step 23; the owner may rule otherwise, and
+then the claims resting on that source come out.)
+
 When an author's own page links to a host that refuses, and the same file
 sits unchallenged in the author's own directory beside that page, the copy
 in the author's directory is the author's copy and may be read. The ledger

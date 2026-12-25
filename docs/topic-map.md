@@ -33,7 +33,7 @@ positions; three of them ended up early in the path, six later.
 ## The path
 
 <!-- progress:start -->
-26 of 72 pages published.
+27 of 72 pages published.
 
 ### Foundations: how to approach a design
 
@@ -67,7 +67,7 @@ The parts every system is made from, and why each behaves as it does.
 | 17 | How is traffic spread across machines? `load-balancing` (published) | building-block |
 | 18 | How do queues and logs work? `queues-and-logs` (published) | building-block |
 | 19 | Why can machines not agree on the time? `time-and-order` (published) | building-block |
-| 20 | How do machines agree on one answer? `agreement` | building-block |
+| 20 | How do machines agree on one answer? `agreement` (published) | building-block |
 
 ### Trade-offs and decisions
 
