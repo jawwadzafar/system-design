@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 548" role="img" aria-labelledby="t d">
+  <title id="t">Three questions that place a file</title>
+  <desc id="d">If you can afford to lose the file at the next restart, a server's own disk will do as scratch space. If every file is under about 100 KB, the files total less than your other data and the file must change with its record, keep it in a database row. If a program you cannot change needs file paths, use a shared file system. Otherwise, the default: bytes in an object store and the key in a database row.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .mono { font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace; font-size: 13px; }
+    .h { font-size: 15px; font-weight: 700; }
+    .note { font-size: 13px; fill: #5B6268; }
+    .b { font-weight: 700; }
+    .box, .q { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .db { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .stop { fill: none; stroke: #5B6268; stroke-width: 1.5; }
+    .rule { stroke: #DAD5CB; stroke-width: 1; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .notice { fill: none; stroke: #B5411A; stroke-width: 2.5; }
+    .noticehead { fill: #B5411A; }
+    .go { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .gohead { fill: #1F6FB2; }
+    .fail { fill: none; stroke: #C01F45; stroke-width: 2.5; stroke-dasharray: 6 4; }
+    .cross { fill: none; stroke: #C01F45; stroke-width: 2.5; }
+    .ok { fill: none; stroke: #2E7D4F; stroke-width: 2.5; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .box, .q { fill: #1C2024; stroke: #ECE9E3; }
+      .db, .line { stroke: #ECE9E3; }
+      .stop { stroke: #A3A8AD; }
+      .rule { stroke: #343A40; }
+      .head { fill: #ECE9E3; }
+      .notice { stroke: #F0834F; }
+      .noticehead { fill: #F0834F; }
+      .go { stroke: #5AA5E6; }
+      .gohead { fill: #5AA5E6; }
+      .fail, .cross { stroke: #F0668A; }
+      .ok { stroke: #5BBF86; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+    <marker id="n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="noticehead" d="M0 0L10 5L0 10z"/>
+    </marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="gohead" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- question 1 -->
+  <rect class="q" x="6" y="6" width="200" height="78" rx="8"/>
+  <text x="18" y="30"><tspan class="b">1.</tspan> Can you afford to lose</text>
+  <text x="18" y="49">the file at the next</text>
+  <text x="18" y="68">restart?</text>
+  <path class="line" d="M206 45H246" marker-end="url(#a)"/>
+  <text class="b" x="213" y="38">yes</text>
+  <rect class="stop" x="248" y="8" width="106" height="74" rx="8"/>
+  <text x="301" y="31" text-anchor="middle">Server's own</text>
+  <text x="301" y="50" text-anchor="middle">disk, as</text>
+  <text class="b" x="301" y="69" text-anchor="middle">scratch</text>
+
+  <path class="line" d="M106 84V130" marker-end="url(#a)"/>
+  <text class="b" x="114" y="112">no</text>
+
+  <!-- question 2: all three conditions -->
+  <rect class="q" x="6" y="133" width="200" height="116" rx="8"/>
+  <text x="18" y="157"><tspan class="b">2.</tspan> Are all three true?</text>
+  <text x="18" y="176">Each file under about</text>
+  <text x="18" y="195">100 KB. Files total under</text>
+  <text x="18" y="214">your other data. Must</text>
+  <text x="18" y="233">change with its record.</text>
+  <path class="line" d="M206 191H246" marker-end="url(#a)"/>
+  <text class="b" x="213" y="184">yes</text>
+  <rect class="stop" x="248" y="154" width="106" height="74" rx="8"/>
+  <text x="301" y="186" text-anchor="middle">In a</text>
+  <text class="b" x="301" y="205" text-anchor="middle">database row</text>
+
+  <path class="line" d="M106 249V295" marker-end="url(#a)"/>
+  <text class="b" x="114" y="277">no</text>
+
+  <!-- question 3 -->
+  <rect class="q" x="6" y="298" width="200" height="78" rx="8"/>
+  <text x="18" y="322"><tspan class="b">3.</tspan> Does a program you</text>
+  <text x="18" y="341">cannot change need</text>
+  <text x="18" y="360">file paths?</text>
+  <path class="line" d="M206 337H246" marker-end="url(#a)"/>
+  <text class="b" x="213" y="330">yes</text>
+  <rect class="stop" x="248" y="300" width="106" height="74" rx="8"/>
+  <text class="b" x="301" y="332" text-anchor="middle">Shared file</text>
+  <text class="b" x="301" y="351" text-anchor="middle">system</text>
+
+  <path class="line" d="M106 376V422" marker-end="url(#a)"/>
+  <text class="b" x="114" y="404">no</text>
+
+  <!-- the default -->
+  <rect class="go" x="6" y="426" width="348" height="116" rx="8"/>
+  <text class="b" x="18" y="451">Object store: the default</text>
+  <text x="18" y="473">Bytes in the store. Key, size and type</text>
+  <text x="18" y="492">in a database row.</text>
+  <text x="18" y="514">Store the bytes first, then write the row.</text>
+  <text x="18" y="533">Delete the row first, then the bytes.</text>
+</svg>

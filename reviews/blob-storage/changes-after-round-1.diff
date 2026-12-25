@@ -1,0 +1,466 @@
+diff -ru reviews/blob-storage/before-r1/blob-storage.md reviews/blob-storage/after-r1/blob-storage.md
+--- reviews/blob-storage/before-r1/blob-storage.md
++++ reviews/blob-storage/after-r1/blob-storage.md
+@@ -7,7 +7,7 @@
+   - "Choose between a database row, a server's disk, a shared file system and an object store for a file."
+   - "Order the two writes so that a crash leaves an orphan and not a broken link."
+   - "Find where rows and stored bytes have drifted apart, and clean up without deleting live files."
+-summary: "Put the bytes in an object store and keep a small row in the database that records the key; keep a file in a row only when it is under about 100 KB, small in total and must change with its record; then plan for rows and bytes drifting apart."
++summary: "Put the bytes in an object store and keep a small row in the database that records the key; keep a file in a row only when it is under about 100 KB, small beside your other data and must change with its record; then plan for rows and bytes drifting apart."
+ minutes: 11
+ status: in-review
+ fact_check: pending
+@@ -19,16 +19,17 @@
+ 
+ ## The short answer
+ 
+-**In an object store, with a row in your database that records where.** An
++**In an object store, with a database row that records where.** An
+ **object store** is a service that keeps whole files, each under a name.
+ 
+-Keep a file inside a database row only if all three hold: each file is under
+-about 100 KB, the total will stay small beside your other data, and the file
+-must change in the same transaction as its record. Use a server's own disk
+-only for files you can afford to lose.
++Use a database row only if all three hold: each file is under about 100 KB
++(our line), the total stays small beside the rest, and the file must change
++in the same transaction as its record.
+ 
+-Bytes outside the database can drift from their rows. Plan the clean-up
+-from the first day.
++Use a server's own disk only for files you can lose, and a directory shared
++between servers only for software that demands file paths.
++
++Row and bytes can drift apart. Plan the clean-up from day one.
+ 
+ ## Before you read
+ 
+@@ -57,20 +58,19 @@
+   content type. Objects sit in a named container, a **bucket**.
+ 
+ The guide to Amazon S3, the object store Amazon launched in 2006, gives the
+-contract. There are no real folders: a slash in a key is an ordinary
+-character. A write replaces the whole object, and a reader gets the old
++contract. A write replaces the whole object, and a reader gets the old
+ object or the new one, never a mixture.
+ 
+ The usual design splits the photo in two. The bytes go to the object store.
+-The database keeps a small row: the key, the size, the type and the parcel. The PostgreSQL community wiki, a 2006 Microsoft Research study
+-and Dropbox's storage engineers all describe this split.
++The database keeps a small row: the key, the size, the type and the parcel.
++The PostgreSQL wiki and a 2006 Microsoft study describe it for files, Dropbox's engineers for blocks.
+ 
+ ![The application writes a small row to the database and sends the photo's bytes to the object store. The row holds the parcel number, the object's key and the size. The object store holds one object under that key. An arrow from the key in the row to the object is marked as the only link between the two systems.](../assets/blob-storage/row-points-to-object.svg)
+ 
+ *A small row, a large object, one key.*
+ 
+-The catch: row and bytes now live in two systems. The study warns that your
+-application must keep them in step.
++The catch: row and bytes now live in two systems. The 2006 study warns that
++your application must keep them in step.
+ 
+ ## When to choose what
+ 
+@@ -79,34 +79,45 @@
+ | Place | Choose it when | What you give up |
+ |---|---|---|
+ | **Object store, key in a row** | Nothing below applies: the default | One transaction over row and bytes |
+-| **Database row** | Each file is under about 100 KB, the total stays small, and file and record must change together | A small database |
++| **Database row** | Each file is under about 100 KB, the files total less than your other data, and file and record must change together | Database size: files can almost double it |
+ | **Server's own disk** | You can afford to lose the file at the next restart | The file, sooner or later |
+-| **Shared file system** | A program you cannot change needs file paths | Speed, and effort to run it |
++| **Shared file system** | A program you cannot change needs file paths | Speed, and the care it needs to run |
+ 
+ The middle column is our reasoning.
+ 
+ ### Small files that belong to a record can stay in rows
+ 
+ The PostgreSQL wiki's test is whether a record and its file must never be
+-seen one without the other. In a row, the file joins the transaction, flows
+-to the replicas and lands in the backups with no extra machinery. Size is
+-the limit. The measurements under "Rough numbers" put the line between about
+-100 KB and 1 MB on the systems tested; we take the lower end.
++seen one without the other. In a row, the file joins the transaction, the
++replicas and the backups with nothing more to build.
++
++That is also why large files hurt a database: each byte gets a row's
++treatment. By the 2006 study, a database that guarantees transactions logs
++data as well as storing it, so a large value usually goes to disk twice.
++Every replica and backup then carries it; the wiki lists longer backups and
++more database memory as minuses.
++
++So two limits. The studies under "Rough numbers" put the per-file line
++between about 100 KB and 1 MB on the systems tested; we take the lower end.
++In total, our own rule of thumb: the files take less space than your other
++data, so they at most double the database's size.
+ 
+ ### A server's own disk is scratch space
+ 
+ The Twelve-Factor App, Adam Wiggins's guide to building web applications,
+ says not to assume a file on local disk will be there for a later request:
+-another process will probably serve it, and a restart usually wipes local
++another process will probably serve it, and restarts tend to clear local
+ files. On Heroku, a hosting platform, files written to one server are
+ invisible to the others and discarded at each restart, which happens daily.
+ 
+ ### A shared file system is for software that insists on paths
+ 
+ GitLab, which makes a code-hosting product, documents that NFS (Network File
+-System, a common shared file system) can stand in for object storage, but is
+-not typically recommended, for performance reasons. Keeping it only for
+-programs that need paths is our rule.
++System, a common shared file system) can stand in for object storage, but
++usually advises against it, citing performance. Its page lists the care NFS
++needs, such as file locking and a setting against losing data in a failure.
++
++Keeping a shared file system only for programs that need paths is our rule.
+ 
+ ### Let the bytes skip your application
+ 
+@@ -114,27 +125,30 @@
+ other requests and cause timeouts. The other way: your application creates a
+ **signed address**, a web address carrying a signature that permits one
+ action on one object for a limited time, and the client sends the bytes
+-straight to the store. Heroku names the price: it is harder to build, and
+-your application cannot alter the file before it is stored. S3 advises
+-sending files over about 100 MB as a **multipart upload**: in parts, where a
+-failed part is sent again alone.
++straight to the store. Heroku names the price: it can be harder to build,
++and limits altering the file before it is stored.
++
++Your application never sees those bytes arrive. Our answer, not a source's:
++the client reports when the upload is done, and only then does your
++application write the row. If no report comes, the bytes stay with no row,
++an outcome the guide to Rails, a web framework, also notes.
+ 
+ ### Order the two writes so a crash leaves litter, not a broken link
+ 
+ This ordering is our reasoning. To store, put the bytes in the store first
+ and write the row second. To delete, remove the row first and the bytes
+ second. A crash between the two then leaves an **orphan**: stored bytes
+-that no row points to. It wastes storage, unseen. The opposite
++that no row points to. The opposite
+ order leaves a **dangling reference**: a row pointing at bytes that are not
+ there.
+ 
+-![Two orders for storing a file, each interrupted by a crash after the first write. Bytes first, then the row: the crash leaves an orphan, bytes that no row points to, which no user sees and a sweep removes later. Row first, then the bytes: the crash leaves a dangling reference, a row pointing at nothing, and the user sees a broken photo.](../assets/blob-storage/crash-between-two-writes.svg)
++![Two orders for storing a file, each interrupted by a crash after the first write. Bytes first, then the row: the crash leaves an orphan, bytes that no row points to, which no user sees and a clean-up job removes later. Row first, then the bytes: the crash leaves a dangling reference, a row pointing at nothing, and the user sees a broken photo.](../assets/blob-storage/crash-between-two-writes.svg)
+ 
+ *Illustrative: the same crash, two leftovers.*
+ 
+ ### The decision in one picture
+ 
+-![Three questions. First: can you afford to lose the file at the next restart? If yes, a server's own disk will do, as scratch. If no: are all three true, that each file is under about 100 KB, the total is small, and the file must change with its record? If yes, keep it in a database row. If no: does a program you cannot change need file paths? If yes, use a shared file system. If no, the default: bytes in an object store, with the key, size and type in a database row. Store the bytes first, then write the row. Delete the row first, then the bytes.](../assets/blob-storage/three-questions.svg)
++![Three questions. First: can you afford to lose the file at the next restart? If yes, a server's own disk will do, as scratch. If no: are all three true, that each file is under about 100 KB, the files total less than your other data, and the file must change with its record? If yes, keep it in a database row. If no: does a program you cannot change need file paths? If yes, use a shared file system. If no, the default: bytes in an object store, with the key, size and type in a database row. Store the bytes first, then write the row. Delete the row first, then the bytes.](../assets/blob-storage/three-questions.svg)
+ 
+ In words: scratch on the server's disk; small files tied to a record in
+ rows; a shared file system only for software that demands paths; everything
+@@ -145,23 +159,22 @@
+ These are the costs of the default: bytes in an object store, a row in the
+ database.
+ 
+-- **No transaction covers both.** S3's guide says there is no atomic update
+-  even across two keys. So rows and bytes can disagree.
++- **No transaction covers both.** S3's guide says there is no all-or-nothing
++  update even across two keys. So rows and bytes can disagree.
+ - **A clean-up job to own.** It deletes data, so it can delete the wrong
+   data.
+-- **Backups come apart.** The wiki counts it for in-database storage that a
+-  backup has nothing external to track. With the default, a database backup
+-  holds rows whose bytes are elsewhere. Backups are a later step.
+-- **Two sets of permissions.** The wiki lists this for files kept outside the
+-  database.
++- **Backups come apart.** A database backup now holds the rows and not the
++  bytes, so restoring it brings back no file. The wiki counts the reverse as
++  a plus of rows: nothing outside for a backup to track.
++ 
++- **Two sets of permissions.** The database has its access rules and the
++  store has its own; you keep both right. The wiki lists this as a minus of
++  files kept outside the database.
+ - **No partial change.** A write replaces the whole object, so changing one
+   byte of a 2 MB photo means sending 2 MB again.
+ - **One more service to depend on.** With the store unreachable, there are
+   no uploads and no downloads.
+ 
+-Rows have their own cost, by the 2006 study: a database that guarantees
+-transactions logs the data too, so a large value is generally written twice.
+-
+ ## Rough numbers
+ 
+ **Files outgrow rows quickly.** Suppose the tracker delivers 20,000 parcels a
+@@ -172,20 +185,11 @@
+ **Where the size line falls.** A 2006 Microsoft Research study compared SQL
+ Server 2005 with the Windows file system on one machine with spinning disks.
+ The database handled objects under 256 KB better, and the file system those
+-over 1 MB. The SQLite project, measuring its own database on one Linux
+-workstation in 2011, found reads faster from the database below about
+-100 KB. Both are old and measure only reading and writing speed. We found no
+-measurement on solid-state disks, and none of backup time or replication.
+-Our 100 KB is the lowest measured figure, not a current fact.
+-
+-**Inside a row.** By its manual, PostgreSQL cuts a large value into chunks of
+-about 2,000 bytes, each stored as its own row in a side table, and limits one
+-field to 1 GB. An uncompressed 10 MB file is 10,000,000 ÷ 2,000 = 5,000 chunk
+-rows.
+-
+-**What a store promises.** S3's standard class is "designed to provide"
+-99.999999999% durability, meaning objects not lost, and 99.99% availability
+-over a year. Both are the vendor's design targets, not measurements.
++over 1 MB. SQLite's 2011 test on one Linux workstation found database reads
++faster below about 100 KB at its best page sizes, lower at smaller ones.
++Both are old and measure only reading and writing speed. We found no size
++line for solid-state disks, and none for backup time or replication.
++Our 100 KB is the lowest stated rule, not a current fact.
+ 
+ ## How it fails
+ 
+@@ -199,36 +203,38 @@
+ *Defence:* MailPace added a background job that copies each attachment to an
+ object store after delivery, then clears the column.
+ 
+-### The file is gone after a restart
+-
+-A file on a server's own disk vanishes at a restart, or sits where the next
+-request does not reach.
+-
+-*Defence:* scratch files only.
+-
+ ### Rows and bytes disagree
+ 
+-Orphans come from an upload whose row was never written, a delete that never
+-reached the bytes, and in S3 a multipart upload that was never finished. S3's
+-guide says those parts stay stored and billed indefinitely and never appear
+-as an object. Orphans show only on the bill.
++Orphans come from an upload whose row was never written, and from a delete
++that never reached the bytes. S3 adds a third source. It advises sending
++files over about 100 MB as a **multipart upload**: in parts, where a failed
++part is sent again alone. Its guide says the parts of an unfinished upload
++stay stored and billed till aborted and never appear as an object.
+ 
+ *Defence:* a **sweep**, a regular job that deletes stored files no row points
+-to. Rails, a web framework, documents one that removes files left unattached
+-for more than two days. By our reading, the age limit protects uploads still
+-in flight. For unfinished multipart uploads, S3 documents a bucket rule that
++to. Rails documents one that removes unattached files created over two days
++ago. By our reading, the age limit protects uploads still in flight. For unfinished multipart uploads, S3 documents a bucket rule that
+ aborts them after a set number of days.
+ 
++### A shared file system slows down
++
++Facebook's 2010 paper on its photo store describes one photo per file on
++NFS. With thousands of files in a directory, one read commonly took more
++than ten disk operations.
++
++*Defence, ours:* keep the shared file system for the few files that need
++paths.
++
+ ### The sweep deletes live files
+ 
+ Tinybird's 2026 account is an analogous case: a database engine's own
+ storage layer, not application uploads. Its clean-up gathered what was live,
+-worked out which stored objects looked unused, then deleted them. On some
+-runs the gathering timed out silently, the picture was incomplete, and live
+-objects were deleted.
++worked out which stored objects looked unused, then deleted them. Some
++gathering runs timed out unnoticed, so live objects looked unused and
++were deleted, then restored.
+ 
+-*Defence:* Tinybird now checks that the list is complete and stops when a
+-phase fails. GitLab's clean-up tasks default to a dry run, and those for
++*Defence:* Tinybird reports stricter list checks and safer hand-offs between
++phases. Most GitLab clean-ups default to a dry run, and those for
+ object storage move suspects to a lost-and-found folder.
+ 
+ ### The store cannot be reached
+@@ -257,12 +263,9 @@
+ on Azure Storage names the price: a read is slower when a piece is missing,
+ because the store must fetch several others and rebuild.
+ 
+-**Why not one file each on a shared file system.** Facebook's 2010 paper on
+-its photo store says the first design kept one photo per file on NFS. With
+-thousands of files in a directory, one read commonly took more than ten disk
+-operations. The replacement packed many photos
+-into large files with an index in memory, for at most one disk operation a
+-read.
++**What replaced one file per photo.** By its 2010 paper, Facebook's
++replacement packed many photos into large files with an index in memory, so
++a read needs one disk operation at most.
+ 
+ **A store is an index plus bytes.** Dropbox's engineers describe a MySQL
+ index mapping each block to its location, and checkers that continuously
+@@ -272,39 +275,36 @@
+ 
+ **Old advice about stale reads.** S3's guide says a read that starts after a
+ successful write returns the new object. Werner Vogels of Amazon wrote in
+-2021 that earlier, on rare occasions, a read could return an older version.
+-
+-**Cheaper classes have rules.** S3's infrequent-access classes bill every
+-object as at least 128 KB and for at least 30 days. A bucket rule that
+-deletes objects after a set time applies to existing objects too. Cost is a
+-later step.
++2021 that earlier, very occasionally, a read could get a stale object.
+ 
+ **Still argued: the size line.** SQLite reported in 2017 that 10 kB blobs
+ read and wrote about 35% faster inside its database file than as separate
+-files, with heavy caveats. The PostgreSQL wiki advises against rows only
+-from 100 MB.
++files, with heavy caveats. The wiki warns off rows only from 100 MB if speed
++matters.
+ 
+ ## Check yourself
+ 
+ <details>
+-<summary>1. In two sentences, where does a file go?</summary>
++<summary>1. Where does a file go?</summary>
+ 
+ In an object store, with a database row holding its key. In a row only if
+-each file is under about 100 KB, the total stays small and it must change
+-with its record; on a server's disk only if you can lose it.
++each file is under about 100 KB, the files total less than your other data
++and it must change with its record; on a server's disk only if you can lose
++it; on a shared file system only if software demands paths.
+ 
+ </details>
+ 
+ <details>
+-<summary>2. A payroll tool keeps one signed form a year for each of 800 staff, a 60 KB document. The form and the "form received" flag must never disagree. Where does it go?</summary>
++<summary>2. A payroll tool keeps one 60 KB signed form a year for each of 800 staff, beside 2 GB of other data. The form and its "form received" flag must never disagree. Where does it go?</summary>
+ 
+ In a database row. Each file is under 100 KB, the total is 800 × 60 KB =
+-48 MB a year, and the file must change with its record.
++48,000 KB = 48 MB a year against 2 GB (2,000 MB) of other data, and the file
++must change with its record.
+ 
+ </details>
+ 
+ <details>
+-<summary>3. Your storage bill has risen for a year, yet the count of files in the database is flat. Users often abandon large uploads. What happened, and what do you do?</summary>
++<summary>3. Your storage bill rose all year, yet the database's count of files is flat. Users often abandon large uploads. What happened, and what now?</summary>
+ 
+ Orphans: unfinished multipart uploads, and uploads with no row. Add a bucket
+ rule that aborts unfinished uploads, and a sweep with an age limit that
+@@ -317,9 +317,6 @@
+ - **MailPace, "We used to store files as base64 strings in Postgres, but not
+   anymore"** (4 minutes by the page). Files in rows working, then not.
+   [Read](https://mailpace.com/blog/guides/we-used-to-store-files-as-strings-in-the-database-but-no-more)
+-- **PostgreSQL wiki, "BinaryFilesInDB"** (one page). The pluses and minuses
+-  from the database side.
+-  [Read](https://wiki.postgresql.org/wiki/BinaryFilesInDB)
+ - **Sears, van Ingen and Gray, "To BLOB or Not To BLOB"** (about 10 pages; we
+   read most). The measurement, and why the line moves as storage ages.
+   [Read](https://arxiv.org/abs/cs/0701168)
+@@ -336,22 +333,17 @@
+ | Source | Access | Used for |
+ |---|---|---|
+ | Amazon Web Services, S3 User Guide, [What is Amazon S3?](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html), as served December 2026 | partial read: how S3 works, the data consistency model and concurrent applications; timing diagrams not seen | Bucket, key and object; whole-object writes and old-or-new reads; no atomic update across keys; reads after a successful write |
+-| AWS, S3 User Guide, [Naming Amazon S3 objects](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-keys.html) | partial read: the opening and the section on choosing key names | No real folders; a slash is a character in the key |
+-| AWS, S3 User Guide, [Data protection in Amazon S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/DataDurability.html) | full text read | The durability and availability design targets of the standard class |
+-| AWS, S3 User Guide, [Uploading and copying objects using multipart upload](https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html) and [multipart upload limits](https://docs.aws.amazon.com/AmazonS3/latest/userguide/qfacts.html) | partial read of the first: from the top through pricing; the second in full | Multipart upload in parts with single-part retry; advised from about 100 MB; unfinished uploads stored and billed indefinitely |
++| AWS, S3 User Guide, [Uploading and copying objects using multipart upload](https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html) and [multipart upload limits](https://docs.aws.amazon.com/AmazonS3/latest/userguide/qfacts.html) | partial read of the first: from the top through pricing; the second in full | Multipart upload in parts with single-part retry; advised from about 100 MB; unfinished uploads stored and billed till aborted |
+ | AWS, S3 User Guide, [Configuring a bucket lifecycle configuration to delete incomplete multipart uploads](https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpu-abort-incomplete-mpu-lifecycle-config.html) | partial read: the opening, the example rule and its explanation | The bucket rule that aborts unfinished uploads after a set number of days |
+ | AWS, S3 User Guide, [Download and upload objects with presigned URLs](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html) | partial read: from the top through limiting presigned URL capabilities | What a signed address is; "bearer tokens"; repeated use until expiry; the seven-day maximum |
+-| AWS, S3 User Guide, [Managing the lifecycle of objects](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html) | partial read: from the top through managing the complete lifecycle | Rules that delete after a time and apply to existing objects |
+-| AWS, S3 User Guide, [Understanding and managing Amazon S3 storage classes](https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html) | partial read: from the top through the first two classes for rarely accessed objects; the comparison table not read | The 128 KB and 30-day minimums of the infrequent-access classes |
+-| PostgreSQL documentation, [TOAST](https://www.postgresql.org/docs/current/storage-toast.html), version 19 | partial read: the introduction and the on-disk section | Chunks of about 2,000 bytes in a side table; the 1 GB field limit |
+-| PostgreSQL community wiki, [BinaryFilesInDB](https://wiki.postgresql.org/wiki/BinaryFilesInDB), last edited 2021 | full text read | When a file belongs in a row; transactions, replicas and backups with no extra machinery; nothing external for a backup to track; the metadata kept in the row; two sets of permissions; 100 MB as the bad-idea mark |
++| PostgreSQL community wiki, [BinaryFilesInDB](https://wiki.postgresql.org/wiki/BinaryFilesInDB), last edited 2021 | full text read | When a file belongs in a row; transactions, replicas and backups with no extra machinery; longer backups and more database memory as minuses; nothing external for a backup to track; the metadata kept in the row; two sets of permissions; 100 MB as the bad-idea mark |
+ | Sears, van Ingen and Gray, [To BLOB or Not To BLOB](https://arxiv.org/abs/cs/0701168), Microsoft Research technical report, 2006 | partial read: abstract, sections 1 and 2, parts of 3, sections 4.1 to 4.6, most of 5, part of 6, the conclusions; no chart seen | The 256 KB and 1 MB figures and their conditions; the application keeping database and files in step; deletes that leave files behind; large values written twice; the row-and-bytes split |
+ | SQLite project, [Internal Versus External BLOBs in SQLite](https://www.sqlite.org/intern-v-extern-blob.html), measured 2011 | full text read | The crossover near 100 KB for reads |
+ | SQLite project, [35% Faster Than The Filesystem](https://www.sqlite.org/fasterthanfs.html), measured 2017 | partial read: the summary, caveats and related studies | 10 kB blobs about 35% faster in the database file, and its caveats |
+ | Heroku Dev Center, [Dynos](https://devcenter.heroku.com/articles/dynos) and [Using AWS S3 to Store Static Assets and File Uploads](https://devcenter.heroku.com/articles/s3), 2026 | partial read: the paragraph on the temporary file system in the first; the second from the top through pass-through uploads | Local files invisible to other servers and discarded at the daily restart; uploads through the application or direct, and the cost of each |
+ | Adam Wiggins, The Twelve-Factor App, [VI. Processes](https://12factor.net/processes), last updated 2017 | full text read | Not relying on local disk across requests |
+ | Rails Guides, [Active Storage Overview](https://guides.rubyonrails.org/active_storage_overview.html), as served December 2026 | partial read: the starts of the sections on removing files and direct uploads, and all of the section on purging unattached uploads | Direct uploads that are never attached to a record; the two-day sweep |
+-| GitLab documentation, [Using NFS with GitLab](https://docs.gitlab.com/administration/nfs/) | partial read: the opening and the sections on required features and recommended options | NFS as a stand-in that is not typically recommended; object storage recommended for uploads |
++| GitLab documentation, [Using NFS with GitLab](https://docs.gitlab.com/administration/nfs/) | partial read: the opening and the sections on required features and recommended options | NFS as a stand-in GitLab usually advises against; the care NFS needs |
+ | GitLab documentation, [Clean up Rake tasks](https://docs.gitlab.com/administration/raketasks/cleanup/) | partial read: only the lines describing each orphan-cleaning task | Dry run by default; the lost-and-found folder |
+ | Beaver and others, [Finding a needle in Haystack](https://www.usenix.org/legacy/event/osdi10/tech/full_papers/Beaver.pdf), OSDI 2010 | partial read: abstract, sections 1 and 2, the start of 3 | One photo per file on NFS; more than ten disk operations a read; packing photos into large files with an in-memory index |
+ | Muralidhar and others, [f4: Facebook's Warm BLOB Storage System](https://www.usenix.org/system/files/conference/osdi14/osdi14-paper-muralidhar.pdf), OSDI 2014 | partial read: abstract, the start of section 1, the passages on fault tolerance and storage efficiency | The 10 + 4 code and its 1.4 times |
+@@ -370,18 +362,27 @@
+ - The verdict as a whole, the "choose it when" column of the table and the
+   three questions in the picture. The sources give the ingredients; none
+   states this rule.
+-- The 100 KB mark. It is the lowest crossover any source measured, chosen by
+-  us as a cautious line. "Small in total" is our condition, prompted by
+-  MailPace's account.
+-- Keeping a shared file system only for programs that need file paths.
++- The 100 KB mark. It is the lowest threshold any source states, chosen by
++  us as a cautious line. "Small beside the rest", measured as the files
++  taking less space than your other data, is our rule of thumb, prompted by
++  MailPace's account; that the files then at most double the database
++  follows by arithmetic.
++- "Each byte gets a row's treatment" and "every replica and backup then
++  carries it": our summary of what the wiki and the replication step say.
++- How a direct upload joins the write order: the client reporting that it
++  has finished, and the row written only then. No source read covers this.
++- Keeping a shared file system only for programs that need file paths, and
++  the defence under "A shared file system slows down".
+ - The order of the two writes, and the picture of a crash between them. The
+   terms orphan and dangling reference are common; the 2006 study, the wiki
+   and the Rails guide describe the leftovers, not this ordering.
+ - The reading that the Rails sweep's age limit protects uploads in flight.
+ - The parcel tracker's proof-of-delivery photo, its sizes and counts, and
+-  the arithmetic in "Rough numbers", including the 5,000 chunk rows.
+-- "It can delete the wrong data", "sending 2 MB again" and "no uploads and
+-  no downloads" in "What it costs".
++  the
++  arithmetic in "Rough numbers".
++- "It can delete the wrong data", "restoring it brings back no file", "you
++  keep both right", "no partial change" and "no uploads and no downloads" in
++  "What it costs".
+ - "Keeping data and serving it are separate promises", the defence beside
+   it, and the "scratch files only" and "short expiry" defences.
+ - "A store is an index plus bytes" as a summary, and the plain definitions
+@@ -392,7 +393,8 @@
+ solid-state disks or managed cloud databases; any measured effect of large
+ rows on backup time or replication lag; any incident caused by a leaked
+ signed address, by a row pointing at a missing upload, or by a shared file
+-system; how S3 codes data internally; storage prices. The fixes Cloudflare
++system; how S3 codes data internally; how an application should learn that a
++direct upload has finished; storage prices. The fixes Cloudflare
+ made after its 2025 incident are not described because that part of its
+ report was not read. The research notes for this page are kept in the
+ project repository.
+diff -ru reviews/blob-storage/before-r1/crash-between-two-writes.svg reviews/blob-storage/after-r1/crash-between-two-writes.svg
+--- reviews/blob-storage/before-r1/crash-between-two-writes.svg
++++ reviews/blob-storage/after-r1/crash-between-two-writes.svg
+@@ -1,6 +1,6 @@
+ <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 470" role="img" aria-labelledby="t d">
+   <title id="t">What a crash between the two writes leaves behind</title>
+-  <desc id="d">Storing a file takes two writes, and a crash can fall between them. With the bytes stored first, the crash leaves an orphan that no user sees and a sweep can remove. With the row written first, the crash leaves a row pointing at nothing, and the user sees a broken photo. So store the bytes first.</desc>
++  <desc id="d">Storing a file takes two writes, and a crash can fall between them. With the bytes stored first, the crash leaves an orphan that no user sees and a clean-up job can remove. With the row written first, the crash leaves a row pointing at nothing, and the user sees a broken photo. So store the bytes first.</desc>
+   <style>
+     text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+     .mono { font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace; font-size: 13px; }
+@@ -62,7 +62,7 @@
+   <rect class="ok" x="6" y="146" width="348" height="68" rx="8"/>
+   <text x="18" y="169"><tspan class="b">Left behind: an orphan.</tspan></text>
+   <text x="18" y="188">Bytes that no row points to. No user</text>
+-  <text x="18" y="205">sees it. A sweep removes it later.</text>
++  <text x="18" y="205">sees it. A clean-up job removes it.</text>
+ 
+   <line class="rule" x1="6" y1="234" x2="354" y2="234"/>
+ 
+diff -ru reviews/blob-storage/before-r1/three-questions.svg reviews/blob-storage/after-r1/three-questions.svg
+--- reviews/blob-storage/before-r1/three-questions.svg
++++ reviews/blob-storage/after-r1/three-questions.svg
+@@ -1,6 +1,6 @@
+ <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 548" role="img" aria-labelledby="t d">
+   <title id="t">Three questions that place a file</title>
+-  <desc id="d">If you can afford to lose the file at the next restart, a server's own disk will do as scratch space. If every file is under about 100 KB, the total stays small and the file must change with its record, keep it in a database row. If a program you cannot change needs file paths, use a shared file system. Otherwise, the default: bytes in an object store and the key in a database row.</desc>
++  <desc id="d">If you can afford to lose the file at the next restart, a server's own disk will do as scratch space. If every file is under about 100 KB, the files total less than your other data and the file must change with its record, keep it in a database row. If a program you cannot change needs file paths, use a shared file system. Otherwise, the default: bytes in an object store and the key in a database row.</desc>
+   <style>
+     text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+     .mono { font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace; font-size: 13px; }
+@@ -67,9 +67,9 @@
+   <rect class="q" x="6" y="133" width="200" height="116" rx="8"/>
+   <text x="18" y="157"><tspan class="b">2.</tspan> Are all three true?</text>
+   <text x="18" y="176">Each file under about</text>
+-  <text x="18" y="195">100 KB. Small in total.</text>
+-  <text x="18" y="214">Must change with its</text>
+-  <text x="18" y="233">record.</text>
++  <text x="18" y="195">100 KB. Files total under</text>
++  <text x="18" y="214">your other data. Must</text>
++  <text x="18" y="233">change with its record.</text>
+   <path class="line" d="M206 191H246" marker-end="url(#a)"/>
+   <text class="b" x="213" y="184">yes</text>
+   <rect class="stop" x="248" y="154" width="106" height="74" rx="8"/>

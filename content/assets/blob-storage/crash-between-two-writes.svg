@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 470" role="img" aria-labelledby="t d">
+  <title id="t">What a crash between the two writes leaves behind</title>
+  <desc id="d">Storing a file takes two writes, and a crash can fall between them. With the bytes stored first, the crash leaves an orphan that no user sees and a clean-up job can remove. With the row written first, the crash leaves a row pointing at nothing, and the user sees a broken photo. So store the bytes first.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .mono { font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace; font-size: 13px; }
+    .h { font-size: 15px; font-weight: 700; }
+    .note { font-size: 13px; fill: #5B6268; }
+    .b { font-weight: 700; }
+    .box, .q { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .db { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .stop { fill: none; stroke: #5B6268; stroke-width: 1.5; }
+    .rule { stroke: #DAD5CB; stroke-width: 1; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .notice { fill: none; stroke: #B5411A; stroke-width: 2.5; }
+    .noticehead { fill: #B5411A; }
+    .go { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .gohead { fill: #1F6FB2; }
+    .fail { fill: none; stroke: #C01F45; stroke-width: 2.5; stroke-dasharray: 6 4; }
+    .cross { fill: none; stroke: #C01F45; stroke-width: 2.5; }
+    .ok { fill: none; stroke: #2E7D4F; stroke-width: 2.5; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .box, .q { fill: #1C2024; stroke: #ECE9E3; }
+      .db, .line { stroke: #ECE9E3; }
+      .stop { stroke: #A3A8AD; }
+      .rule { stroke: #343A40; }
+      .head { fill: #ECE9E3; }
+      .notice { stroke: #F0834F; }
+      .noticehead { fill: #F0834F; }
+      .go { stroke: #5AA5E6; }
+      .gohead { fill: #5AA5E6; }
+      .fail, .cross { stroke: #F0668A; }
+      .ok { stroke: #5BBF86; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+    <marker id="n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="noticehead" d="M0 0L10 5L0 10z"/>
+    </marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="gohead" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- A. bytes first -->
+  <text class="h" x="6" y="20">Bytes first, then the row</text>
+  <rect class="q" x="6" y="32" width="348" height="40" rx="8"/>
+  <text x="18" y="57"><tspan class="b">1.</tspan> Put the bytes in the store</text>
+  <text class="b" x="342" y="57" text-anchor="end">done</text>
+  <path class="line" d="M180 72V88" marker-end="url(#a)"/>
+  <rect class="fail" x="6" y="92" width="348" height="40" rx="8"/>
+  <text x="18" y="117"><tspan class="b">2.</tspan> Insert the row</text>
+  <path class="cross" d="M270 106l12 12M282 106l-12 12"/>
+  <text class="b" x="342" y="117" text-anchor="end">crash</text>
+
+  <rect class="ok" x="6" y="146" width="348" height="68" rx="8"/>
+  <text x="18" y="169"><tspan class="b">Left behind: an orphan.</tspan></text>
+  <text x="18" y="188">Bytes that no row points to. No user</text>
+  <text x="18" y="205">sees it. A clean-up job removes it.</text>
+
+  <line class="rule" x1="6" y1="234" x2="354" y2="234"/>
+
+  <!-- B. row first -->
+  <text class="h" x="6" y="262">Row first, then the bytes</text>
+  <rect class="q" x="6" y="274" width="348" height="40" rx="8"/>
+  <text x="18" y="299"><tspan class="b">1.</tspan> Insert the row</text>
+  <text class="b" x="342" y="299" text-anchor="end">done</text>
+  <path class="line" d="M180 314V330" marker-end="url(#a)"/>
+  <rect class="fail" x="6" y="334" width="348" height="40" rx="8"/>
+  <text x="18" y="359"><tspan class="b">2.</tspan> Put the bytes in the store</text>
+  <path class="cross" d="M270 348l12 12M282 348l-12 12"/>
+  <text class="b" x="342" y="359" text-anchor="end">crash</text>
+
+  <rect class="fail" x="6" y="388" width="348" height="76" rx="8"/>
+  <text x="18" y="411"><tspan class="b">Left behind: a dangling reference.</tspan></text>
+  <text x="18" y="430">A row that points at nothing. The</text>
+  <text x="18" y="449">user sees a broken photo.</text>
+</svg>
