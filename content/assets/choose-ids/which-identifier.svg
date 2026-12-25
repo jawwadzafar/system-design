@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 428" role="img" aria-labelledby="t d">
+  <title id="t">Two questions that pick an identifier</title>
+  <desc id="d">Ask two questions in order. If the database splits its key range across machines, use a random identifier, UUID version 4, so inserts spread. If it does not, ask whether every new record can get its number from that one database; many application servers inserting into it still counts as yes. If yes, use an 8-byte counter from the database and keep it inside the system. If no, use a time-ordered identifier, UUID version 7, which any machine can make alone. Never show outsiders a counter: give them a separate random identifier.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .h { font-size: 15px; font-weight: 700; }
+    .note { font-size: 13px; fill: #5B6268; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 13px; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .q { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .stop { fill: none; stroke: #5B6268; stroke-width: 1.5; }
+    .go { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .fixed { fill: #5B6268; stroke: #1B1F23; stroke-width: 1.5; }
+    .mark { fill: none; stroke: #B5411A; stroke-width: 3; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .yn { font-weight: 700; }
+    .b { font-weight: 700; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .box, .q { fill: #1C2024; stroke: #ECE9E3; }
+      .line { stroke: #ECE9E3; }
+      .stop { stroke: #A3A8AD; }
+      .go { stroke: #5AA5E6; }
+      .fixed { fill: #A3A8AD; stroke: #ECE9E3; }
+      .mark { stroke: #F0834F; }
+      .head { fill: #ECE9E3; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+  <!-- question 1, with its side exit -->
+  <rect class="q" x="6" y="6" width="216" height="76" rx="8"/>
+  <text x="18" y="29"><tspan class="b">1.</tspan> Does the database</text>
+  <text x="18" y="48">split its key range</text>
+  <text x="18" y="67">across machines?</text>
+  <path class="line" d="M222 44H258" marker-end="url(#a)"/>
+  <text class="yn" x="227" y="37">yes</text>
+  <rect class="go" x="260" y="6" width="94" height="76" rx="8"/>
+  <text class="b" x="307" y="30" text-anchor="middle">Random</text>
+  <text x="307" y="49" text-anchor="middle">UUID</text>
+  <text x="307" y="68" text-anchor="middle">version 4</text>
+
+  <path class="line" d="M114 82V130" marker-end="url(#a)"/>
+  <text class="yn" x="122" y="111">no</text>
+
+  <!-- question 2, full width -->
+  <rect class="q" x="6" y="132" width="348" height="84" rx="8"/>
+  <text x="18" y="156"><tspan class="b">2.</tspan> Can every new record get its</text>
+  <text x="18" y="175">number from that one database?</text>
+  <text class="note" x="18" y="200">Many servers inserting into it: still yes.</text>
+
+  <!-- two outcomes -->
+  <path class="line" d="M88 216V264" marker-end="url(#a)"/>
+  <text class="yn" x="96" y="245">yes</text>
+  <path class="line" d="M268 216V264" marker-end="url(#a)"/>
+  <text class="yn" x="276" y="245">no</text>
+
+  <rect class="go" x="6" y="267" width="164" height="106" rx="8"/>
+  <text class="b" x="18" y="292">8-byte counter</text>
+  <text x="18" y="313">from the database.</text>
+  <text x="18" y="332">Keep it inside</text>
+  <text x="18" y="351">the system</text>
+
+  <rect class="go" x="182" y="267" width="172" height="106" rx="8"/>
+  <text class="b" x="194" y="292">Time-ordered</text>
+  <text x="194" y="313">UUID version 7.</text>
+  <text x="194" y="332">Any machine can</text>
+  <text x="194" y="351">make one alone</text>
+
+  <text class="note" x="180" y="398" text-anchor="middle">Never show outsiders a counter: give</text>
+  <text class="note" x="180" y="416" text-anchor="middle">them a separate random identifier.</text>
+</svg>

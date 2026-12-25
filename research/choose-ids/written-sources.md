@@ -29,11 +29,9 @@ charts were not seen; only numbers printed as text or in text tables are used.
   `agiledata.org`, `seata.apache.org`, `www.buildkitestatus.com`.
 - Files that state content signals and permit AI input: `planetscale.com`,
   `docs.cockroachlabs.com`, `docs.discord.com`, `dev.to` (all say yes to AI input; the first three
-  also yes to training). `www.twilio.com` says yes to search and AI input and no to training, and
-  disallows a resources folder that was not used. Reading a page to take notes is AI input, not
-  training, so these were read. **For the orchestrator to confirm:** W20 rests on that reading of
-  the `www.twilio.com` file; if the owner reads "no to training" as a refusal, W20 and the claims
-  marked with it come out.
+  also yes to training). `www.twilio.com` says yes to search and AI input and no to training; by the
+  ruling at the top of this file W20, which it serves, is `could not access`. The other four
+  were read: reading a page to take notes is AI input, not training.
 - `raw.githubusercontent.com` has no robots file (not-found). Three README files were read there
   from their authors' own public repositories (W12, W13, W14).
 - `signalvnoise.com` has no robots file (the request returns the site's not-found page). Used in
@@ -93,8 +91,8 @@ W28 (twenty-eight), plus I1, I2, I3 and T1 in the talks file. The gate (three) i
 | W16 | Spanner documentation, "Schema design best practices" | Google Cloud; page last updated 2026-12-17 | https://cloud.google.com/spanner/docs/schema-design | 1 | `partial read` | "Choose a primary key to prevent hotspots", the UUID subsection, "Bit-reverse sequential values" |
 | W17 | CockroachDB documentation, `SERIAL` | Cockroach Labs; version 26.4 | https://www.cockroachlabs.com/docs/stable/serial | 1 | `partial read` | Introduction; generated values for the `rowid` and `sql_sequence` modes |
 | W18 | "Ticket Servers: Distributed Unique Primary Keys on the Cheap" | Flickr engineering blog, 8 February 2010 (the page credits Kay Kremerskothen as poster) | https://code.flickr.net/2010/02/08/ticket-servers-distributed-unique-primary-keys-on-the-cheap/ | 1 | `full text read` | Whole article |
-| W19 | "Goodbye integers. Hello UUIDv7!" | Gordon Chan, Buildkite, 25 September 2023 | https://buildkite.com/resources/blog/goodbye-integers-hello-uuids/ (redirects to `buildkite.engineering`) | 1 | `full text read` | Whole article |
-| W20 | "A brief history of the UUID" | Rick Branson, Segment (now on Twilio's site), 7 June 2017 | https://segment.com/blog/a-brief-history-of-the-uuid/ (redirects to `www.twilio.com`) | 1 | `partial read` | Opening; "When Worlds Collide"; "Flakey Friends"; "The Best of Both Worlds" up to the timestamp paragraph. The page's machine-written summary box was ignored |
+| W19 | "Goodbye integers. Hello UUIDv7!" | Gordon Chan, Buildkite, 25 September 2023 | https://buildkite.engineering/goodbye-integers-hello-uuids/ (the host that serves it; the company's main-site address only redirects here) | 1 | `full text read` | Whole article |
+| W20 | "A brief history of the UUID" | Rick Branson, Segment (now on Twilio's site), 7 June 2017 | https://segment.com/blog/a-brief-history-of-the-uuid/ (redirects to `www.twilio.com`) | 1 | `could not access` | Ruled `could not access` by the orchestrator on 2026-12-25; see the note at the top. Supports no claim |
 | W21 | "A deeper look at old UUIDv4 vs new UUIDv7 in PostgreSQL 18" | Josef Machytka, credativ, 5 December 2025 | https://www.credativ.de/en/blog/postgresql-en/a-deeper-look-at-old-uuidv4-vs-new-uuidv7-in-postgresql-18/ | 2 | `partial read` | Everything except the per-page histogram section. Text was read from the copy the site shows on its UUID tag page; the article address was opened to confirm title, author and date |
 | W22 | "UUID Benchmark War" | Jeremy Schneider, 3 February 2024 | https://ardentperf.com/2024/02/03/uuid-benchmark-war/ | 2 | `partial read` | Introduction, results table, setup, run overview, start of run details. Charts not seen |
 | W23 | "The Problem with Using a UUID Primary Key in MySQL" | Brian Morrison II, PlanetScale, 19 March 2024 | https://planetscale.com/blog/the-problem-with-using-a-uuid-primary-key-in-mysql | 2 | `full text read` | Whole article (diagrams not seen) |
@@ -263,8 +261,7 @@ W28 (twenty-eight), plus I1, I2, I3 and T1 in the talks file. The gate (three) i
   at 10-microsecond granularity from a 2015 epoch (89 years) and 15 bits of node instance (W17).
   `[verified: read in source]`
 - **Someone must hand out machine numbers.** The Snowflake README says the machine number is
-  configured (W12); W20 describes the original design as needing dedicated generator servers and a
-  coordination service to assign host numbers. Sonyflake defaults to the lower 16 bits of the
+  configured (W12). Sonyflake defaults to the lower 16 bits of the
   machine's private network address and offers a hook to check uniqueness (W14).
   `[verified: read in source]`
 - **A side benefit: paging by time.** Discord's API pages with before and after identifiers, and
@@ -282,11 +279,6 @@ W28 (twenty-eight), plus I1, I2, I3 and T1 in the talks file. The gate (three) i
   fails on overflow (W13). `[verified: read in source]`
 - Its stated motivation is the same as version 7's: random UUIDs fragment data structures, and
   the usual text form is wasteful (W13). `[verified: read in source]`
-
-**KSUID (Segment).** 160 bits: a 32-bit timestamp at one-second resolution and 128 random bits.
-It grew out of a need to group messages by time when archiving them. Its uniqueness does not
-depend on host information or the clock, only on the size of the random part (W20).
-`[verified: read in source]`
 
 ### 2.5 Natural keys against surrogate keys, and the choice in general
 
@@ -345,10 +337,8 @@ depend on host information or the clock, only on the size of the random part (W2
   same millisecond and sequence. A first-party account of this happening, from deriving the number
   from the low bits of a network address, is I3. `[verified: read in source]`
 - **A weak random source.** Collision odds assume good randomness. The standard says to use a
-  cryptographically secure generator and to reseed after a process fork (W1 section 6.9). Segment
-  reports a real case where a bug in how a cryptographic library handled forking gave a
-  pure-PHP UUID library a high collision rate, and argues that implementation bugs and
-  misconfiguration are far likelier than chance collisions (W20). `[verified: read in source]`
+  cryptographically secure generator and to reseed after a process fork (W1 section 6.9).
+  `[verified: read in source]`
 - **The timestamp field runs out.** Each layout has an end date: about 69 years for Snowflake
   (W12), 174 for Sonyflake, after which it returns an error (W14), 89 for CockroachDB's function
   (W17), the year 10889 for version 7 and ULID (W1, W13). `[verified: read in source]`
@@ -378,8 +368,7 @@ depend on host information or the clock, only on the size of the random part (W2
   about unguessability should increment by a random amount instead (W1 section 6.2). ULID's
   monotonic mode increments by one (W13). `[verified: read in source]`
 - **Machine identity.** Version 1 UUIDs embed a network card address, which the standard now
-  advises against on privacy grounds (W1 sections 2.1 and 8). Segment notes that one
-  Snowflake-like scheme can expose host information the same way (W20). A Snowflake identifier
+  advises against on privacy grounds (W1 sections 2.1 and 8). A Snowflake identifier
   exposes its machine number and sequence to anyone who knows the layout (W15 publishes how to
   extract each field). `[verified: read in source]` for the sources; the last sentence's
   generalisation is `[derived]`.
@@ -423,14 +412,12 @@ Sourced numbers, with conditions.
 | Discord: 42 + 5 + 5 + 12 bits; epoch first second of 2015 | W15 | API reference as read |
 | CockroachDB `unique_rowid()`: 48 bits at 10 µs, 15 bits instance, 89 years from 2015 | W17 | Manual for version 26.4 |
 | ULID: 48 + 80 bits, 26 characters | W13 | Specification |
-| KSUID: 32 + 128 bits, one-second resolution, 27 characters in base 62 | W20 | Segment, 2017 |
 | Flickr: over 60 photos a second; ticket servers in production since January 2006; odd and even sides a few hundred thousand apart | W18 | February 2010 article |
 | MySQL Group Replication default step between auto-increment values: 7 | W11 | MySQL 8.4 |
 | Buildkite: about 50% less write-ahead log, and a similar fall in write IO, after moving to time-ordered UUIDs | W19 | PostgreSQL primary, 2022. The article says this came "along with several other changes over a 6 week period", so the share due to key order is not isolated |
 | Insert 50 million rows, UUID primary key, into an empty table: 20 min 40 s random against 1 min 46 s time-ordered. A second 50 million on top: 46 min 17 s against 1 min 40 s | W21 | PostgreSQL 18, one statement generating keys with the built-in functions, one run, table of a UUID key plus a bigint; hardware and settings not stated. A bulk load, so it shows the worst case |
 | Same test at 1 million rows: primary key index 40.0 MB random against 31.6 MB time-ordered (about 27% larger); average leaf fill 71% against 90%; leaf fragmentation about 50% against 0 | W21 | Same conditions; measured with `pgstatindex` |
 | Insert 1 million rows into a 20-million-row table while querying it: text UUID 410 s and 4.31 GB at finish; native random UUID 375 s, 2.65 GB; version 7 290 s, 2.47 GB; bigint 290 s, 1.97 GB | W22 | PostgreSQL development branch of January 2024 with a version 7 patch; one core, 2 GB memory, 1 GB shared buffers; 10 clients; repeated three times on each of two servers. The author says the test could not separate version 7 from bigint on speed and suspects it would with more cache pressure |
-| Collision: about 1 in 50 billion for 2^46 version 4 UUIDs | W20 | Segment's figure. **It does not match the arithmetic below; see section 4** |
 
 Derived arithmetic. All `[derived]`; the fact checker should recompute.
 
@@ -474,11 +461,8 @@ Derived arithmetic. All `[derived]`; the fact checker should recompute.
 3. **Is version 7 as fast as a counter?** W19 says insert performance is comparable. W22 measured
    equal speed but its author does not trust that result to generalise. W21 compares version 7
    only with version 4, not with bigint. No source read here settles it.
-4. **Segment's collision figure.** W20 says 2^46 version 4 UUIDs give about a 1 in 50 billion
-   chance of a collision. The birthday approximation gives about 1 in 2 billion, and that
-   agrees with the widely quoted "103 trillion for one in a billion" (seen here only as W21
-   quoting an encyclopaedia, so `secondary summary`). The page should use derived arithmetic, shown
-   as such, not W20's figure.
+4. **Collision odds.** No usable source gives a figure (W20 is set aside). The page uses
+   derived arithmetic from the birthday approximation, shown as ours.
 5. **How much of Buildkite's 50% is key order?** Unknown; the article itself says other changes
    were made in the same period.
 6. **W21 and W22 disagree on the size of the insert penalty** (roughly 12 to 28 times against
@@ -501,8 +485,7 @@ Could not verify or source:
 - A measured comparison of version 7 against a bigint counter under memory pressure.
 - A first-party account of a competitor or outsider inferring volumes from sequential
   identifiers. The leak is asserted by W19, W24 and W25 as a risk, not documented as an event.
-- A first-party account of a chance UUID collision in production. W20's forking bug is reported
-  second-hand without naming the incident.
+- A first-party account of a chance UUID collision in production.
 - Which PostgreSQL release introduced `uuidv7()`: W21 says 18; the official page read was the one
   for version 19 and does not say when the function was added.
 - The Let's Encrypt and GitHub identifier overflows (X4, X6).
@@ -531,8 +514,7 @@ Could not verify or source:
 
 - Re-read W1 sections 5.7, 6.2, 6.11, 6.13 and 8; most of the page's claims about version 7 and
   about security rest on them.
-- Recompute every item in the derived list, especially the collision odds and the disagreement
-  with W20.
+- Recompute every item in the derived list, especially the collision odds.
 - W19's 50% figure must keep its caveat wherever it appears.
 - W21's timings must keep "bulk load, one run, hardware not stated".
 - W22's table: confirm the four rows and that the author flags the bigint result as unreliable.

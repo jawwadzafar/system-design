@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 312" role="img" aria-labelledby="t d">
+  <title id="t">What three kinds of identifier are made of</title>
+  <desc id="d">Three identifiers as bars of bits, to scale. A random UUID version 4 is 128 bits, 122 of them random and 6 fixed. A time-ordered UUID version 7 is 128 bits: 48 bits of time come first, then 74 bits that are random by default, with 6 fixed. A Snowflake identifier is half as long: 41 bits of time first, then a 10-bit machine number and a 12-bit sequence.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .h { font-size: 15px; font-weight: 700; }
+    .note { font-size: 13px; fill: #5B6268; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 13px; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .q { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .stop { fill: none; stroke: #5B6268; stroke-width: 1.5; }
+    .go { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .fixed { fill: #5B6268; stroke: #1B1F23; stroke-width: 1.5; }
+    .mark { fill: none; stroke: #B5411A; stroke-width: 3; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .yn { font-weight: 700; }
+    .b { font-weight: 700; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .box, .q { fill: #1C2024; stroke: #ECE9E3; }
+      .line { stroke: #ECE9E3; }
+      .stop { stroke: #A3A8AD; }
+      .go { stroke: #5AA5E6; }
+      .fixed { fill: #A3A8AD; stroke: #ECE9E3; }
+      .mark { stroke: #F0834F; }
+      .head { fill: #ECE9E3; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+  <!-- A. UUID version 4: 122 random bits and 6 fixed -->
+  <text class="h" x="12" y="20">Random: UUID version 4</text>
+  <rect class="box" x="12.0" y="30" width="320.2" height="32"/>
+  <rect class="fixed" x="332.2" y="30" width="15.8" height="32"/>
+  <text x="172.1" y="51" text-anchor="middle">122 random bits</text>
+  <text class="note" x="348" y="82" text-anchor="end">6 fixed bits</text>
+
+  <!-- B. UUID version 7: 48 bits of time, 74 random by default, 6 fixed -->
+  <text class="h" x="12" y="116">Time-ordered: UUID version 7</text>
+  <rect class="box" x="138.0" y="126" width="194.2" height="32"/>
+  <rect class="fixed" x="332.2" y="126" width="15.8" height="32"/>
+  <rect class="go" x="12.0" y="126" width="126.0" height="32"/>
+  <text x="75.0" y="147" text-anchor="middle">48 bits of time</text>
+  <text x="235.1" y="147" text-anchor="middle">74 random by default</text>
+  <text class="note" x="12" y="178">The time comes first</text>
+  <text class="note" x="348" y="178" text-anchor="end">6 fixed bits</text>
+
+  <!-- C. Snowflake: 41 bits of time, 10 machine, 12 sequence, in a 64-bit number -->
+  <text class="h" x="12" y="212">Snowflake: half as long</text>
+  <rect class="box" x="119.6" y="222" width="26.2" height="32"/>
+  <rect class="box" x="145.9" y="222" width="31.5" height="32"/>
+  <rect class="go" x="12.0" y="222" width="107.6" height="32"/>
+  <text x="65.8" y="243" text-anchor="middle">41 bits of time</text>
+  <text x="187.4" y="235">then 10: machine</text>
+  <text x="187.4" y="253">then 12: sequence</text>
+
+  <text class="note" x="12" y="282">Drawn to scale. The fixed bits mark the version</text>
+  <text class="note" x="12" y="300">and are shown together at the end.</text>
+</svg>
