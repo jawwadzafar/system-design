@@ -1,0 +1,371 @@
+diff --git a/content/blocks/load-balancing.md b/content/blocks/load-balancing.md
+index 7cf3f51..56eba49 100644
+--- a/content/blocks/load-balancing.md
++++ b/content/blocks/load-balancing.md
+@@ -8,11 +8,11 @@ learned:
+   - "Work out why the better of two random picks beats one pick, and why it beats the least loaded of all."
+   - "Diagnose a balancer acting on wrong knowledge: a check that passes on a broken machine, or fails on working ones."
+ summary: "Something on a request's path chooses a machine for it, from checks and counts that are incomplete and a moment old; a load balancer's failures come from acting on that knowledge."
+-minutes: 13
++minutes: 14
+ status: in-review
+ fact_check: pending
+ comprehension: pending
+-last_reviewed: 2026-12-24
++last_reviewed: 2026-12-25
+ ---
+ 
+ # How is traffic spread across machines?
+@@ -25,8 +25,8 @@ Sharing requests among several machines is called load balancing.
+ Something chooses a machine for each connection or each request: the name
+ lookup, a balancer on the path, or the client itself. It chooses from what
+ it believes about which machines are alive and how busy they are. That
+-belief comes from checks and counts that cover part of the truth and are a
+-moment out of date.
++belief comes from health checks and counts of work in progress, which
++cover part of the truth and are a moment out of date.
+ 
+ When the belief is wrong, traffic goes to a broken machine, or working
+ machines are taken out of service.
+@@ -47,8 +47,8 @@ run a service on more than one machine. There is more work than one machine
+ can do. And even a machine big enough for all of it would be a single point
+ of failure: lose it and you lose the service.
+ 
+-The same book gives a third benefit. Users reach one shared address, which
+-hides the machines behind it. So you can upgrade machines, or add more,
++The same book notes that users reach one shared address, which hides the
++machines behind it. So you can upgrade machines, or add more,
+ without users noticing.
+ 
+ Once there are several machines, something must decide which one serves
+@@ -71,11 +71,12 @@ loaded machine is full. Whatever the others have spare is then wasted.
+ 
+ ### A machine can be chosen in four places
+ 
+-**At the name lookup.** The DNS answer lists several addresses and the
+-client picks one. Google's book names the limits. The server that answers
+-sees the address of a resolver, the intermediary that looks names up for
+-many users, and not the user's: one answer may serve one user or
+-thousands. Resolvers also cache an answer for its time to live, so
++**At the name lookup.** The choice is shared: the service decides which
++addresses its DNS answer lists, and each client picks one from the list.
++Google's book names the limits. The server that answers sees the address
++of a resolver, the intermediary that looks names up for many users, and
++not the user's: one answer may serve one user or thousands. So it cannot
++tell how much traffic will follow an answer. Resolvers also cache an answer for its time to live, so
+ removing a dead machine takes effect only as caches expire.
+ 
+ **At a balancer that forwards connections without reading them.** It
+@@ -90,7 +91,7 @@ step on one request. It ends the client's connection, reads each request,
+ and can choose a machine for every one, using its contents, such as a
+ cookie. Products call this **layer 7**, the application layer. A 2017 post
+ on the blog of gRPC, a framework for calls between services, gives the
+-trade: the connection kind does little work per byte and adds less delay,
++trade: the connection kind does little processing and adds less delay,
+ and the request kind can spread single requests.
+ 
+ **In the client.** The client holds the list of machines and picks one per
+@@ -102,8 +103,8 @@ programming language, and the client must be trusted.
+ 
+ *Four places to choose, and what each sees. Our own drawing.*
+ 
+-The places stack. Google and Facebook both describe a name lookup, then
+-connection balancers, then request proxies behind those.
++The places stack. Google describes a name lookup, then connection
++balancers. Facebook puts these before request balancers.
+ 
+ ### A machine is chosen by turn, by count, by chance or by key
+ 
+@@ -117,24 +118,25 @@ connection balancers, then request proxies behind those.
+ - **Random.** Pick any machine. Or pick two at random and send to the less
+   loaded: **the better of two random choices**.
+ - **A hash of a key.** Hash something in the request, such as the client's
+-  address or an item's name, and let the hash pick the machine. The same
+-  key then reaches the same machine. As the step on partitioning showed, a
+-  plain hash moves most keys when the pool changes. The manual of the
+-  proxy nginx says so of its own, and offers a consistent variant that
+-  moves few.
++  address or an item's name, into a number, and let the number pick the
++  machine. The same key then reaches the same machine, which is how a
++  client is kept on one server. The
++  [partitioning step](partitioning.md) showed the catch: when the pool
++  changes, a plain hash sends most keys to a different machine. The manual
++  of the proxy nginx says so of its own, and offers a variant, which it
++  calls consistent, that moves few.
+ 
+ ### Two random choices beat one, and beat the best of all
+ 
+ Sending every request to the least loaded machine of all looks ideal. Marc
+-Brooker, an engineer at AWS, showed on his blog in 2012 why it is not. The
+-chooser's picture of load is always somewhat old. Until it is refreshed,
+-requests keep going to the machine that was quietest at the last look, for
+-much longer than it takes to make that machine very busy. He calls this
+-herd behaviour.
++Brooker, an engineer at AWS, showed on his blog in 2012 why it is not. His
++choosers work from a cached copy of the load. Until it is refreshed, every
++request goes to the machine that was quietest at the last look, long after
++that machine has filled up. He calls this herd behaviour.
+ 
+-In his simulation of ten servers, which he describes as a toy model,
++In his simulation of ten servers, which he calls very simplistic,
+ choosing the best of all became the worst policy as the data aged. The
+-best of two stayed ahead over a wide range. Two random picks differ from
++best of two stayed ahead over a wide range of data ages. Two random picks differ from
+ one request to the next, so no single machine draws the herd.
+ 
+ Against one random pick, the gain is arithmetic. Suppose 3 machines of 10
+@@ -146,15 +148,10 @@ busy: 0.3 × 0.3 = 0.09, or 9%.
+ 
+ *Our own arithmetic for one moment, not a measurement.*
+ 
+-Michael Mitzenmacher's 2001 paper states a result of this shape for a
+-queueing model. With one choice, the share of queues of at least a given
+-length falls geometrically as the length rises; with two, doubly
+-exponentially. A third choice improves on two by only a constant factor.
+-
+ ### The balancer learns which machines are alive in two ways
+ 
+ **Active checks.** The balancer sends a probe of its own on a timer. The
+-proxies HAProxy and Envoy, commercial nginx and AWS share four settings:
++proxies HAProxy and Envoy, and AWS, share four settings:
+ an interval, a time limit, failures in a row before a machine is removed,
+ and successes in a row before it returns. A probe can be shallow:
+ HAProxy's plain check confirms only that a connection opens.
+@@ -201,7 +198,10 @@ request that outlasts the wait is still cut.
+   1,000 processors and be able to use, say, 700.
+ - **A choice that sticks.** A balancer can tie a client to one machine,
+   with a cookie or a hash of its address. AWS's documentation says that
+-  later requests from that client then bypass the routing algorithm.
++  later requests from that client then bypass the routing algorithm. So
++  the balancer has stopped spreading that client's requests: all of them
++  go to one machine, however busy it is. We found no trustworthy figure
++  for what that costs.
+ 
+ Whether to put an API gateway or a content delivery network in front is
+ settled on later pages.
+@@ -210,20 +210,23 @@ settled on later pages.
+ 
+ | What | Figure | Where and when |
+ |---|---|---|
+-| Processor use, most against least loaded machine, round robin | up to 2 times | Google's book, 2016; its experience, not one experiment |
++| Round robin: processor use of the most loaded machine against the least loaded | up to 2 times as much | Google's book, 2016; its experience, not one experiment |
+ | Active check defaults: interval, failures to remove | 30 s, 2 (AWS); 2 s, 3 (HAProxy) | AWS Application Load Balancer and HAProxy 3.2 manuals, December 2026 |
+ | Wait for requests in flight when draining | 300 s by default | AWS, December 2026 |
+ 
+ **How old the knowledge is.** With AWS's defaults a dead machine must fail
+-two checks 30 seconds apart, so it can receive traffic for up to 2 × 30 =
++two checks 30 seconds apart, so it can receive traffic for about 2 × 30 =
+ 60 seconds. With HAProxy's: 3 × 2 = 6 seconds.
+ 
+-**What two choices buy, in a model.** For one random choice Mitzenmacher's
+-paper gives a mean time in the system of 1 ÷ (1 − load), counted in
+-service times: the formula of the step on one machine. At 90% load that is
+-1 ÷ 0.1 = 10. For two choices it bounds the mean by 1 + load² + load⁶ +
+-load¹⁴ + load³⁰ and so on. At 0.9: 1 + 0.81 + 0.53 + 0.23 + 0.04 = about
+-2.6. This is a formula for very many servers, not a measurement.
++**What two choices buy, in a model.** Michael Mitzenmacher's 2001 paper
++counts a request's time in the system as a multiple of the time it takes
++to serve one request. For one random choice it gives a mean of
++1 ÷ (1 − load), the formula of the step on one machine. At 90% load that
++is 1 ÷ 0.1 = 10. For two choices it gives an upper limit on the mean:
++1 + load² + load⁶ + load¹⁴ + load³⁰ and so on, each exponent twice the
++one before plus 2. We did not read the proof. At 0.9: 1 + 0.81 + 0.53 +
++0.23 + 0.04 = about 2.6, against 10. This is a formula for very many
++servers, not a measurement.
+ 
+ **No measured comparison.** No passage we read measures the better of two
+ against round robin on a real service.
+@@ -237,11 +240,10 @@ Amazon's engineers, recalls a bug that left a few web servers returning
+ blank error pages for every request. The health
+ check confirmed that the process answered, not that it answered correctly.
+ The broken servers answered faster than healthy ones, the balancer of the
+-time favoured fast servers, and they drew a disproportionate share of the
+-traffic.
++time favoured fast servers, and they drew more than their share of traffic.
+ 
+ This is the half-working machine of the
+-[networks step](unreliable-networks.md) meeting a load-aware policy.
++[networks step](unreliable-networks.md) meeting a policy that goes by load.
+ Google's book calls it **sinkholing**: a machine that fails quickly has few
+ requests in progress, so it looks idle. Google's fix is to count recent
+ errors as if they were requests in progress.
+@@ -252,21 +254,23 @@ busy.
+ ### The check fails on machines that work
+ 
+ A check tests one path. Netlify, a web host, reported that in March 2021
+-an operating system update removed, on one machine after another, a route
+-entry that its balancer's check depended on. The balancer stopped sending
+-to each in turn. Netlify's own checks reached the machines at their own
+-addresses and reported them healthy. When the last machine failed, about
++an operating system update removed, on one machine after another, a
++network setting that its balancer's check needed. The balancer stopped
++sending to each in turn. Netlify's own monitoring took another path,
++calling each machine at its own address, and reported them healthy. When the last machine failed, about
+ 5% of Netlify's global traffic, the share that balancer carried, went
+ unserved for about four hours.
+ 
+-AWS reported that in October 2025, during a wider outage in one region,
+-its Network Load Balancer's checking system brought new instances into
+-service before their network state had fully spread. Checks failed on
+-healthy machines and passed again, by turns. Capacity was removed and
+-returned repeatedly, and automatic failover took whole zones (separate
+-locations within the region) out of service. AWS turned that failover off
+-to recover, and said it would limit how much capacity failing checks may
+-remove.
++AWS reported that in October 2025, during a wider outage in one of its
++regions, its Network Load Balancer's checks failed on healthy machines
++and passed again, by turns. Capacity was removed and
++returned repeatedly, and automatic failover between zones (separate
++locations in the region) took capacity out. Failover moves traffic away
++from a zone that looks unhealthy. AWS turned it off to recover, and said
++it would limit how much capacity failing checks may remove.
++
++*How it shows:* machines the balancer calls unhealthy that answer when
++reached directly, or that leave and return by turns.
+ 
+ ### Every machine fails its check at once
+ 
+@@ -277,10 +281,12 @@ So some ignore health when too few machines pass, which is called
+ they serve, fails at the same time. Envoy does it below a **panic
+ threshold**, 50% healthy by default.
+ 
+-Slack's account of its January 2021 outage has both halves. Some instances
+-were marked unhealthy because they could not reach systems they depended
+-on. And its balancers' "panic mode" spread requests across all instances
+-while many were failing checks.
++Slack's account of its January 2021 outage has both the cause and the
++response. Some machines were marked unhealthy because they could not reach
++systems they depended on. And its balancers' "panic mode" spread requests
++across all machines while many were failing checks.
++
++*How it shows:* most of the pool failing its check at the same moment.
+ 
+ ### The pool shrinks under load
+ 
+@@ -288,20 +294,18 @@ A probe has a
+ [time limit like any call](../decisions/timeouts-and-retries.md). The
+ Builders' Library article describes an overloaded server answering too
+ late. It is removed, its traffic lands on the rest, and they fail in turn:
+-a downward spiral. The [replication step](replication.md) met the same
+-mistake, a slow leader taken for a dead one. What to do under overload is
+-a later page.
++a downward spiral. What to do under overload is a later page.
+ 
+ ## Going deeper
+ 
+ **The balancer must not be the single point of failure.** The older answer
+ was a pair, one active and one idle. The paper on Maglev, Google's
+-connection balancer, lists the drawbacks: half the machines idle, and no
+-address able to grow past one machine's capacity. Maglev, Facebook's
++connection balancer, lists the drawbacks: half the machines idle, and an
++address that can carry no more than one machine can. Maglev, Facebook's
+ Katran and Cloudflare's Unimog run many identical balancers instead. A
+ router in front hashes each packet to one of them. The router may move a
+-connection from one balancer to another, so all of them compute the same
+-consistent hash, and make the same choice without exchanging any state.
++connection from one balancer to another, so all of them map a connection the
++same way, and make the same choice with no shared connection state.
+ 
+ **How far to trust the least loaded.** Google's book reports that for
+ large services choosing in the client, the least loaded policy did about
+@@ -312,8 +316,8 @@ remedy has machines report their load in every response.
+ Library article, also from Amazon, is wary: a flaky dependency can make
+ servers flap without ever crossing the threshold, and its teams have no
+ general proof that failing open triggers as expected under every kind of
+-partial failure. Amazon's stated practice is that fast balancer checks
+-test only what is local to the server.
++partial failure. Amazon's teams tend to keep fast balancer checks
++to what is local to the server.
+ 
+ ## Check yourself
+ 
+@@ -355,7 +359,7 @@ the process still answers.
+   words, our estimate). Kinds of check, and how a check turns a small
+   fault into an outage. We read it as far as "Disks filling up".
+   [Read](https://aws.amazon.com/builders-library/implementing-health-checks/)
+-- **Marc Brooker, "The power of two random choices"** (about 700 words).
++- **Marc Brooker, "The power of two random choices"** (about 900 words).
+   Old load data, herding, and two choices. Read in full.
+   [Read](https://brooker.co.za/blog/2012/01/17/two-random.html)
+ 
+@@ -367,16 +371,16 @@ as the sites served them in December 2026.
+ 
+ | Source | Access | Used for |
+ |---|---|---|
+-| Google, *Site Reliability Engineering*, [ch. 19, Load Balancing at the Frontend](https://sre.google/sre-book/load-balancing-frontend/), 2016 (the online edition says 2017) | full text read | Two reasons for more than one machine; the shared address hiding upgrades and added machines; load balancing as the decision of which machine serves a request; the limits of balancing by DNS; every packet of a connection to one machine; the stack of name lookup, connection balancers and proxies |
++| Google, *Site Reliability Engineering*, [ch. 19, Load Balancing at the Frontend](https://sre.google/sre-book/load-balancing-frontend/), 2016 (the online edition says 2017) | full text read | Two reasons for more than one machine; the shared address hiding upgrades and added machines; load balancing as the decision of which machine serves a request; the limits of balancing by DNS; every packet of a connection to one machine; the stack of name lookup and connection balancers |
+ | Same book, [ch. 20, Load Balancing in the Datacenter](https://sre.google/sre-book/load-balancing-datacenter/) | full text read; its figures not seen | A pool limited by its most loaded machine, and the 1,000 and 700 illustration; why round robin falls short, and up to 2 times; a slow machine piling up requests and getting less; sinkholing and counting errors as requests; lame duck; least loaded doing as poorly as round robin, each client seeing only its own requests, and machines reporting load |
+-| Eisenbud and others, [Maglev: A Fast and Reliable Software Network Load Balancer](https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/44824.pdf), NSDI 2016, Google's own copy | partial read: the abstract, sections 1, 2.1, 2.2, 3.1, 3.4, 4.1.1 and 5.3, the openings of 3.2 and 5.1, and part of 3.3; figures not seen | The stack of layers; the active and idle pair and its drawbacks; many balancers behind a router; the same hash on each |
++| Eisenbud and others, [Maglev: A Fast and Reliable Software Network Load Balancer](https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/44824.pdf), NSDI 2016, Google's own copy | partial read: the abstract, sections 1, 2.1, 2.2, 3.1, 3.4, 4.1.1 and 5.3, the openings of 3.2 and 5.1, and 3.3 through its second limitation (that part read by fact check 1); figures not seen | The stack of layers; the active and idle pair and its drawbacks; many balancers behind a router; the same hash on each |
+ | Shirokov and Dasineni, Facebook, [Open-sourcing Katran](https://engineering.fb.com/2018/05/22/open-source/open-sourcing-katran-a-scalable-network-load-balancer/), 2018 | full text read; figures not seen | The stack of layers; many balancers with one hash and no shared state |
+ | David Wragg, Cloudflare, [Unimog: Cloudflare's edge load balancer](https://blog.cloudflare.com/unimog-cloudflares-edge-load-balancer/), 2020 | partial read: the role of Unimog, long-lived connections, forwarding packets, the forwarding table, maintaining connections, the control loop and the overload paragraph; charts not seen | Many balancers behind a router that hashes packets |
+-| Michael Mitzenmacher, [The Power of Two Choices in Randomized Load Balancing](https://www.eecs.harvard.edu/~michaelm/postscripts/tpds2001.pdf), IEEE TPDS, 2001, the author's own copy | partial read: the abstract, section 1 with Theorem 1, sentences of section 3, the prose of section 4. Symbols were damaged in the text we extracted, so the exponents in the two-choice bound need checking against the paper. Tables 1 to 3 and Fig. 2 are images and were not seen. Proofs not read | Tails falling geometrically with one choice and far faster with two; a third choice adding a constant factor; 1 ÷ (1 − load) and the bound for two choices |
+-| Marc Brooker, [The power of two random choices](https://brooker.co.za/blog/2012/01/17/two-random.html), personal blog, 2012 | full text read; the chart not seen | Old load data and herding; the simulation of ten servers, a toy model in his words; best of all becoming the worst and best of two staying ahead; the costs of dedicated balancers |
++| Michael Mitzenmacher, [The Power of Two Choices in Randomized Load Balancing](https://www.eecs.harvard.edu/~michaelm/postscripts/tpds2001.pdf), IEEE TPDS, 2001, the author's own copy | partial read: the abstract, section 1 with Theorem 1, sentences of section 2, the prose of section 4. Symbols were damaged in the text we extracted; fact check 1 confirmed the exponents on a rendered page 1. Tables 1 to 3 and Fig. 2 are images and were not seen. Proofs not read | 1 ÷ (1 − load) and the bound for two choices |
++| Marc Brooker, [The power of two random choices](https://brooker.co.za/blog/2012/01/17/two-random.html), personal blog, 2012 | full text read; the chart not seen | Old load data and herding; the simulation of ten servers, simplistic in his words; best of all becoming the worst and best of two staying ahead; the costs of dedicated balancers |
+ | nginx, [Using nginx as HTTP load balancer](https://nginx.org/en/docs/http/load_balancing.html) | full text read | Hashing a client's address to keep it on one server |
+ | nginx, [Module ngx_http_upstream_module](https://nginx.org/en/docs/http/ngx_http_upstream_module.html) | partial read: the `upstream` description and the entries for `max_fails`, `fail_timeout`, `backup`, `drain`, `slow_start`, `hash`, `ip_hash`, `least_conn` and `random` | One failure and 10 seconds; the hash by key, its remapping and the consistent variant |
+-| F5 NGINX, [HTTP Health Checks](https://docs.nginx.com/nginx/admin-guide/load-balancer/http-health-check/), NGINX Plus admin guide | partial read: prerequisites, passive checks, slow start, and active checks through the interval, fails and passes paragraph | The shape of active check settings; passive checks in open-source nginx |
++| F5 NGINX, [HTTP Health Checks](https://docs.nginx.com/nginx/admin-guide/load-balancer/http-health-check/), NGINX Plus admin guide | partial read: prerequisites, passive checks, slow start, and active checks through the interval, fails and passes paragraph | Passive checks in open-source nginx |
+ | HAProxy, [Configuration Manual](https://docs.haproxy.org/3.2/configuration.html), version 3.2.31 | partial read: under `balance`, five algorithms; under server options, `check`, `fall`, `inter`, `observe`, `rise`, `slowstart`. Nothing else of about 35,000 lines | The plain check confirming a connection; the shape of active check settings; the 2 second interval and 3 failures |
+ | Envoy, [Panic threshold](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/panic_threshold) | partial read: the first three paragraphs and the first sentences on priorities | The panic threshold and its 50% default |
+ | Envoy, [Outlier detection](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/outlier) and [Health checking](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/health_checking) | partial read: of the first, the introduction, the ejection algorithm and "Consecutive 5xx"; of the second, the opening and four short parts | Removal after a run of errors, for a growing time; the shape of active check settings |
+@@ -384,42 +388,44 @@ as the sites served them in December 2026.
+ | AWS, Application Load Balancer guide, [Health checks](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html) and [target group attributes](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html) | partial read: of the first, the opening, the fail-open paragraph and four rows of the settings table; of the second, deregistration delay, routing algorithm and the opening of slow start mode | The 30 s interval and 2 failures; the shape of active check settings; failing open; draining and its 300 s; later requests bypassing the algorithm |
+ | AWS, Network Load Balancer guide, [Health checks](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/target-group-health-checks.html) | partial read: one sentence on resets and the fail-open paragraph | Failing open |
+ | Amazon Builders' Library, [Implementing health checks](https://aws.amazon.com/builders-library/implementing-health-checks/), 2019. The served page's byline gives only a first name, David | partial read: from the top through "Disks filling up"; "Zombies" and the conclusion not read | The blank error pages; a shared dependency failing every check; the late answer to a probe and the downward spiral; wariness about failing open; checks that test only what is local |
+-| "makdharma (Google)" as bylined, [gRPC Load Balancing](https://grpc.io/blog/grpc-load-balancing/), gRPC blog, 2017 | partial read: from the top through "Lookaside Load Balancing"; the closing table not read | The request-level balancer ending the connection and choosing per request, by contents such as a cookie; the trade between the two kinds; the costs of a proxy and of choosing in the client; balancing requests as the cure |
+-| William Morgan, Buoyant, [gRPC Load Balancing on Kubernetes without Tears](https://kubernetes.io/blog/2018/11/07/grpc-load-balancing-on-kubernetes-without-tears/), Kubernetes blog, 2018. His employer sells a product the post names | partial read: the opening, the two "why" sections and the first paragraph of the next; the product walkthrough not read | One choice per connection; HTTP/2; balancing requests as the cure |
++| "makdharma (Google)" as bylined, [gRPC Load Balancing](https://grpc.io/blog/grpc-load-balancing/), gRPC blog, 2017 | full text read, the closing table by fact check 1; pictures not seen | The request-level balancer ending the connection and choosing per request, by contents such as a cookie; the trade between the two kinds; the costs of a proxy and of choosing in the client; balancing requests as the cure |
++| William Morgan, Buoyant, [gRPC Load Balancing on Kubernetes without Tears](https://kubernetes.io/blog/2018/11/07/grpc-load-balancing-on-kubernetes-without-tears/), Kubernetes blog, 2018. The post recommends one product, Linkerd | partial read: the opening, the two "why" sections and the first paragraph of the next; the product walkthrough not read | One choice per connection; HTTP/2; balancing requests as the cure |
+ | Laura Nolan, Slack, [Slack's Outage on January 4th 2021](https://slack.engineering/slacks-outage-on-january-4th-2021/), 2021 | partial read: from the 7am saturation paragraph to the recovery at about 9:15am; the root cause section and closing lessons not read closely | Instances marked unhealthy; panic mode |
+ | AWS, [Summary of the Amazon DynamoDB Service Disruption in the Northern Virginia (US-EAST-1) Region](https://aws.amazon.com/message/101925/), 2025 | partial read: the summary sentence on Network Load Balancer, the whole Network Load Balancer section and one sentence of the closing list; the other sections not read | The October 2025 incident |
+ | Kaya Winn, Netlify, [Load Balancer Service Degradation, March 25, 2021](https://www.netlify.com/blog/2021/04/02/load-balancer-service-degradation-march-25-2021/), 2021 | partial read: the opening summary, the first timeline paragraph, the cause section and the first two fixes | The March 2021 incident |
+ 
+ **Our own reasoning, not taken from a source:**
+ 
+-- The wording of the short version. Brooker's post says that load data is
+-  always somewhat old. Saying the same of health, and calling both
+-  "partial", is ours.
++- The wording of the short version. Google's chapter 20 has clients deciding on
++  "partial and/or stale" state. Saying it of health checks is ours.
+ - Grouping the places to choose into four, and the lines saying what each
+   sees. The gRPC post compares the two balancers and the client; Google's
+-  book covers the name lookup.
++  book covers the name lookup. That the answering server cannot tell how
++  much traffic follows an answer is our reading of the book's point about
++  resolvers.
+ - "By turn, by count, by chance or by key" as a grouping.
+ - The sentence that two random picks differ from request to request, so no
+-  machine draws the herd. Brooker shows the effect by simulation and
+-  Envoy's documentation says the method resists herding; our notes do not
+-  record how either words the cause, and Brooker's post may give it.
++  machine draws the herd. Brooker shows the effect by simulation and says the best of two rejects
++  herding more strongly. His post gives no mechanism (fact check 1 read it
++  in full).
+ - The arithmetic with 1, 3 and 5 busy machines of 10, and its chart. It
+   treats a machine as busy or not, and the picks as independent.
+   Mitzenmacher's proof, and the intuition sketch in his survey with Richa
+   and Sitaraman, were not read and may argue the same way.
+ - The sums 2 × 30 = 60 and 3 × 2 = 6, and the sum to 2.6. The formula is
+-  the paper's.
++  the paper's; "twice the one before plus 2" is our description of its
++  exponents.
+ - That a verdict covers only what was tested and is as old as the last
+   test, and that a request outlasting the drain is cut. AWS's
+   documentation says a client gets an error if the machine closes the
+   connection first.
++- That a client tied to one machine sends it every request however busy
++  it is. AWS says only that the algorithm is bypassed.
+ - Linking the Builders' Library anecdote to the half-working machine, and
+   to Google's sinkholing. Each source describes its own case.
+-- "A check tests one path", and reading Slack's unhealthy instances as a
++- "A check tests one path", and reading Slack's unhealthy machines as a
+   shared dependency failing a check.
+-- Comparing the removed overloaded server with the slow leader of the
+-  replication step.
+-- The three pictures, the "how it shows" line, and the three self-check
++- The three pictures, the three "how it shows" lines, and the three self-check
+   questions and answers.
+ 
+ We did not open Netflix's post on its edge balancer or Matt Klein's
