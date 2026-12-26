@@ -58,6 +58,7 @@ pages ([workflow.md](workflow.md)). Add each page here when it is published.
 | 40 delivery-guarantees | written, staff-reviewed, published |
 | 41 api-style | written, staff-reviewed, published |
 | 42 push-or-poll | written, staff-reviewed, published |
+| 43 api-gateway | written, staff-reviewed, published |
 
 ## Progress
 
@@ -65,7 +66,7 @@ Each finished page is its own commit. Pages written before the path existed
 sit at their new step numbers; the gaps before them are the next work.
 
 <!-- progress:start -->
-46 of 72 pages published.
+47 of 72 pages published.
 
 | # | Page | State |
 |---|---|---|
@@ -111,14 +112,16 @@ sit at their new step numbers; the gaps before them are the next work.
 | 40 | delivery-guarantees | **published** |
 | 41 | api-style | **published** |
 | 42 | push-or-poll | **published** |
-| 43 | api-gateway | written, awaiting review |
-| 44 | monolith-or-services | researched, not written |
-| 45 | service-boundaries | researched, not written |
+| 43 | api-gateway | **published** |
+| 44 | monolith-or-services | written, in review (round 1) |
+| 45 | service-boundaries | written, awaiting review |
 | 46 | where-state-lives | researched, not written |
 | 47 | batch-or-stream | researched, not written |
 | 48 | timeouts-and-retries | **published** |
 | 49 | overload | researched, not written |
-| | Strategies: surviving, running and growing: 50 rate-limiting, 51 redundancy, 52 degrade-gracefully, 53 hot-keys, 54 multi-region, 55 backup-and-recovery, 56 what-to-measure, 57 safe-deploys, 58 capacity-headroom, 59 cost, 60 multi-tenancy, 61 event-driven, 62 fan-out, 63 add-search, 64 counting | planned |
+| 50 | rate-limiting | researched, not written |
+| 51 | redundancy | researched, not written |
+| | Strategies: surviving, running and growing: 52 degrade-gracefully, 53 hot-keys, 54 multi-region, 55 backup-and-recovery, 56 what-to-measure, 57 safe-deploys, 58 capacity-headroom, 59 cost, 60 multi-tenancy, 61 event-driven, 62 fan-out, 63 add-search, 64 counting | planned |
 | 65 | url-shortener | **published** |
 | 68 | news-feed | **published** |
 | 70 | payment-ledger | **published** |

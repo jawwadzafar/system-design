@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 510" role="img" aria-labelledby="t d">
+  <title id="t">Do you need a gateway?</title>
+  <desc id="d">Keep the load balancer if there is no rule for each outside caller. If two or more services do not need their own copy and you do not publish with keys and quotas, keep one copy, in a service or a shared library. Otherwise add a gateway. In every case, each service decides what a caller may do.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 14px; fill: #1B1F23; }
+    .b { font-weight: 700; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .new { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 3; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .new { fill: #1C2024; stroke: #5AA5E6; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+  <!-- question 1 -->
+  <rect class="box" x="6" y="6" width="210" height="72" rx="8"/>
+  <text x="111" y="37" text-anchor="middle">1. A rule for each</text>
+  <text x="111" y="57" text-anchor="middle">outside caller?</text>
+  <path class="line" d="M216 42H250" marker-end="url(#a)"/>
+  <text class="b" x="224" y="34">no</text>
+  <rect class="box" x="252" y="12" width="102" height="60" rx="8"/>
+  <text class="b" x="303" y="37" text-anchor="middle">Keep the</text>
+  <text class="b" x="303" y="57" text-anchor="middle">balancer</text>
+  <path class="line" d="M111 78V128" marker-end="url(#a)"/>
+  <text class="b" x="120" y="108">yes</text>
+  <!-- question 2 -->
+  <rect class="box" x="6" y="130" width="210" height="112" rx="8"/>
+  <text x="111" y="161" text-anchor="middle">2. Would two or more</text>
+  <text x="111" y="181" text-anchor="middle">services need own copy,</text>
+  <text x="111" y="201" text-anchor="middle">or do you publish</text>
+  <text x="111" y="221" text-anchor="middle">with keys and quotas?</text>
+  <path class="line" d="M216 186H250" marker-end="url(#a)"/>
+  <text class="b" x="224" y="178">no</text>
+  <rect class="box" x="252" y="150" width="102" height="72" rx="8"/>
+  <text class="b" x="303" y="171" text-anchor="middle">One copy:</text>
+  <text class="b" x="303" y="191" text-anchor="middle">service or</text>
+  <text class="b" x="303" y="211" text-anchor="middle">library</text>
+  <path class="line" d="M111 242V292" marker-end="url(#a)"/>
+  <text class="b" x="120" y="272">yes</text>
+  <!-- outcome -->
+  <rect class="new" x="6" y="294" width="348" height="82" rx="8"/>
+  <text class="b" x="180" y="320" text-anchor="middle">Add a gateway</text>
+  <text x="180" y="340" text-anchor="middle">Use the platform's own or a</text>
+  <text x="180" y="360" text-anchor="middle">managed one first</text>
+  <text class="b" x="180" y="405" text-anchor="middle">Whichever you chose:</text>
+  <rect class="box" x="6" y="422" width="348" height="78" rx="8"/>
+  <text class="b" x="180" y="456" text-anchor="middle">Each service still decides</text>
+  <text class="b" x="180" y="476" text-anchor="middle">what this caller may do</text>
+</svg>
