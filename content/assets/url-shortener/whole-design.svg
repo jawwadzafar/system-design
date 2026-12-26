@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 444" role="img" aria-labelledby="t d">
+  <title id="t">The whole URL shortener</title>
+  <desc id="d">Owners call the link API, which writes the primary database and fills the shared cache. Visitors call the redirect servers, which look in the shared cache, then in a read replica, or the primary when a replica is stale, and afterwards send a click event to a log that is added up into counts. Nothing on the redirect path writes to the database.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .new { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 2.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .b { font-weight: 700; }
+    .note { font-size: 13px; fill: #5B6268; }
+    .s1 { fill: #1F6FB2; }
+    .s2 { fill: #C8501E; }
+    .s3 { fill: #0E9384; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .new { fill: #1C2024; stroke: #5AA5E6; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .s1 { fill: #4C97DB; }
+      .s2 { fill: #E8793F; }
+      .s3 { fill: #2FAA95; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+  <rect class="box" x="8" y="8" width="150" height="62" rx="8"/>
+  <text class="b" x="83" y="31" text-anchor="middle">Click counts</text>
+  <text class="note" x="83" y="50" text-anchor="middle">per link</text>
+  <rect class="box" x="202" y="8" width="150" height="62" rx="8"/>
+  <text class="b" x="277" y="31" text-anchor="middle">Click log</text>
+  <text class="note" x="277" y="50" text-anchor="middle">one event a click</text>
+  <path class="line" d="M202 39H160" marker-end="url(#a)"/>
+  <rect class="box" x="8" y="110" width="150" height="62" rx="8"/>
+  <text class="b" x="83" y="133" text-anchor="middle">Link API</text>
+  <text class="note" x="83" y="152" text-anchor="middle">owners call it</text>
+  <rect class="new" x="202" y="110" width="150" height="62" rx="8"/>
+  <text class="b" x="277" y="133" text-anchor="middle">Redirect servers</text>
+  <text class="note" x="277" y="152" text-anchor="middle">visitors call it</text>
+  <path class="line" d="M277 110V72" marker-end="url(#a)"/>
+  <text class="note" x="269" y="96" text-anchor="end">then send</text>
+  <rect class="box" x="105" y="222" width="150" height="62" rx="8"/>
+  <text class="b" x="180" y="245" text-anchor="middle">Shared cache</text>
+  <text class="note" x="180" y="264" text-anchor="middle">one per data centre</text>
+  <path class="line" d="M130 172V220" marker-end="url(#a)"/>
+  <text class="note" x="122" y="201" text-anchor="end">fill</text>
+  <path class="line" d="M230 172V220" marker-end="url(#a)"/>
+  <text class="note" x="238" y="201" text-anchor="start">look, fill</text>
+  <rect class="box" x="8" y="334" width="150" height="62" rx="8"/>
+  <text class="b" x="83" y="357" text-anchor="middle">Primary</text>
+  <text class="note" x="83" y="376" text-anchor="middle">database</text>
+  <rect class="box" x="202" y="334" width="150" height="62" rx="8"/>
+  <text class="b" x="277" y="357" text-anchor="middle">Read replicas</text>
+  <text class="note" x="277" y="376" text-anchor="middle">three copies</text>
+  <path class="line" d="M45 172V332" marker-end="url(#a)"/>
+  <text class="note" x="53" y="314" text-anchor="start">write</text>
+  <path class="line" d="M315 172V332" marker-end="url(#a)"/>
+  <text class="note" x="307" y="314" text-anchor="end">on a miss</text>
+  <path class="line" d="M158 365H200" marker-end="url(#a)"/>
+  <text class="note" x="180" y="414" text-anchor="middle">primary copies to replicas</text>
+  <text class="note" x="180" y="434" text-anchor="middle">A stale replica: ask the primary</text>
+</svg>

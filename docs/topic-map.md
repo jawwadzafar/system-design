@@ -33,7 +33,7 @@ positions; three of them ended up early in the path, six later.
 ## The path
 
 <!-- progress:start -->
-40 of 72 pages published.
+41 of 72 pages published.
 
 ### Foundations: how to approach a design
 
@@ -133,7 +133,7 @@ Design a whole system yourself, then compare with a worked answer that uses ever
 
 | # | Page | Format |
 |---|---|---|
-| 65 | A URL shortener `url-shortener` | case-study |
+| 65 | A URL shortener `url-shortener` (published) | case-study |
 | 66 | A rate limiter `rate-limiter` | case-study |
 | 67 | A notification service `notification-service` | case-study |
 | 68 | A news feed `news-feed` | case-study |
