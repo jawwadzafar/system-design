@@ -141,7 +141,9 @@ A worked answer is one good design, not the only one, and says so.
 
 **The reader attempts first.** Each step of "A worked answer" is a `###`
 heading, one line saying what to decide before opening it, then a `<details>`
-block holding that step. The summary line names what is inside. The answer
+block holding that step. Headings, prompts and summary lines name the
+question, never the answer, and nothing else visible before the blocks (a
+mistakes list, say) may give it away. Every number a prompt needs is visible. The answer
 compares at least two other real designs and says why they lose here, and every
 derived number can be recomputed from inputs on the page.
 
