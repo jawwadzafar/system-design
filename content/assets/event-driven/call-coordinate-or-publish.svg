@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 458" role="img" aria-labelledby="t d">
+  <title id="t">Call, coordinate or publish</title>
+  <desc id="d">First: in a flow of several changes, can a step refuse, or might it have to be undone? If yes, one coordinator sends commands and records each step. Then: do you need the answer now, or has the sender's job failed if one service does not act? If yes, call it, or queue a command. If no, publish an event from an outbox, kept small until more data is needed.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .q { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .box { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .go { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .b { font-weight: 700; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .q { fill: #1C2024; stroke: #ECE9E3; }
+      .box { stroke: #ECE9E3; }
+      .go { stroke: #5AA5E6; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- question 1 -->
+  <rect class="q" x="6" y="6" width="180" height="140" rx="8"/>
+  <text x="18" y="31"><tspan class="b">1.</tspan> In a flow of</text>
+  <text x="18" y="51">several changes,</text>
+  <text x="18" y="71">can a step refuse,</text>
+  <text x="18" y="91">or might it have</text>
+  <text x="18" y="111">to be undone?</text>
+  <path class="line" d="M186 56H222" marker-end="url(#a)"/>
+  <text x="204" y="47" class="b" text-anchor="middle">yes</text>
+  <rect class="box" x="224" y="6" width="130" height="140" rx="8"/>
+  <text x="289" y="31" class="b" text-anchor="middle">One</text>
+  <text x="289" y="50" class="b" text-anchor="middle">coordinator</text>
+  <text x="289" y="72" text-anchor="middle">sends commands,</text>
+  <text x="289" y="91" text-anchor="middle">records steps</text>
+  <path class="line" d="M84 146V190" marker-end="url(#a)"/>
+  <text x="92" y="173" class="b">no</text>
+  <!-- question 2 -->
+  <rect class="q" x="6" y="192" width="180" height="132" rx="8"/>
+  <text x="18" y="217"><tspan class="b">2.</tspan> Do you need the</text>
+  <text x="18" y="237">answer now, or has</text>
+  <text x="18" y="257">the sender's job</text>
+  <text x="18" y="277">failed if one service</text>
+  <text x="18" y="297">does not act?</text>
+  <path class="line" d="M186 258H222" marker-end="url(#a)"/>
+  <text x="204" y="249" class="b" text-anchor="middle">yes</text>
+  <rect class="box" x="224" y="218" width="130" height="80" rx="8"/>
+  <text x="289" y="247" text-anchor="middle">Call it, or</text>
+  <text x="289" y="267" text-anchor="middle">queue a</text>
+  <text x="289" y="287" text-anchor="middle">command</text>
+  <path class="line" d="M84 324V368" marker-end="url(#a)"/>
+  <text x="92" y="351" class="b">no</text>
+  <rect class="go" x="6" y="370" width="348" height="80" rx="8"/>
+  <text x="18" y="395" class="b">Publish an event from an outbox.</text>
+  <text x="18" y="417">Keep it small; add data when needed.</text>
+</svg>

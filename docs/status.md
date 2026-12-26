@@ -75,6 +75,7 @@ pages ([workflow.md](workflow.md)). Add each page here when it is published.
 | 58 capacity-headroom | written, staff-reviewed, published |
 | 59 cost | written, staff-reviewed, published |
 | 60 multi-tenancy | written, staff-reviewed, published |
+| 61 event-driven | written, staff-reviewed, published |
 
 ## Progress
 
@@ -82,7 +83,7 @@ Each finished page is its own commit. Pages written before the path existed
 sit at their new step numbers; the gaps before them are the next work.
 
 <!-- progress:start -->
-63 of 72 pages published.
+64 of 72 pages published.
 
 | # | Page | State |
 |---|---|---|
@@ -146,8 +147,10 @@ sit at their new step numbers; the gaps before them are the next work.
 | 58 | capacity-headroom | **published** |
 | 59 | cost | **published** |
 | 60 | multi-tenancy | **published** |
-| 61 | event-driven | written, in review (round 1) |
-| | Strategies: surviving, running and growing: 62 fan-out, 63 add-search, 64 counting | planned |
+| 61 | event-driven | **published** |
+| 62 | fan-out | written, awaiting review |
+| 63 | add-search | written, awaiting review |
+| 64 | counting | researched, not written |
 | 65 | url-shortener | **published** |
 | 68 | news-feed | **published** |
 | 70 | payment-ledger | **published** |
