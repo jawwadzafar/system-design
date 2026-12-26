@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 580" role="img" aria-labelledby="t d">
+  <title id="t">How to choose a way of counting</title>
+  <desc id="d">If the number is for a bill or payout, keep every event and compute the total from them, with no estimate. If not, and you need different visitors or counts per item, a stored exact total or list is still too costly, and an estimate will do, use a sketch. Otherwise count when asked if that is fast enough, and if not, store a total.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .q { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .go { fill: none; stroke: #1F6FB2; stroke-width: 2; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .b { font-weight: 700; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .q { fill: #1C2024; stroke: #ECE9E3; }
+      .go { stroke: #5AA5E6; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- question 1: money -->
+  <rect class="q" x="6" y="6" width="176" height="78" rx="8"/>
+  <text x="18" y="40"><tspan class="b">1.</tspan> For a bill</text>
+  <text x="18" y="59">or payout?</text>
+  <path class="line" d="M182 45H212" marker-end="url(#a)"/>
+  <text class="b" x="186" y="37">yes</text>
+  <rect class="go" x="214" y="6" width="140" height="78" rx="8"/>
+  <text x="224" y="30">Total it from</text>
+  <text x="224" y="49">stored events,</text>
+  <text x="224" y="68">never estimate</text>
+
+  <path class="line" d="M94 84V130" marker-end="url(#a)"/>
+  <text class="b" x="102" y="112">no</text>
+
+  <!-- question 2: sketch -->
+  <rect class="q" x="6" y="132" width="176" height="212" rx="8"/>
+  <text x="18" y="156"><tspan class="b">2.</tspan> All three yes?</text>
+  <text x="18" y="182">Need different</text>
+  <text x="18" y="201">visitors, or</text>
+  <text x="18" y="220">counts per item?</text>
+  <text x="18" y="246">Is a stored exact</text>
+  <text x="18" y="265">total or list still</text>
+  <text x="18" y="284">too costly?</text>
+  <text x="18" y="310">Will an estimate</text>
+  <text x="18" y="329">do?</text>
+  <path class="line" d="M182 238H212" marker-end="url(#a)"/>
+  <text class="b" x="186" y="230">yes</text>
+  <rect class="go" x="214" y="210" width="140" height="56" rx="8"/>
+  <text x="224" y="243">Use a sketch</text>
+
+  <path class="line" d="M94 344V390" marker-end="url(#a)"/>
+  <text class="b" x="102" y="372">no</text>
+
+  <!-- question 3: fast enough -->
+  <rect class="q" x="6" y="392" width="176" height="78" rx="8"/>
+  <text x="18" y="416"><tspan class="b">3.</tspan> Is counting</text>
+  <text x="18" y="435">when asked</text>
+  <text x="18" y="454">fast enough?</text>
+  <path class="line" d="M182 431H212" marker-end="url(#a)"/>
+  <text class="b" x="186" y="423">yes</text>
+  <rect class="go" x="214" y="403" width="140" height="56" rx="8"/>
+  <text x="224" y="436">Count when asked</text>
+
+  <path class="line" d="M94 470V514" marker-end="url(#a)"/>
+  <text class="b" x="102" y="497">no</text>
+  <rect class="go" x="6" y="516" width="348" height="58" rx="8"/>
+  <text x="18" y="540">Store a total.</text>
+  <text x="18" y="560">If writers wait on it, batch or split it.</text>
+</svg>

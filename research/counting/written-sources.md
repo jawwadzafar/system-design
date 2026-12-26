@@ -72,7 +72,7 @@ passages. Figures were not seen.
 |---|---|---|
 | 1.5 kB, about 2% error, beyond a billion items | Theoretical, 2007 paper | C7 |
 | Up to 12 KB, standard error 0.81% | Redis HyperLogLog | C10 |
-| Each shard can be incremented about once a second; 10 shards take 10x the writes | Firestore page, stated in a code comment and the text | C5 |
+| Each shard can be incremented about once a second; 10 shards take 10x the writes | Firestore page, stated in a code comment (fact check 1: not in the prose) | C5 |
 | Over 1 million IDs: 8 MB as 8-byte IDs against 12 KB | Reddit's illustration | C11 |
 | Pipeline latency from over a day to under 1 hour; data stored down over 50% | Canva | C12 |
 
@@ -89,3 +89,8 @@ row or item sustains, measured on your store. [derived]
 - C11, short: a whole approximate view counter.
 - C12, medium: why recompute when money depends on it.
 - C7, paper: the estimator.
+
+## Our own SQL runs
+
+Run on PostgreSQL 16.15; script, output and results are recorded in
+`reviews/counting/code-run-1.md`.

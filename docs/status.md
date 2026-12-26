@@ -78,6 +78,7 @@ pages ([workflow.md](workflow.md)). Add each page here when it is published.
 | 61 event-driven | written, staff-reviewed, published |
 | 62 fan-out | written, staff-reviewed, published |
 | 63 add-search | written, staff-reviewed, published |
+| 64 counting | written, staff-reviewed, published |
 
 ## Progress
 
@@ -85,7 +86,7 @@ Each finished page is its own commit. Pages written before the path existed
 sit at their new step numbers; the gaps before them are the next work.
 
 <!-- progress:start -->
-66 of 72 pages published.
+67 of 72 pages published.
 
 | # | Page | State |
 |---|---|---|
@@ -152,9 +153,9 @@ sit at their new step numbers; the gaps before them are the next work.
 | 61 | event-driven | **published** |
 | 62 | fan-out | **published** |
 | 63 | add-search | **published** |
-| 64 | counting | written, in review (round 1) |
+| 64 | counting | **published** |
 | 65 | url-shortener | **published** |
-| 66 | rate-limiter | researched, not written |
+| 66 | rate-limiter | written, awaiting review |
 | 67 | notification-service | researched, not written |
 | 68 | news-feed | **published** |
 | 70 | payment-ledger | **published** |

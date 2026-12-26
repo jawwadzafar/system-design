@@ -33,7 +33,7 @@ positions; three of them ended up early in the path, six later.
 ## The path
 
 <!-- progress:start -->
-66 of 72 pages published.
+67 of 72 pages published.
 
 ### Foundations: how to approach a design
 
@@ -125,7 +125,7 @@ How systems stay up under failure and load, how they are run, and the designs th
 | 61 | Should the system be built around events? `event-driven` (published) | decision |
 | 62 | Build the feed when you write or when you read? `fan-out` (published) | decision |
 | 63 | How do you add search? `add-search` (published) | decision |
-| 64 | How do you count things at scale? `counting` | decision |
+| 64 | How do you count things at scale? `counting` (published) | decision |
 
 ### Case studies and drills
 
