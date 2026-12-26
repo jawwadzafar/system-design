@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 202" role="img">
+<title>Where the crash falls</title>
+<desc>Acknowledging first can lose a message; working first can repeat it.</desc>
+<style>
+ text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:#1d232a;font-size:14px}
+ .h{font-weight:700} .box{fill:none;stroke:#1d232a;stroke-width:1.5}
+ .ln{stroke:#2f6690;stroke-width:2;fill:none} .hd{fill:#2f6690}
+ .fail{stroke:#b3352b;stroke-width:2;fill:none;stroke-dasharray:5 4}
+ @media (prefers-color-scheme: dark){text{fill:#e8ecef} .box{stroke:#e8ecef}
+  .ln{stroke:#7fb2d9} .hd{fill:#7fb2d9} .fail{stroke:#f08a80}}
+</style>
+<text class="h" x="90" y="18" text-anchor="middle">Acknowledge first</text><rect class="box" x="8" y="30" width="164" height="36" rx="8"/><text x="90.0" y="53" text-anchor="middle">Acknowledge</text><line class="ln" x1="90" y1="66" x2="90" y2="126"/><polygon class="hd" points="85,118 95,118 90,126"/><rect class="box" x="8" y="126" width="164" height="36" rx="8"/><text x="90.0" y="149" text-anchor="middle">Do the work</text><path class="fail" d="M18 96 H162"/><text class="" x="98" y="88" text-anchor="start">crash</text><text class="h" x="90" y="190" text-anchor="middle">Lost</text><text class="h" x="270" y="18" text-anchor="middle">Work first</text><rect class="box" x="188" y="30" width="164" height="36" rx="8"/><text x="270.0" y="53" text-anchor="middle">Do the work</text><line class="ln" x1="270" y1="66" x2="270" y2="126"/><polygon class="hd" points="265,118 275,118 270,126"/><rect class="box" x="188" y="126" width="164" height="36" rx="8"/><text x="270.0" y="149" text-anchor="middle">Acknowledge</text><path class="fail" d="M198 96 H342"/><text class="" x="278" y="88" text-anchor="start">crash</text><text class="h" x="270" y="190" text-anchor="middle">May run twice</text>
+</svg>

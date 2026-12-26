@@ -33,7 +33,7 @@ positions; three of them ended up early in the path, six later.
 ## The path
 
 <!-- progress:start -->
-43 of 72 pages published.
+44 of 72 pages published.
 
 ### Foundations: how to approach a design
 
@@ -94,7 +94,7 @@ The choices you make with those parts: storing data, scaling it, keeping it corr
 | 37 | When do you need consensus, and what do you use for it? `consensus` (published) | decision |
 | 38 | Call it now or queue it for later? `sync-or-async` (published) | decision |
 | 39 | A queue or a log? `queue-or-log` (published) | decision |
-| 40 | What does "delivered" mean? Choosing delivery guarantees `delivery-guarantees` | decision |
+| 40 | What does "delivered" mean? Choosing delivery guarantees `delivery-guarantees` (published) | decision |
 | 41 | REST, gRPC or GraphQL? `api-style` | decision |
 | 42 | How does the server tell the client something changed? `push-or-poll` | decision |
 | 43 | Do you need an API gateway? `api-gateway` | decision |

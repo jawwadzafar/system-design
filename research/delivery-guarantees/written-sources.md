@@ -733,3 +733,15 @@ Only numbers read in a source this session. Each carries its conditions.
 - **Azure Event Grid, Amazon SNS and Amazon MQ delivery pages**: not opened for lack of time; SNS's
   retry page was downloaded and not read, so nothing from it is used.
 - **Books** (B1 to B3) and **Gray 1978** (B4): `model memory`, supporting no claim.
+
+---
+
+## Run log, revision 1 (2026-12-26)
+
+PostgreSQL 16 (`postgres:16` container, `psql`). The page's SQL, extracted from the page, with
+`handled` keyed on `(consumer, message_id)` and `depot` keyed on `name`, starting with no depot
+row. Count and saved IDs after each case: first run 1, 1; repeat 1, 1; same ID under another
+consumer name 2, 2; session terminated before commit, unchanged; two copies of one new ID at once
+3, 3. The `calls` table (the `calling` record): a duplicate insert did nothing; the conditional
+update from `refused` to `calling` changed one row, and a second attempt after that changed none
+(with `attempts<3` in the predicate). No broker or text service.
