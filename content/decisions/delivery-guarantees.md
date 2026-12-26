@@ -77,10 +77,8 @@ share the messages between them instead.
 **1. Does a lost one need no repair?** Nothing depends on it: a live position
 that the next reading replaces. Acknowledge before the work and do not retry.
 If no effect of the message needs repair, send without waiting too, with your
-library's retries off. Count the losses, say by numbering messages. Allen Wang
-of DoorDash, a delivery company, described in 2022 accepting a small loss of
-analytics events, in a mode built only for them.
-Their sending proxy still retried.
+library's retries off. Count the losses, say by numbering messages. DoorDash, a delivery company,
+described in 2022 accepting a small loss of analytics events only.
 
 **2. Can a repeat be made harmless?** Yes, if any one of these holds:
 
@@ -90,13 +88,12 @@ Their sending proxy still retried.
   same transaction.
 - The service you call accepts a unique ID and ignores a second call with it.
 
-**3. If not, which error can you live with?** A second alert to an engineer
-on call costs little, so retry. A second payment may cost more than a missed
-one, so do not retry blindly.
+**3. If not, which error can you live with?** A second on-call alert costs little, so retry. A second payment may cost more
+than a missed one, so do not.
 
 ### At least once, hop by hop
 
-A message makes several **hops**, and any one can drop it.
+Any **hop** can drop a message.
 
 - **Sender.** Save the message in an outbox, with its ID, in the same
   transaction as the change. Publish, wait for the broker's confirmation,
@@ -130,11 +127,7 @@ DO UPDATE SET delivered = d.delivered + 1;
 
 One statement saves the ID and the count together or not at all, creating the
 depot's row if needed. Acknowledge after it commits, even if nothing changed.
-A crash before the commit leaves nothing; after it, the returning message
-changes nothing. Give `handled` a saved-at time, so old IDs can be removed.
-
-On PostgreSQL 16 a repeat did not count, a second consumer name did, a session
-killed before committing left nothing, and of two copies at once one counted.
+ Give `handled` a saved-at time, so old IDs can be removed.
 
 ### A call that takes no ID
 
@@ -158,9 +151,6 @@ setting `calling` and a new time with an update that requires `refused`, so
 only one worker takes each. A person reviews rows left `calling` well past the
 call's time limit and asks the service before resending. If it cannot say,
 leave a miss.
-
-This is at most once for automatic calls, with every unknown written down. The
-hops before it stay at least once.
 
 ## What it costs
 
