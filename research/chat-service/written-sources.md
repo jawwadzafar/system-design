@@ -24,6 +24,7 @@ display or only searched passages were read.
 | W8 | XEP-0313 Message Archive Management, https://xmpp.org/extensions/xep-0313.html | partial read | Archive IDs, paging |
 | W9 | RFC 6121, https://www.rfc-editor.org/rfc/rfc6121.txt | partial read | Offline storage rules, section 8 opening |
 | W10 | WhatsApp, "1 million is so 2011", 2012-01-06, https://blog.whatsapp.com/1-million-is-so-2011 | partial read | Connection count and machine |
+| W11 | Slack, "Flannel: An Application-Level Edge Cache to Make Slack Scale", 2017, https://slack.engineering/flannel-an-application-level-edge-cache-to-make-slack-scale/ | partial read | Added by the fact checker (2026-12-26): pub/sub and lazy-loading passages |
 | - | LinkedIn, instant messaging post | could not access | Robots file refuses named AI clients; not requested |
 
 ## Findings
@@ -74,6 +75,12 @@ display or only searched passages were read.
 - Partition key is channel plus a time bucket, IDs are sortable by time. Busy
   channels made hot partitions; a service in front coalesces identical reads and
   routes by channel. (W4) [verified: read in source]
+
+- Slack: once clients subscribed to presence only for what was in view, the
+  presence events they received fell by a factor of 5. (W11) [verified: read by
+  the fact checker]
+
+The fact checker also read W1's body text in full (2026-12-26).
 
 ## Numbers
 

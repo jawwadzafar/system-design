@@ -82,6 +82,7 @@ pages ([workflow.md](workflow.md)). Add each page here when it is published.
 | 66 rate-limiter | written, staff-reviewed, published |
 | 67 notification-service | written, staff-reviewed, published |
 | 71 file-sharing | written, staff-reviewed, published |
+| 69 chat-service | written, staff-reviewed, published |
 
 ## Progress
 
@@ -89,7 +90,7 @@ Each finished page is its own commit. Pages written before the path existed
 sit at their new step numbers; the gaps before them are the next work.
 
 <!-- progress:start -->
-70 of 72 pages published.
+71 of 72 pages published.
 
 | # | Page | State |
 |---|---|---|
@@ -161,7 +162,7 @@ sit at their new step numbers; the gaps before them are the next work.
 | 66 | rate-limiter | **published** |
 | 67 | notification-service | **published** |
 | 68 | news-feed | **published** |
-| 69 | chat-service | written, in review (round 1) |
+| 69 | chat-service | **published** |
 | 70 | payment-ledger | **published** |
 | 71 | file-sharing | **published** |
 | 72 | metrics-pipeline | written, awaiting review |

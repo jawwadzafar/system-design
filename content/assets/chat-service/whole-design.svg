@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 530" role="img" aria-labelledby="t d">
+  <title id="t">One message’s path through the chat service</title>
+  <desc id="d">A chat server stores a message in PostgreSQL, then publishes it on Redis to every chat server, and each pushes it to its own member devices.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .new { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 2.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .b { font-weight: 700; }
+    .note { font-size: 13px; fill: #5B6268; }
+    .s1 { fill: #1F6FB2; }
+    .s2 { fill: #C8501E; }
+    .s3 { fill: #0E9384; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .new { fill: #1C2024; stroke: #5AA5E6; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .s1 { fill: #4C97DB; }
+      .s2 { fill: #E8793F; }
+      .s3 { fill: #2FAA95; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+  <!-- send path, top to bottom -->
+  <rect class="box" x="60" y="8" width="240" height="62" rx="8"/>
+  <text class="b" x="180" y="33" text-anchor="middle">Sender’s device</text>
+  <text class="note" x="180" y="53" text-anchor="middle">keeps the message and its ID</text>
+  <path class="line" d="M180 70V116" marker-end="url(#a)"/>
+  <text class="note" x="190" y="98" text-anchor="start">1. send</text>
+  <rect class="new" x="60" y="118" width="240" height="62" rx="8"/>
+  <text class="b" x="180" y="143" text-anchor="middle">Chat servers × 8</text>
+  <text class="note" x="180" y="163" text-anchor="middle">hold the connections</text>
+  <path class="line" d="M180 180V238" marker-end="url(#a)"/>
+  <text class="note" x="190" y="205" text-anchor="start">2. number and</text>
+  <text class="note" x="190" y="224" text-anchor="start">store</text>
+  <rect class="box" x="60" y="240" width="240" height="62" rx="8"/>
+  <text class="b" x="180" y="265" text-anchor="middle">PostgreSQL</text>
+  <text class="note" x="180" y="285" text-anchor="middle">truth; two standbys</text>
+  <!-- bus -->
+  <rect class="box" x="60" y="346" width="240" height="62" rx="8"/>
+  <text class="b" x="180" y="371" text-anchor="middle">Redis</text>
+  <text class="note" x="180" y="391" text-anchor="middle">bus and online status</text>
+  <path class="line" d="M60 165H24V377H58" marker-end="url(#a)"/>
+  <text class="note" x="32" y="335" text-anchor="start">3. publish</text>
+  <path class="line" d="M300 377H336V149H302" marker-end="url(#a)"/>
+  <text class="note" x="330" y="335" text-anchor="end">4. to all</text>
+  <!-- receivers -->
+  <rect class="box" x="60" y="456" width="240" height="62" rx="8"/>
+  <text class="b" x="180" y="481" text-anchor="middle">Members’ devices</text>
+  <text class="note" x="180" y="501" text-anchor="middle">pushed by their own server</text>
+  <path class="line" d="M60 137H10V487H58" marker-end="url(#a)"/>
+  <text class="note" x="18" y="444" text-anchor="start">5. push</text>
+</svg>
