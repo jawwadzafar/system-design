@@ -97,6 +97,13 @@ self-check, and where it would stop reading. **Pass** means the restated short
 answer is right, the self-check answers are right, and no blocking confusion
 remains in sections 1 to 7.
 
+**Staff review, case studies only** (since 2026-12-26, owner's request). A
+third fresh agent reads the page and the research notes as a demanding staff
+engineer: is the design sound, are the numbers right, are the alternatives
+argued fairly, what breaks that the page does not say. It writes
+`reviews/<slug>/staff-review-N.md`. Every finding is fixed or answered, and
+the case is not published while a design error stands.
+
 ### 6. Fix, and a second round only if needed
 
 Since 2026-12-24 (owner's instruction): **one fact check and one

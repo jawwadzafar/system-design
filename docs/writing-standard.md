@@ -55,7 +55,8 @@ count divided by 200, rounded; it is not chosen by the writer.
   on the path from `content/topic-map.json`, and names any step in between
   that is not written yet. "Read or watch next" is for outside sources only.
 - **Sources**: the ledger, as below.
-- Exactly three `<details>` blocks (the self-check answers).
+- Exactly three `<details>` blocks in "Check yourself" (the answers). Only a
+  case study hides text anywhere else.
 
 ### Anatomy of a foundation page
 
@@ -137,6 +138,12 @@ A case study (also called a drill) has these fixed headings, in this order.
 | 9 | **Sources** | The ledger |
 
 A worked answer is one good design, not the only one, and says so.
+
+**The reader attempts first.** Each step of "A worked answer" is a `###`
+heading, one line saying what to decide before opening it, then a `<details>`
+block holding that step. The summary line names what is inside. The answer
+compares at least two other real designs and says why they lose here, and every
+derived number can be recomputed from inputs on the page.
 
 ### Links to other pages
 

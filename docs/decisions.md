@@ -77,3 +77,12 @@ The owner gave new direction after six pages were published.
 | Existing pages stay in `content/decisions/` and keep their text; three sit in stage 1 with the decision format | Reuse, as instructed. Their "Before you read" sections are revisited when the steps before them are written |
 | One fact check and one comprehension review per page; a second round only on a failed gate | Owner's instruction, for speed. No rounds on wording polish |
 | Pages are written strictly in path order from step 1 | Owner's instruction. The three pages already in review are finished first |
+
+## 2026-12-26: three case studies ahead of path order
+
+The owner asked for exactly three case studies, out of path order:
+`url-shortener`, `news-feed`, `payment-ledger`, held to a higher bar (fresh
+research, attempt before answer, recomputed numbers, at least two rejected
+alternatives, an extra staff-engineer review). Writing then stops; path order
+applies again to later runs. Steps of a worked answer are hidden until opened,
+which needs no site change.

@@ -260,8 +260,15 @@ def check_page(path, verbose=False):
             strong += 1
     if rows and strong < 3:
         errors.append("ledger: fewer than three sources read in full or in part")
-    if len(re.findall(r"<details>", body)) != 3:
+    check = dict(secs).get("Check yourself", "")
+    if len(re.findall(r"<details>", check)) != 3:
         errors.append("Check yourself needs exactly three <details> questions")
+    if kind != "case-study" and len(re.findall(r"<details>", body)) != 3:
+        errors.append("only a case study may hide text outside Check yourself")
+    if kind == "case-study":
+        answer = dict(secs).get("A worked answer", "")
+        if len(re.findall(r"<details>", answer)) < 3:
+            errors.append("A worked answer needs its steps hidden in <details>")
     return errors, notes
 
 
