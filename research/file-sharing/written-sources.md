@@ -26,6 +26,11 @@ were not seen. "Partial" means searched passages or lines cut in display.
 | W11 | web.dev, "Securely hosting user data", https://web.dev/articles/securely-hosting-user-data | partial read | Sandbox domains and headers |
 | W12 | Google Workspace, link-sharing security update, https://knowledge.workspace.google.com/admin/drive/manage-the-link-sharing-security-update-for-files | partial read | Resource keys |
 | W13 | Muthitacharoen et al., LBFS, SOSP 2001, authors' copy https://pdos.csail.mit.edu/papers/lbfs:sosp01/lbfs.pdf | abstract only | Abstract and opening |
+| W14 | S3, multipart upload limits, https://docs.aws.amazon.com/AmazonS3/latest/userguide/qfacts.html (read 2026-12-25) | full text read | Part sizes and count |
+| W15 | S3, lifecycle rule for incomplete uploads, https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpu-abort-incomplete-mpu-lifecycle-config.html (read 2026-12-25) | partial read | Abort rule |
+| W16 | S3, checking object integrity, https://docs.aws.amazon.com/AmazonS3/latest/userguide/checking-object-integrity-upload.html (read by review 1) | partial read | Full-object checksums |
+| W17 | S3, conditional writes, https://docs.aws.amazon.com/AmazonS3/latest/userguide/conditional-writes.html (read by review 1) | partial read | Overwrite prevention |
+| W18 | ClamAV, sample clamd configuration, https://github.com/Cisco-Talos/clamav/blob/main/etc/clamd.conf.sample (read by review 1) | partial read | Comments on MaxFileSize and AlertExceedsMax |
 | - | Harnik et al. on deduplication side channels, eprint.iacr.org | could not access | Robots file disallows |
 | - | GitHub blog on user content domains | could not access | 404 at the guessed address |
 
@@ -77,6 +82,16 @@ were not seen. "Partial" means searched passages or lines cut in display.
   with `nosniff` and a sandbox policy. Cookies do not reach a sandbox domain, so
   private files then need capability URLs or separate cookies. (W11)
   [verified: read in source]
+
+### Added after review 1
+- In a multipart upload, S3 full-object checksums are CRC only; SHA and MD5 are
+  not available for the full object. (W16) [verified: read by reviewers]
+- S3 conditional writes (`If-None-Match`) can prevent overwrites. (W17)
+  [verified: read by reviewer]. That a presigned address can carry it is our
+  inference, untested.
+- ClamAV sample configuration: files over `MaxFileSize` (default 100M) are not
+  scanned; it cannot scan files over 2 GB; `AlertExceedsMax` defaults to no.
+  (W18) [verified: read by reviewer]
 
 ## Numbers
 
