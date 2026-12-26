@@ -1,30 +1,28 @@
 # Status
 
-Last updated: 2026-12-25. **The handbook is now one ordered path.** The owner
-changed direction on 2026-12-24 ([decisions.md](decisions.md), "Change of
-direction"): the reader is an experienced engineer learning system design
-from the foundation to the end, the pages form one path of 72 steps in five
-stages, and each page gets one fact check and one comprehension review.
+Last updated: 2026-12-26. **All 72 steps are published.** The handbook is one
+ordered path ([decisions.md](decisions.md), "Change of direction"). The last
+pages were written under the owner's instruction of 2026-12-26: finish through
+step 72 without stopping for review, with the same gates.
 
-## How to resume
+## What is next
 
-**Owner's instruction, 2026-12-26: write every remaining page, through step 72,
-without stopping for the owner's review.** Same gates (fact check,
-comprehension, and staff review where [workflow.md](workflow.md) asks for it),
-and keep the re-review list below. The earlier pause no longer applies.
+No step is left to write. In order of value:
 
-**Paused by the owner on 2026-12-25** with 39 of 72 steps published (42 after the three case studies below). In a new
-session at the repository root, say "resume" (see `CLAUDE.md`). Unreviewed
-drafts for `queue-or-log` (and research for `delivery-guarantees`) may be
-uncommitted on the machine that wrote them; a fresh clone redoes them.
+1. **Re-review by a stronger model** of the pages in the table below.
+2. **The owner's rulings** under "Blocked or waiting on the owner", above all
+   InfoQ.
+3. **Older pages** (steps 2, 4, 21, 27, 28, 32, 33, 38, 48) were written
+   before the path existed and do not yet point back at earlier steps.
 
-1. Read this file, [topic-map.md](topic-map.md) and [workflow.md](workflow.md)
-   ("How the pipeline is run").
-2. Write **strictly in path order**: take the lowest-numbered step below that
-   is not `published`. Its files show how far it got: `research/<slug>/`,
-   `content/<folder>/<slug>.md`, `reviews/<slug>/`. The folder and format of
-   every step are in `content/topic-map.json`.
-3. `scripts/setup.sh` enables the hooks. `cd site && npm ci` for the site.
+To check the state: `scripts/setup.sh`, then `python3 scripts/check-content.py`
+and `python3 scripts/progress.py`.
+
+**Read before the re-review.** On many pages a last readability pass, or a few
+wording fixes, went in after the final fact check, staff review or
+comprehension review, and was not reviewed again. Where a pass added design
+detail to a case study, a narrow check usually followed, but not by every
+reviewer. Check the published text, not only the review reports.
 
 ## Three case studies, 2026-12-26
 
@@ -194,7 +192,16 @@ marks a page published after checking that both reports open with PASS.
 
 ## Blocked or waiting on the owner
 
-Nothing blocks the writing, and nothing waits on the owner.
+Nothing is blocked. These rulings are the owner's to make.
+
+**InfoQ.** Its robots file disallows a few named crawlers for the whole site,
+one of them `ShapBot`, which fact checkers identify as an AI company's web
+crawler. It names none of the better-known AI bots. Earlier researchers read it
+as no refusal; the fact checker for step 69 read it as one under
+[sources.md](sources.md). The chat and metrics cases use nothing from InfoQ.
+Several published pages still link to and rest on InfoQ talks and transcripts
+(`grep -l infoq.com content/*/*.md`). If the owner rules it a refusal, those
+claims need another source or come out.
 
 One reading the owner may want to overrule: a robots block that names AI
 clients but disallows only some folders is treated as refusing those folders
@@ -203,7 +210,7 @@ only ([sources.md](sources.md)). It was applied to GitLab's blog for step 23
 opposite call was made for step 24 (`choose-ids`): one source whose host says
 no to AI training and yes to AI input was set aside as `could not access`.
 
-Two more readings wait for the owner, and neither stops the writing:
+Two more readings wait for the owner:
 
 - **Notion's blog, read for step 15 and refused since step 29.** The site's
   robots file allows everyone but shuts out nine named crawlers for the whole
