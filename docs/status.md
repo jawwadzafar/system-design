@@ -8,6 +8,11 @@ stages, and each page gets one fact check and one comprehension review.
 
 ## How to resume
 
+**Owner's instruction, 2026-12-26: write every remaining page, through step 72,
+without stopping for the owner's review.** Same gates (fact check,
+comprehension, and staff review where [workflow.md](workflow.md) asks for it),
+and keep the re-review list below. The earlier pause no longer applies.
+
 **Paused by the owner on 2026-12-25** with 39 of 72 steps published (42 after the three case studies below). In a new
 session at the repository root, say "resume" (see `CLAUDE.md`). Unreviewed
 drafts for `queue-or-log` (and research for `delivery-guarantees`) may be
