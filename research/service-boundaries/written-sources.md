@@ -16,8 +16,8 @@ Tags: `[verified: read in source]`, `[unverified: memory]`, `[derived]`.
 
 | ID | Title, author | Year | URL | Tier | Access level | What was read |
 |----|---------------|------|-----|------|--------------|---------------|
-| B1 | D.L. Parnas, On the Criteria To Be Used in Decomposing Systems into Modules (CACM 15(12)) | 1972 | https://wstomv.win.tue.nl/edu/2ip30/references/criteria_for_modularization.pdf (university course copy) | 1 | partial read | Opening through the efficiency discussion: both decompositions, changeability, criteria. Closing sections not read. Scan text has OCR errors. |
-| B2 | Eric Evans, Domain-Driven Design Reference (author's free summary) | 2015 | https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf | 1 | partial read | "Bounded Context" and "Aggregates" patterns only. |
+| B1 | D.L. Parnas, On the Criteria To Be Used in Decomposing Systems into Modules (CACM 15(12)) | 1972 | n/a | 1 | could not access | Only a third-party course copy was opened; docs/sources.md does not allow it. Supports no claim. The principle is cited through Richardson (T1). |
+| B2 | Eric Evans, Domain-Driven Design Reference | 2015 | n/a | 1 | could not access | The site's robots file refuses AI clients. It was opened before this was noticed; nothing from it is used. |
 | B3 | Martin Fowler, Bounded Context | 2014 | https://martinfowler.com/bliki/BoundedContext.html | 2 | full text read | Whole note; sketch not seen. |
 | B4 | James Lewis, Martin Fowler, Microservices | 2014 | https://martinfowler.com/articles/microservices.html | 2 | partial read | "Organized around Business Capabilities", "How big is a microservice?", "Decentralized Data Management", the replaceability passage of "Evolutionary Design". |
 | B5 | Microsoft Azure Architecture Center, Use domain analysis to model microservices | page date 2026 | https://learn.microsoft.com/en-us/azure/architecture/microservices/model/domain-analysis | 2 | partial read | Introduction through the start of "Define bounded contexts". |
@@ -27,7 +27,7 @@ Tags: `[verified: read in source]`, `[unverified: memory]`, `[derived]`.
 | B9 | Melvin Conway, How Do Committees Invent? (author's site) | 1968 | https://www.melconway.com/Home/Committees_Paper.html | 1 | partial read | The design-stages list, the passage on organisational flexibility, and the Conclusion. |
 | B10 | Michael Nygard, The Entity Service Antipattern | 5 Dec 2017 | https://www.michaelnygard.com/blog/2017/12/the-entity-service-antipattern/ | 2 | full text read | Whole post; diagrams not seen. |
 | B11 | Michael Nygard, Services By Lifecycle | 5 Jan 2018 | https://www.michaelnygard.com/blog/2018/01/services-by-lifecycle/ | 2 | partial read | Opening through the lending-process example; the end (trade-offs) not read. |
-| B12 | Pat Helland, Life beyond Distributed Transactions (CIDR 2007) | 2007 | https://ics.uci.edu/~cs223/papers/cidr07p15.pdf (course copy) | 1 | partial read | Passages defining "entity" and scale-agnostic messaging. |
+| B12 | Pat Helland, Life beyond Distributed Transactions (CIDR 2007) | 2007 | https://www.cidrdb.org/cidr2007/papers/cidr07p15.pdf | 1 | partial read | Entity and messaging passages, the conference's copy, read by the fact checker (round 1). A course copy opened earlier is not used. |
 | B13 | Pat Helland, Data on the Outside versus Data on the Inside (CIDR 2005) | 2005 | https://www.cidrdb.org/cidr2005/papers/P12.pdf | 1 | partial read | Abstract and the start of the introduction. |
 | B14 | Kirsten Westeinde (Shopify), Deconstructing the Monolith | 2019 (year from memory) | https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity | 1 | partial read | "Code Organization" through "Enforcing Boundaries". Also logged in step 44. |
 | B15 | Ghemawat and others, Towards Modern Development of Cloud Applications (HotOS '23) | 2023 | https://sigops.org/s/conferences/hotos/2023/papers/ghemawat.pdf | 1 | partial read | Abstract, introduction, proposal, start of programming model. |
@@ -36,20 +36,13 @@ Tags: `[verified: read in source]`, `[unverified: memory]`, `[derived]`.
 | B18 | Uber, Domain-Oriented Microservice Architecture | from memory 2020 | https://www.uber.com/blog/microservice-architecture/ | 1 | could not access | HTTP 406. Not retried another way. |
 | B19 | Werner Vogels interview, ACM Queue | from memory 2006 | https://queue.acm.org/detail.cfm?id=1142065 | 2 | could not access | HTTP 403. Not retried. |
 | B20 | Evans, Domain-Driven Design (book); Newman, Building Microservices 2e; Skelton and Pais, Team Topologies (book); Khononov, Learning DDD | various | n/a | 2 | model memory | Paid books, not opened. Support no claim. |
+| B21 | Microsoft Azure Architecture Center, tactical domain-driven design | undated here | https://learn.microsoft.com/en-us/azure/architecture/microservices/model/tactical-domain-driven-design | 2 | partial read | Opening and aggregates, read by the fact checker (round 1). |
 
 ## 2. Findings
 
 ### What a boundary is for
 
-- Parnas: splitting by processing steps (a flowchart) is the common habit; better is to give each
-  module a design decision likely to change, hidden from the others. Both versions work; they
-  differ in how far a change spreads. (B1) `[verified: read in source]`
-- In his example, a change to how lines are stored touches every module in the step-based cut and
-  one module in the other. (B1) `[verified: read in source]`
-- Stated benefits of modules: independent work by separate groups, changeability, and being
-  understandable one at a time. (B1) `[verified: read in source]`
-- His warning: the better cut can be less efficient if every module crossing is a real call. (B1)
-  `[verified: read in source]` For services the crossing is a network call. `[derived]`
+- Parnas: see could-not-access row B1. The hide-a-likely-to-change-decision principle is Richardson's account (T1).
 - Logical boundaries (how code is written) and physical boundaries (how it is deployed) are
   separate choices; microservices tie them together, which makes splits hard to undo. (B15)
   `[verified: read in source]`
@@ -63,11 +56,10 @@ Tags: `[verified: read in source]`, `[unverified: memory]`, `[derived]`.
   than building. (B5, B7) `[verified: read in source]`
 - **Bounded context**: the area in which one model and its words stay consistent. The same word
   means different things in different parts of a business; Fowler's example is "meter" at a
-  utility. (B3) Evans says to set the boundary explicitly, in team organisation, parts of the
-  application, code bases and database schemas. (B2) `[verified: read in source]`
-- **Aggregate**: a cluster of objects changed together under its own invariants. Apply rules
-  synchronously inside, update asynchronously across, keep one aggregate on one server. (B2)
-  `[verified: read in source]`
+  utility. (B3) `[verified: read in source]`
+- **Aggregate**: a consistency boundary for transactional rules; other aggregates are referenced
+  by identity and made consistent later; a service is no smaller than an aggregate and no larger
+  than a bounded context. (B21, read by the fact checker)
 - **Helland's entity**: data that lives within one scope of serialisability; a transaction can
   touch only one, and entities talk by messages that can arrive more than once. (B12)
   `[verified: read in source]`
@@ -103,7 +95,7 @@ Tags: `[verified: read in source]`, `[unverified: memory]`, `[derived]`.
   which can be read as encouraging it. (B10, B7) `[verified: read in source]`
 - **Layer split** (UI, logic, database teams): a simple change becomes a cross-team project, and
   logic leaks into whatever a team can reach. (B4) `[verified: read in source]`
-- **One company-wide model**: Evans and Fowler hold that unifying it is not feasible or worth it
+- **One company-wide model**: Fowler holds that unifying it is not feasible or worth it
   for a large system. (B3) `[verified: read in source]`
 - **Too fine**: chatty calls, which suggests the pieces belong together. (B6)
 - **Code organised by technical type**: Shopify regrouped from models, views and controllers to
@@ -144,7 +136,6 @@ Tags: `[verified: read in source]`, `[unverified: memory]`, `[derived]`.
 
 ## 5. Further reading picks
 
-1. Parnas 1972 (B1), six pages: the underlying test, what decision does this hide.
 2. Fowler, Bounded Context (B3), two minutes.
 3. Microsoft, Identify microservice boundaries (B6): a usable checklist.
 4. Nygard, The Entity Service Antipattern (B10): the commonest wrong cut.

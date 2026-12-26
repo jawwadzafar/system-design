@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 540" role="img" aria-labelledby="t d">
+  <title id="t">Four tests for a proposed boundary</title>
+  <desc id="d">A line must pass three tests: no rule needs a transaction across it, the sides do not usually change together, and common requests do not bounce across it. If one team cannot own each side, keep the line and cut the big side.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 14px; fill: #1B1F23; }
+    .b { font-weight: 700; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .hit { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 3.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .hit { fill: #1C2024; stroke: #5AA5E6; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+  <!-- tests with side exits -->
+  <rect class="box" x="6" y="6" width="206" height="82" rx="8"/>
+  <text x="109" y="32" text-anchor="middle">1. One rule needs</text>
+  <text x="109" y="52" text-anchor="middle">one transaction</text>
+  <text x="109" y="72" text-anchor="middle">across both?</text>
+  <path class="line" d="M212 47H254" marker-end="url(#a)"/>
+  <text class="b" x="218" y="39">yes</text>
+  <rect class="box" x="256" y="10" width="98" height="74" rx="8"/>
+  <text x="305" y="32" text-anchor="middle">Move and</text>
+  <text x="305" y="52" text-anchor="middle">retest, or</text>
+  <text x="305" y="72" text-anchor="middle">merge</text>
+  <path class="line" d="M109 88V124" marker-end="url(#a)"/>
+  <text class="b" x="118" y="111">no</text>
+  <rect class="box" x="6" y="126" width="206" height="82" rx="8"/>
+  <text x="109" y="162" text-anchor="middle">2. Do they usually</text>
+  <text x="109" y="182" text-anchor="middle">change together?</text>
+  <path class="line" d="M212 167H254" marker-end="url(#a)"/>
+  <text class="b" x="218" y="159">yes</text>
+  <rect class="box" x="256" y="130" width="98" height="74" rx="8"/>
+  <text x="305" y="152" text-anchor="middle">Move and</text>
+  <text x="305" y="172" text-anchor="middle">retest, or</text>
+  <text x="305" y="192" text-anchor="middle">merge</text>
+  <path class="line" d="M109 208V244" marker-end="url(#a)"/>
+  <text class="b" x="118" y="231">no</text>
+  <rect class="box" x="6" y="246" width="206" height="82" rx="8"/>
+  <text x="109" y="272" text-anchor="middle">3. Does a common</text>
+  <text x="109" y="292" text-anchor="middle">request bounce</text>
+  <text x="109" y="312" text-anchor="middle">across?</text>
+  <path class="line" d="M212 287H254" marker-end="url(#a)"/>
+  <text class="b" x="218" y="279">yes</text>
+  <rect class="box" x="256" y="250" width="98" height="74" rx="8"/>
+  <text x="305" y="272" text-anchor="middle">Batch,</text>
+  <text x="305" y="292" text-anchor="middle">move or</text>
+  <text x="305" y="312" text-anchor="middle">merge</text>
+  <path class="line" d="M109 328V364" marker-end="url(#a)"/>
+  <text class="b" x="118" y="351">no</text>
+  <rect class="box" x="6" y="366" width="206" height="82" rx="8"/>
+  <text x="109" y="402" text-anchor="middle">4. Can one team</text>
+  <text x="109" y="422" text-anchor="middle">own each side?</text>
+  <path class="line" d="M212 407H254" marker-end="url(#a)"/>
+  <text class="b" x="218" y="399">no</text>
+  <rect class="box" x="256" y="370" width="98" height="74" rx="8"/>
+  <text x="305" y="392" text-anchor="middle">Keep it;</text>
+  <text x="305" y="412" text-anchor="middle">cut the</text>
+  <text x="305" y="432" text-anchor="middle">big side</text>
+  <path class="line" d="M109 448V484" marker-end="url(#a)"/>
+  <text class="b" x="118" y="471">yes</text>
+  <!-- result -->
+  <rect class="hit" x="6" y="486" width="206" height="48" rx="8"/>
+  <text class="b" x="109" y="515" text-anchor="middle">Draw the line</text>
+</svg>
