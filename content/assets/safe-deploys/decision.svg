@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 424" role="img">
+<title>How to ship one change</title>
+<desc>Can the old version still work with what the new one leaves behind? No: split into two releases. Yes: will a small share show a fault in time? No: wait longer or widen, keep a tested off switch, then check the limits. Yes: is there enough data, and is it within the limits? Too little data: hold. Breach: roll back, then investigate. Yes: widen one stage and ask again.</desc>
+<style>
+text{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;fill:#1B1F23}
+.m{fill:#5B6268;font-size:13px}.b{font-weight:700}
+.q{fill:#F1EDE5;stroke:#1B1F23;stroke-width:1.5}
+.box{fill:none;stroke:#5B6268;stroke-width:1.5}
+.no{fill:none;stroke:#C01F45;stroke-width:1.5;stroke-dasharray:6 4}
+.line{fill:none;stroke:#1B1F23;stroke-width:1.5}.h{fill:#1B1F23}
+@media (prefers-color-scheme: dark){text{fill:#ECE9E3}.m{fill:#A3A8AD}
+.q{fill:#1C2024;stroke:#ECE9E3}.box{stroke:#A3A8AD}.no{stroke:#F0668A}
+.line{stroke:#ECE9E3}.h{fill:#ECE9E3}}
+</style>
+<!-- question 1: going back -->
+<rect x="8" y="8" width="170" height="84" rx="8" class="q"/>
+<text x="93" y="36.0" text-anchor="middle">Can the old one</text>
+<text x="93" y="55.0" text-anchor="middle">cope with what</text>
+<text x="93" y="74.0" text-anchor="middle">the new leaves?</text>
+<path d="M178,50.0 L212,50.0" class="line"/><path d="M212,50.0 l-8,-5 l0,10 z" class="h"/>
+<text x="194" y="43.0" text-anchor="middle" class="b">no</text>
+<rect x="214" y="8" width="138" height="84" rx="8" class="no"/>
+<text x="283" y="45.5" text-anchor="middle">Split into</text>
+<text x="283" y="64.5" text-anchor="middle">two releases</text>
+<path d="M93,92 L93,124" class="line"/><path d="M93,124 l-5,-8 l10,0 z" class="h"/>
+<text x="104" y="112.0" class="b">yes</text>
+<!-- question 2: evidence -->
+<rect x="8" y="124" width="170" height="84" rx="8" class="q"/>
+<text x="93" y="152.0" text-anchor="middle">Will a small</text>
+<text x="93" y="171.0" text-anchor="middle">share show a</text>
+<text x="93" y="190.0" text-anchor="middle">fault in time?</text>
+<path d="M178,166.0 L212,166.0" class="line"/><path d="M212,166.0 l-8,-5 l0,10 z" class="h"/>
+<text x="194" y="159.0" text-anchor="middle" class="b">no</text>
+<rect x="214" y="124" width="138" height="84" rx="8" class="box"/>
+<text x="283" y="145.0" text-anchor="middle">Wait or widen,</text>
+<text x="283" y="164.0" text-anchor="middle">keep a tested</text>
+<text x="283" y="183.0" text-anchor="middle">off switch, then</text>
+<text x="283" y="202.0" text-anchor="middle">check limits</text>
+<path d="M93,208 L93,240" class="line"/><path d="M93,240 l-5,-8 l10,0 z" class="h"/>
+<text x="104" y="228.0" class="b">yes</text>
+<!-- question 3: the stop rule -->
+<rect x="8" y="240" width="170" height="64" rx="8" class="q"/>
+<text x="93" y="267.5" text-anchor="middle">Enough data, and</text>
+<text x="93" y="286.5" text-anchor="middle">within limits?</text>
+<path d="M178,272.0 L212,272.0" class="line"/><path d="M212,272.0 l-8,-5 l0,10 z" class="h"/>
+<text x="194" y="265.0" text-anchor="middle" class="b">no</text>
+<rect x="214" y="240" width="138" height="64" rx="8" class="no"/>
+<text x="283" y="258.0" text-anchor="middle">Too little: hold.</text>
+<text x="283" y="277.0" text-anchor="middle">Breach: roll</text>
+<text x="283" y="296.0" text-anchor="middle">back, investigate</text>
+<path d="M93,304 L93,340" class="line"/><path d="M93,340 l-5,-8 l10,0 z" class="h"/>
+<text x="104" y="326.0" class="b">yes</text>
+<!-- return paths -->
+<path d="M283,208 L283,224 L150,224 L150,238" class="line"/><path d="M150,240 l-5,-8 l10,0 z" class="h"/>
+<path d="M178,378 L196,378 L196,292 L180,292" class="line"/><path d="M178,292 l8,-5 l0,10 z" class="h"/>
+<!-- pass -->
+<rect x="8" y="340" width="170" height="76" rx="8" class="box"/>
+<text x="93" y="364.0" text-anchor="middle">Widen one stage,</text>
+<text x="93" y="383.0" text-anchor="middle">then check</text>
+<text x="93" y="402.0" text-anchor="middle">again</text>
+</svg>
