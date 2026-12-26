@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 452" role="img" aria-labelledby="t d">
+<title id="t">How to hold headroom for one kind of capacity</title>
+<desc id="d">Capacity that cannot be added in minutes is provisioned from a forecast. Capacity that must absorb a jump or a lost zone with nothing new starting has to be running already, or work is shed. Otherwise autoscale above a minimum. Always check fixed limits.</desc>
+<style>
+.b{fill:none;stroke:#1f2328;stroke-width:1.5}
+.s{fill:none;stroke:#2f6690;stroke-width:2}
+.a{stroke:#1f2328;stroke-width:1.5;fill:none}
+.h{fill:#1f2328}
+text{fill:#1f2328;font:14px system-ui,sans-serif;text-anchor:middle}
+.k{font-weight:700;font-size:13px}
+@media (prefers-color-scheme: dark){.b,.a{stroke:#e6e3da}.s{stroke:#7fb2d9}.h,text{fill:#e6e3da}}
+</style>
+<defs><marker id="m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="h" d="M0 0L8 4L0 8z"/></marker></defs>
+<!-- question 1 -->
+<rect class="b" x="10" y="10" width="170" height="60" rx="28"/>
+<text x="95" y="36">Can it be added</text><text x="95" y="55">in minutes?</text>
+<path class="a" d="M180 40H204" marker-end="url(#m)"/><text class="k" x="192" y="30">no</text>
+<rect class="s" x="208" y="10" width="142" height="60" rx="6"/>
+<text x="279" y="36">Provision ahead</text><text x="279" y="55">from a forecast</text>
+<path class="a" d="M95 70V126" marker-end="url(#m)"/><text class="k" x="115" y="102">yes</text>
+<!-- question 2 -->
+<rect class="b" x="10" y="130" width="170" height="92" rx="28"/>
+<text x="95" y="153">Must it absorb a</text><text x="95" y="171">jump or lost zone</text><text x="95" y="189">with nothing new</text><text x="95" y="207">starting?</text>
+<path class="a" d="M180 176H204" marker-end="url(#m)"/><text class="k" x="192" y="166">yes</text>
+<rect class="s" x="208" y="146" width="142" height="60" rx="6"/>
+<text x="279" y="172">Have it running,</text><text x="279" y="191">or shed work</text>
+<path class="a" d="M95 222V278" marker-end="url(#m)"/><text class="k" x="115" y="254">no</text>
+<!-- remaining case -->
+<rect class="s" x="10" y="282" width="170" height="60" rx="6"/>
+<text x="95" y="308">Autoscale above</text><text x="95" y="327">a minimum</text>
+<!-- every case -->
+<path class="a" d="M95 342V388" marker-end="url(#m)"/>
+<path class="a" d="M350 40H355V367H95"/>
+<path class="a" d="M350 176H355"/>
+<rect class="b" x="10" y="392" width="250" height="50" rx="6"/>
+<text x="135" y="422">Check fixed limits behind it</text>
+</svg>

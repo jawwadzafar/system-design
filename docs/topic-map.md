@@ -33,7 +33,7 @@ positions; three of them ended up early in the path, six later.
 ## The path
 
 <!-- progress:start -->
-60 of 72 pages published.
+61 of 72 pages published.
 
 ### Foundations: how to approach a design
 
@@ -119,7 +119,7 @@ How systems stay up under failure and load, how they are run, and the designs th
 | 55 | What can you lose, and for how long? Backups and recovery targets `backup-and-recovery` (published) | decision |
 | 56 | What do you measure to know it works? `what-to-measure` (published) | decision |
 | 57 | How do you ship a change without betting the system? `safe-deploys` (published) | decision |
-| 58 | How much headroom do you keep? `capacity-headroom` | decision |
+| 58 | How much headroom do you keep? `capacity-headroom` (published) | decision |
 | 59 | What is it costing, and what would cut it? `cost` | decision |
 | 60 | How do you keep tenants apart? `multi-tenancy` | decision |
 | 61 | Should the system be built around events? `event-driven` | decision |

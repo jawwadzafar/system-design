@@ -21,7 +21,7 @@ end to end. Figures were not seen.
 | H4 | Same book, appendix on service best practices, https://sre.google/sre-book/service-best-practices/ | partial read | Capacity planning, overload |
 | H5 | Google, *SRE Workbook*, "Managing Load", https://sre.google/workbook/managing-load/ | partial read | Autoscaling section |
 | H6 | Torres and Colish, *SRE Best Practices for Capacity Management*, ;login: Winter 2020, https://sre.google/static/pdf/login_winter20_10_torres.pdf | partial read | Principles and start of provisioning |
-| H7 | Weiss and Furr, *Static stability using Availability Zones*, Amazon Builders' Library, 2019, https://aws.amazon.com/builders-library/static-stability-using-availability-zones/ | partial read | Control and data plane; over-provisioning passages |
+| H7 | Furr (the page served names only Mike Furr), *Static stability using Availability Zones*, Amazon Builders' Library, 2019, https://aws.amazon.com/builders-library/static-stability-using-availability-zones/ | partial read | Control and data plane; over-provisioning passages |
 | H8 | AWS Well-Architected, REL11-BP05 static stability, https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_withstand_component_failures_static_stability.html | partial read | Guidance text |
 | H9 | AWS Well-Architected, REL01-BP06 quota gap, https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_manage_service_limits_suff_buffer_limits.html | partial read | Guidance text |
 | H10 | Kubernetes, *Horizontal Pod Autoscaling*, https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/ | partial read | Algorithm, readiness, stabilisation |
@@ -78,8 +78,9 @@ end to end. Figures were not seen.
   and are evicted first when real work needs it (H11). Warm pools help only
   where boot is very slow, and add cost (H14). [verified: read in source]
 - **Storage.** RDS autoscaling acts when free space is at or below 10 percent
-  for five minutes, adds the largest of 10 GiB, 10 percent, or predicted 7
-  hour growth, up to a maximum you set, at most four changes in 24 hours
+  for five minutes, if turned on, adds the largest of 10 GiB, 10 percent, or predicted 7
+  hour growth, up to a maximum you set, at most four storage changes in 24 hours, none until the last has finished
+  storage optimisation
   (H15). Check these again; AWS changes them. [verified: read in source]
 - **Share and reclaim.** Borg keeps deliberate headroom for growth, spikes and
   failures, and lends unused reservations to batch work that can be killed;
@@ -94,8 +95,8 @@ end to end. Figures were not seen.
 - Autoscaling counts unhealthy instances in its average and may not act;
   bugs or a stuck dependency can scale a job until quota is gone. Set minimum,
   maximum, enough quota, and a kill switch (H5). [verified: read in source]
-- Quotas must leave room for failover, including failed resources that still
-  count against the limit (H9). [verified: read in source]
+- Quotas must leave room for failover, including resources that cannot be
+  reached but are still running and count against the limit (H9). [verified: read in source]
 - Load test until it breaks, per component, and keep tracking (H1, H4).
   [verified: read in source]
 
@@ -124,3 +125,15 @@ Derived:
 - H7: why the spare must already be running.
 - H5, autoscaling section: what goes wrong and how to fence it.
 - H16, sections on utilisation: for senior readers.
+
+## Sums rerun after review round 1 (2026-12-26, inputs made up)
+- 9,000 / 750 = 12; 6 a zone, 18; 500 each.
+- Climb 300 x 6 = 1,800. Rule may ask at 500 x 1.1 = 550; spare 750 - 550 =
+  200; 1,800 / 200 = 9.
+- 6 servers: ask at 3,300 (min 1), arrive min 7; 4,500 passed at min 5.
+- 8: ask at 4,400, load on arrival 6,200 > 6,000. 9: ask at 4,950 (min 6.5),
+  arrive 12.5 at 6,750 = 9 x 750.
+- Minimum 15 less one zone = 10; 10 x 200 = 2,000 >= 1,800.
+- 18 x 20 = 360; 24 x 20 = 480; 30 x 20 = 600.
+- Aim 450: 9,000 / 450 = 20, 21 across zones; + 7 = 28; x 20 = 560; x 15 = 420.
+- Self-check 2: 30 x 15 = 450; 40 x 15 = 600; 40 x 12 = 480.

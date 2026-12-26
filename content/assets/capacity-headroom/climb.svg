@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 310" role="img" aria-labelledby="t d">
+<title id="t">Load climbing while new servers start</title>
+<desc id="d">Dots mark when each rule asks: minute 1 for 6 servers, minute 6.5 for 9. Load passes what 6 manage at minute 5, before the new servers serve at minute 7. With 9, new ones serve at minute 12.5, just as load reaches what 9 manage.</desc>
+<style>
+.ax{stroke:#8a8f98;stroke-width:1}
+.load{stroke:#2f6690;stroke-width:2;fill:none}
+.cap{stroke:#1f2328;stroke-width:1.5;fill:none}
+.ref{stroke:#6b7079;stroke-width:1;stroke-dasharray:5 4}
+.x{stroke:#b3362b;stroke-width:2.5;fill:none}
+.ask{fill:#2f6690}
+text{fill:#1f2328;font:13px system-ui,sans-serif}
+@media (prefers-color-scheme: dark){.load{stroke:#7fb2d9}.cap{stroke:#e6e3da}.ref{stroke:#a7abb3}.x{stroke:#ef7b6e}.ask{fill:#7fb2d9}text{fill:#e6e3da}}
+</style>
+<!-- axes -->
+<path class="ax" fill="none" d="M52 30V260H324"/>
+<text x="8" y="18">Requests a second</text>
+<text x="46" y="264" text-anchor="end">2,000</text>
+<text x="46" y="187" text-anchor="end">4,000</text>
+<text x="46" y="111" text-anchor="end">6,000</text>
+<text x="46" y="34" text-anchor="end">8,000</text>
+<text x="52.0" y="278" text-anchor="middle">0</text>
+<text x="90.9" y="278" text-anchor="middle">2</text>
+<text x="129.7" y="278" text-anchor="middle">4</text>
+<text x="168.6" y="278" text-anchor="middle">6</text>
+<text x="207.4" y="278" text-anchor="middle">8</text>
+<text x="246.3" y="278" text-anchor="middle">10</text>
+<text x="285.1" y="278" text-anchor="middle">12</text>
+<text x="324.0" y="278" text-anchor="middle">14</text>
+<text x="188" y="298" text-anchor="middle">Minutes (illustrative)</text>
+<!-- capacity lines -->
+<path class="cap" d="M52 77.9H324"/><text x="58" y="71.9">9 servers: 6,750</text>
+<path class="cap" d="M52 164.2H324"/><text x="58" y="158.2">6 servers: 4,500</text>
+<!-- load --><path class="load" d="M52 221.7L324 60.7"/><text x="324" y="52.7" text-anchor="end">load</text>
+<!-- arrivals --><path class="ref" d="M188.0 141.2V260"/><text x="193.0" y="222">new for 6</text><text x="193.0" y="238">serve at 7</text>
+<path class="ref" d="M294.9 77.9V260"/><text x="289.9" y="182" text-anchor="end">new for 9</text><text x="289.9" y="198" text-anchor="end">serve at 12.5</text>
+<!-- crossing --><path class="x" d="M144.1 159.2l10 10M154.1 159.2l-10 10"/><text x="183" y="186.2" text-anchor="end">passed</text>
+<!-- when each rule asks: minute 1 and 6.5 --><circle class="ask" cx="71.4" cy="210.2" r="4.5"/><text x="68" y="246">6 ask at 1</text>
+<circle class="ask" cx="178.3" cy="147" r="4.5"/><text x="172" y="135" text-anchor="end">9 ask at 6.5</text>
+</svg>

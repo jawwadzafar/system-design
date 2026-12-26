@@ -33,16 +33,17 @@ No conference transcript on this subject was found in one search.
   Traffic was blocked at the CDN to recover. A fix was a higher baseline task
   count and more memory per task.
 - **Datadog, March 2023** (I2). The outage was not caused by headroom. In
-  recovery, scaling out hit two unwatched or exceeded limits: a 15,500
-  instance limit of the network peering group, and subnet IP space. The
-  affected clusters usually used about 40 percent of their IPs, with a target
-  maximum of 66 percent (room to grow by half), but recovery needed more than
-  twice the normal replicas.
+  recovery, scaling out hit a 15,500 instance limit of the network peering
+  group (14:18 UTC, all EU1 clusters) and, later, a shortage of subnet IP
+  space (18:45, three clusters). Affected clusters usually used about 40
+  percent of their IPs, with a target maximum of 66 percent. Some workloads
+  tried to scale past twice their normal replicas. Corrected after fact check 1.
 - **Grafana Cloud, July 2019** (I3). To avoid keeping a big empty slot for
-  upgrades, ingesters were given priority to evict smaller pods. A new cluster
-  without priorities set was added where resources were short, and preemption
-  cascaded through the production ingesters. About 26 minutes; scaling up the
-  cluster fixed it. Year taken from the post's context; re-check.
+  upgrades, priority classes were rolled out, with "medium" as the default. The
+  existing production ingesters had not yet been marked high and had no
+  priority. A new Cortex cluster whose config set none got the default,
+  outranked them and pushed them out. About 26 minutes; scaling up restored
+  the clusters, and a proxy memory fix followed. Corrected after fact check 1.
 
 ## Numbers
 As above, from I1 to I3, read in raw page text.
@@ -54,5 +55,4 @@ Not watched.
   save a fleet that dies faster than it starts.
 
 ## Open items for the fact checker
-- Date of I3.
 - I1: read the whole report before naming the regression's mechanism.
