@@ -83,6 +83,7 @@ pages ([workflow.md](workflow.md)). Add each page here when it is published.
 | 67 notification-service | written, staff-reviewed, published |
 | 71 file-sharing | written, staff-reviewed, published |
 | 69 chat-service | written, staff-reviewed, published |
+| 72 metrics-pipeline | written, staff-reviewed, published |
 
 ## Progress
 
@@ -90,7 +91,7 @@ Each finished page is its own commit. Pages written before the path existed
 sit at their new step numbers; the gaps before them are the next work.
 
 <!-- progress:start -->
-71 of 72 pages published.
+72 of 72 pages published.
 
 | # | Page | State |
 |---|---|---|
@@ -165,7 +166,7 @@ sit at their new step numbers; the gaps before them are the next work.
 | 69 | chat-service | **published** |
 | 70 | payment-ledger | **published** |
 | 71 | file-sharing | **published** |
-| 72 | metrics-pipeline | written, awaiting review |
+| 72 | metrics-pipeline | **published** |
 <!-- progress:end -->
 
 This table is written by `python3 scripts/progress.py` from the files in the

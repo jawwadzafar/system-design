@@ -1,0 +1,16 @@
+groups:
+  - name: history
+    interval: 5m
+    rules:
+      - record: service:requests:rate5m
+        expr: sum by (service) (rate(requests_total[5m15s]))
+      - record: service:requests:rate5m_short
+        expr: sum by (service) (rate(requests_total[1m]))
+      - record: service:mem:max5m
+        expr: max by (service) (max_over_time(mem[5m]))
+      - record: service:mem:avg_sum5m
+        expr: avg_over_time((sum by (service) (mem))[5m:15s])
+      - record: service:instances:avg_count5m
+        expr: avg_over_time((count by (service) (up == 1))[5m:15s])
+      - record: service:mem:max_instant
+        expr: max by (service) (mem)

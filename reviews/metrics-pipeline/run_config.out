@@ -1,0 +1,8 @@
+collector up:
+up{instance="mx72r-target:8000", job="churn"} => 1 @[1798295598.915]
+collector head series:
+prometheus_tsdb_head_series 7006
+series seen in 10m:
+{} => 7000 @[1798295599.013]
+names in history store:
+service:job_rows:sum => 1 @[1798295599.073]

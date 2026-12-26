@@ -1,0 +1,143 @@
+# Run: promtool test rules rules_test.yml
+rule_files: [rules.yml]
+# promtool evaluates rules at this step
+evaluation_interval: 5m
+tests:
+  # 1. Two instances, 15 s scrape. b restarts
+  # after 5 minutes. Both serve 1 request/s.
+  - interval: 15s
+    input_series:
+      - series: 'requests_total{service="s",instance="a"}'
+        values: '100000+15x40'
+      - series: 'requests_total{service="s",instance="b"}'
+        values: '100000+15x19 0+15x20'
+    promql_expr_test:
+      # rate first, then sum: about 2
+      - expr: sum(rate(requests_total[10m]))
+        eval_time: 10m
+        exp_samples: [{value: 1.974358974358974}]
+      # sum first, then rate: the drop looks
+      # like a restart of the whole sum
+      - expr: rate(sum(requests_total)[10m:15s])
+        eval_time: 10m
+        exp_samples: [{value: 173.40170940170938}]
+  # 2. A burst between two short windows.
+  - interval: 15s
+    input_series:
+      # flat, then 600 requests in one
+      # interval ending at 6m00s
+      - series: 'requests_total{service="s",instance="a"}'
+        values: '100000x23 100600x20'
+    promql_expr_test:
+      - expr: sum_over_time(service:requests:rate5m[10m]) * 300
+        eval_time: 10m
+        exp_samples:
+          - {labels: '{service="s"}', value: 600}
+      - expr: sum_over_time(service:requests:rate5m_short[10m]) * 300
+        eval_time: 10m
+        exp_samples:
+          - {labels: '{service="s"}', value: 0}
+  # 3. Percentiles. a is fast and busy,
+  # b is slow and quiet.
+  - interval: 1m
+    input_series:
+      - series: 'd_bucket{instance="a",le="0.1"}'
+        values: '0+9990x10'
+      - series: 'd_bucket{instance="a",le="1"}'
+        values: '0+10000x10'
+      - series: 'd_bucket{instance="a",le="+Inf"}'
+        values: '0+10000x10'
+      - series: 'd_bucket{instance="b",le="0.1"}'
+        values: '0x10'
+      - series: 'd_bucket{instance="b",le="1"}'
+        values: '0+10x10'
+      - series: 'd_bucket{instance="b",le="+Inf"}'
+        values: '0+10x10'
+    promql_expr_test:
+      - expr: avg(histogram_quantile(0.99, rate(d_bucket[5m])))
+        eval_time: 10m
+        exp_samples: [{value: 0.5450495495495495}]
+      - expr: histogram_quantile(0.99, sum by (le) (rate(d_bucket[5m])))
+        eval_time: 10m
+        exp_samples: [{value: 0.0991981981981982}]
+  # 4. No data: an error rule says nothing.
+  - interval: 15s
+    input_series:
+      - series: 'errors_total{service="s"}'
+        values: '0+1x8 stale'
+    promql_expr_test:
+      - expr: rate(errors_total[1m]) > 0.01
+        eval_time: 10m
+        exp_samples: []
+      - expr: absent(errors_total)
+        eval_time: 10m
+        exp_samples: [{labels: '{}', value: 1}]
+  # 5. A gauge at 1 reaches 100 for four reads,
+  # between two rule evaluations.
+  - interval: 15s
+    input_series:
+      - series: 'mem{service="s",instance="a"}'
+        values: '1x8 100x3 1x28'
+      - series: 'up{service="s",instance="a"}'
+        values: '1x40'
+    promql_expr_test:
+      - expr: max_over_time(service:mem:max_instant[10m])
+        eval_time: 10m
+        exp_samples: [{value: 1, labels: '{service="s"}'}]
+      - expr: max_over_time(service:mem:max5m[10m])
+        eval_time: 10m
+        exp_samples: [{value: 100, labels: '{service="s"}'}]
+      - expr: service:mem:avg_sum5m
+        eval_time: 5m
+        exp_samples: [{value: 20.8, labels: 'service:mem:avg_sum5m{service="s"}'}]
+      - expr: service:instances:avg_count5m
+        eval_time: 5m
+        exp_samples: [{value: 1, labels: 'service:instances:avg_count5m{service="s"}'}]
+  # 6. The read at 5m00s is missed, and 600
+  # requests arrive between 4m45s and 5m15s.
+  - interval: 15s
+    input_series:
+      - series: 'requests_total{service="s",instance="a"}'
+        values: '100000x19 _ 100600x20'
+    promql_expr_test:
+      - expr: sum_over_time(service:requests:rate5m[10m]) * 300
+        eval_time: 10m
+        exp_samples: [{value: 0, labels: '{service="s"}'}]
+  # 7. An expected job or service that is missing.
+  - interval: 1m
+    input_series:
+      - series: 'up{service="other",instance="a"}'
+        values: '1x10'
+    promql_expr_test:
+      - expr: time() - job_last_success_timestamp_seconds{job="backup"} > 86400
+        eval_time: 10m
+        exp_samples: []
+      - expr: absent(job_last_success_timestamp_seconds{job="backup"})
+        eval_time: 10m
+        exp_samples: [{value: 1, labels: '{job="backup"}'}]
+      - expr: absent(up{service="checkout"} == 1)
+        eval_time: 10m
+        exp_samples: [{value: 1, labels: '{}'}]
+  # 8. Instance a (using 10) is replaced by b
+  # (using 10) half way through the window.
+  - interval: 15s
+    input_series:
+      - series: 'mem{service="s",instance="a"}'
+        values: '10x10 stale'
+      - series: 'mem{service="s",instance="b"}'
+        values: '_x11 10x29'
+      - series: 'up{service="s",instance="a"}'
+        values: '1x10 stale'
+      - series: 'up{service="s",instance="b"}'
+        values: '_x11 1x29'
+    promql_expr_test:
+      # adding each instance's average doubles it
+      - expr: sum by (service) (avg_over_time(mem[5m]))
+        eval_time: 5m
+        exp_samples: [{value: 20, labels: '{service="s"}'}]
+      - expr: service:mem:avg_sum5m
+        eval_time: 5m
+        exp_samples: [{value: 10, labels: 'service:mem:avg_sum5m{service="s"}'}]
+      - expr: service:instances:avg_count5m
+        eval_time: 5m
+        exp_samples: [{value: 1, labels: 'service:instances:avg_count5m{service="s"}'}]

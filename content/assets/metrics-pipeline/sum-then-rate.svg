@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 372" role="img" aria-labelledby="t d">
+  <title id="t">Why the rate comes before the sum</title>
+  <desc id="d">Adding counters first hides which one restarted: the drop in the sum is read as everything restarting, giving 173 requests a second instead of about 2.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .new { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 2.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .b { font-weight: 700; }
+    .note { font-size: 13px; fill: #5B6268; }
+    .s1 { fill: #1F6FB2; }
+    .d1 { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .d2 { fill: none; stroke: #C8501E; stroke-width: 2.5; stroke-dasharray: 7 4; }
+    .axis { fill: none; stroke: #5B6268; stroke-width: 1; }
+    .s2 { fill: #C8501E; }
+    .s3 { fill: #0E9384; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .new { fill: #1C2024; stroke: #5AA5E6; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .s1 { fill: #4C97DB; }
+      .d1 { stroke: #4C97DB; }
+      .d2 { stroke: #E8793F; }
+      .axis { stroke: #A3A8AD; }
+      .s2 { fill: #E8793F; }
+      .s3 { fill: #2FAA95; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+  <!-- each counter -->
+  <text class="b" x="12" y="20" text-anchor="start">Each counter</text>
+  <path class="axis" d="M12 32V130H348"/>
+  <path class="d1" d="M14 100L340 46"/>
+  <path class="d2" d="M14 112L180 84V128L340 100"/>
+  <text class="b" x="300" y="38" text-anchor="middle">a</text>
+  <text class="b" x="322" y="124" text-anchor="middle">b</text>
+  <text class="note" x="150" y="58" text-anchor="middle">b restarts</text>
+  <!-- the sum -->
+  <text class="b" x="12" y="170" text-anchor="start">Their sum</text>
+  <path class="axis" d="M12 182V282H348"/>
+  <path class="d1" d="M14 251L180 196V240L340 188"/>
+  <text class="note" x="188" y="258" text-anchor="start">read as a restart</text>
+  <text class="note" x="188" y="275" text-anchor="start">of the whole sum</text>
+  <!-- what each order reports -->
+  <rect class="box" x="8" y="300" width="164" height="62" rx="8"/>
+  <text class="b" x="90.0" y="326" text-anchor="middle">Rate, then add</text>
+  <text class="note" x="90.0" y="346" text-anchor="middle">about 2 a second</text>
+  <rect class="box" x="188" y="300" width="164" height="62" rx="8"/>
+  <text class="b" x="270.0" y="326" text-anchor="middle">Add, then rate</text>
+  <text class="note" x="270.0" y="346" text-anchor="middle">about 173 a second</text>
+</svg>

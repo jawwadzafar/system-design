@@ -22,6 +22,7 @@ were not seen. "Partial" means searched passages or lines cut in display.
 | W7 | Cloudflare, "How Cloudflare runs Prometheus at scale", 2023, https://blog.cloudflare.com/how-cloudflare-runs-prometheus-at-scale/ | partial read | Cardinality, limits, their patches |
 | W8 | Grafana Mimir architecture, https://grafana.com/docs/mimir/latest/get-started/about-grafana-mimir-architecture/ | partial read | Component lines only |
 | W9 | OpenTelemetry metrics data model, https://opentelemetry.io/docs/specs/otel/metrics/data-model/ | partial read | Temporality passages |
+| W10 | Prometheus, Alertmanager configuration, https://prometheus.io/docs/alerting/latest/configuration/ | partial read | Route settings (added after fact check 2) |
 | - | Pelkonen et al., Gorilla, VLDB 2015 | could not access | vldb.org answered 403 even for robots.txt; the research.facebook.com page showed no abstract in the text |
 | - | Uber M3 posts | could not access | uber.com refused an agent earlier; not requested |
 
@@ -34,8 +35,10 @@ were not seen. "Partial" means searched passages or lines cut in display.
   until deleted by hand. (W5) [verified: read in source]
 - Delta temporality lets a client drop state and pushes conversion cost
   downstream; cumulative keeps state in the client. (W9) [verified: read in source]
-- Monarch recommends cumulative series because they survive missing points.
-  (W1) [verified: read in source]
+- Monarch usually recommends cumulative series (for metrics such as disk IOPs)
+  because they survive missing points, and requires deltas where it aggregates
+  during collection. (W1) [verified: fact check 1]
+- Pull lets you tell that a target is down. (W4) [verified: fact check 1]
 
 ### Cardinality
 - Every unique label combination is a new series; do not use unbounded values
@@ -66,6 +69,17 @@ were not seen. "Partial" means searched passages or lines cut in display.
   current data, which alerting needs. It drops delayed writes. (W1)
   [verified: read in source]
 
+- Since Mimir 3.0 there are two architectures; the preferred one, ingest
+  storage, puts Kafka between write and read. (W8) [verified: fact check 1]
+
+### Alerting route
+- By default Alertmanager repeats an unchanged alert every 4 hours
+  (`repeat_interval`) and `group_interval` is 5 minutes. (W10)
+  [verified: fact check 2]
+- Our review test, not from a source: Alertmanager 0.35.1, `group_wait` 5 s,
+  `group_interval` and `repeat_interval` 1 m, one firing alert, a webhook
+  received it every two minutes. (staff review 3; fact check 2 saw the same)
+
 ## Numbers
 
 | Value | Conditions | Source |
@@ -82,7 +96,7 @@ and replicas. The series count and interval are assumptions.
 ## Disagreements and open questions
 - Pull (W4) versus push (W1's collection is client-written; OTel supports both).
   Re-read W1's collection section before calling Monarch push.
-- Late data: drop (Monarch) versus backfill (Datadog, Fly.io, talks notes).
+- Late data: drop (Monarch) versus backfill (Datadog, Fly.io).
 - Downsampling and tiered retention: not covered by a source read well.
   Unverified.
 

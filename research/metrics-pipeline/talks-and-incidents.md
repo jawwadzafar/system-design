@@ -6,11 +6,11 @@ Researched 2026-12-26. No talk or podcast was watched or heard.
 
 | ID | Source | Access | How read |
 |---|---|---|---|
-| T1 | Ian Nowland and Joel Barciauskas, Datadog metrics database (InfoQ, 2019), 45:41, https://www.infoq.com/presentations/datadog-metrics-db/ | partial read | Transcript paragraphs, cut in display |
-| T2 | InfoQ podcast with Rob Skillington, 2020, https://www.infoq.com/podcasts/metrics-collection/ | partial read | Searched passages on cardinality |
+| T1 | Ian Nowland and Joel Barciauskas, Datadog metrics database (InfoQ, 2019), 45:41, https://www.infoq.com/presentations/datadog-metrics-db/ | could not access | InfoQ is treated as refusing; supports no claim |
+| T2 | InfoQ podcast with Rob Skillington, 2020, https://www.infoq.com/podcasts/metrics-collection/ | could not access | InfoQ is treated as refusing; supports no claim |
 | T3 | Skillington, SREcon21 slides, https://www.usenix.org/system/files/srecon21_slides_skillington.pdf | slides read | Text layer only |
 | T4 | Jef Spaleta, "The Sins of High Cardinality", SREcon24 Americas, https://www.usenix.org/conference/srecon24americas/presentation/spaleta | abstract only | Abstract |
-| T5 | InfoQ, high-cardinality observability, 2021, https://www.infoq.com/presentations/high-cardinality-observability/ | partial read | A few paragraphs; not relied on |
+| T5 | InfoQ, high-cardinality observability, 2021, https://www.infoq.com/presentations/high-cardinality-observability/ | could not access | InfoQ is treated as refusing; supports no claim |
 | I1 | Datadog, 8 March 2023 outage, https://www.datadoghq.com/blog/2023-03-08-multiregion-infrastructure-connectivity-issue/ | partial read | Impact, cause, recovery, lessons |
 | I2 | AWS, us-east-1 event of December 2021, https://aws.amazon.com/message/12721/ | partial read | Monitoring impact |
 | I3 | Grafana Labs, March 2021 Cloud Prometheus outage, https://grafana.com/blog/how-we-responded-to-a-2-hour-outage-in-our-grafana-cloud-hosted-prometheus-service/ | partial read | Nearly whole |
@@ -20,18 +20,9 @@ Researched 2026-12-26. No talk or podcast was watched or heard.
 | I7 | Roblox, October 2021 outage, https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021 | partial read | Telemetry passages |
 
 ## What the talks teach
-- Intake is kept simple and writes to Kafka; tag sets and points are separate
-  streams and stores; scale comes from sharding Kafka. (T1) [verified]
-- Recent and old data use different media, chosen by query pattern. (T1) [verified]
-- For alerting, a short delay is better than evaluating incomplete data. (T1)
-  [verified]
-- Pre-aggregating known dashboard queries in the stream is cheaper at read time,
-  but averages of averages mislead; mergeable sketches allow percentiles to be
-  combined. (T1) [verified]
 - Containers and more labels multiply series: the slide example goes from about
   150 thousand to 150 million possible series. (T3) [verified: slide text only;
   illustration, not a measurement]
-- High dimensionality leads to high cardinality. (T2) [verified]
 
 ## Real incidents
 - **Datadog, 2023 (I1).** An automatic OS update removed container network
@@ -54,14 +45,12 @@ Researched 2026-12-26. No talk or podcast was watched or heard.
 
 ## Numbers
 - I4: 18 of 210 ingesters. I1: trigger 06:00 UTC on 8 March, all services
-  operational 08:58 UTC next day. T1: trillions of points a day (2019).
+  operational 08:58 UTC next day.
 
 ## Watch or read next (none watched)
 - Beginner: I6, a minute: ways monitoring loses data.
 - Beginner: I3, ten minutes: one tenant and a retry wave.
-- Senior: T1 transcript, 46 min video.
 - Senior: I1, recovery order: live before history.
 
 ## Open items for the fact checker
-- Re-read T1 passages; display was truncated. Confirm year and event.
 - I4 carries no event date in the extracted text; find it before dating it.

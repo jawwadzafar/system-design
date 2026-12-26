@@ -1,0 +1,13 @@
+v1 minute 1: head_series=1006599 rss_bytes=1535336448 up=1000
+v1 minute 2: head_series=1006622 rss_bytes=1555636224 up=1000
+v1 minute 3: head_series=1006622 rss_bytes=1659199488 up=1000
+v1 minute 4: head_series=1006622 rss_bytes=1659592704 up=1000
+v1 minute 5: head_series=1006622 rss_bytes=1672765440 up=1000
+v1 minute 6: head_series=1006622 rss_bytes=1672970240 up=1000
+limited up=0 samples_kept=none
+after rename minute 1: head_series=2011622 rss_bytes=2916782080 up=1000
+after rename minute 2: head_series=2011622 rss_bytes=3073871872 up=1000
+after rename minute 3: head_series=2011622 rss_bytes=3075444736 up=1000
+after rename minute 4: head_series=2011622 rss_bytes=2829897728 up=1000
+after rename minute 5: head_series=2011622 rss_bytes=2829897728 up=1000
+after rename minute 6: head_series=2011622 rss_bytes=2830094336 up=1000

@@ -33,7 +33,7 @@ positions; three of them ended up early in the path, six later.
 ## The path
 
 <!-- progress:start -->
-71 of 72 pages published.
+72 of 72 pages published.
 
 ### Foundations: how to approach a design
 
@@ -140,7 +140,7 @@ Design a whole system yourself, then compare with a worked answer that uses ever
 | 69 | A chat service `chat-service` (published) | case-study |
 | 70 | A payment ledger `payment-ledger` (published) | case-study |
 | 71 | A file upload and sharing service `file-sharing` (published) | case-study |
-| 72 | A metrics pipeline `metrics-pipeline` | case-study |
+| 72 | A metrics pipeline `metrics-pipeline` (published) | case-study |
 <!-- progress:end -->
 
 ## Formats
