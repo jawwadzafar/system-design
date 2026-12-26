@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 354" role="img" aria-labelledby="t d">
+  <title id="t">Where a tenant goes</title>
+  <desc id="d">With only a few large customers, consider a silo for each. Otherwise a tenant whose rules demand separation has what the rules name separated, database or whole stamp, and one that still hurts others despite limits moves to its own resources. Every other tenant is pooled, with the tenant id on every row and a limit per tenant.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .h { font-size: 15px; font-weight: 700; }
+    .b { font-weight: 700; }
+    .note { font-size: 13px; fill: #5B6268; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- question -->
+  <rect class="box" x="6" y="8" width="196" height="56" rx="8"/>
+  <text x="104" y="31.5" text-anchor="middle">Only a few</text>
+  <text x="104" y="50.5" text-anchor="middle">large customers?</text>
+  <rect class="box" x="240" y="8" width="114" height="56" rx="8"/>
+  <text class="b" x="297" y="31.5" text-anchor="middle">Consider a</text>
+  <text class="b" x="297" y="50.5" text-anchor="middle">silo for each</text>
+  <path class="line" d="M202 36H238" marker-end="url(#a)"/>
+  <text class="b" x="208" y="29">yes</text>
+  <path class="line" d="M104 64V100" marker-end="url(#a)"/>
+  <text class="b" x="112" y="87">no</text>
+
+  <!-- question -->
+  <rect class="box" x="6" y="102" width="196" height="56" rx="8"/>
+  <text x="104" y="125.5" text-anchor="middle">Do this tenant’s rules</text>
+  <text x="104" y="144.5" text-anchor="middle">demand separation?</text>
+  <rect class="box" x="230" y="96" width="126" height="68" rx="8"/>
+  <text class="b" x="293" y="115.5" text-anchor="middle">Separate what</text>
+  <text class="b" x="293" y="134.5" text-anchor="middle">they name: DB</text>
+  <text class="b" x="293" y="153.5" text-anchor="middle">or whole stamp</text>
+  <path class="line" d="M202 130H228" marker-end="url(#a)"/>
+  <text class="b" x="204" y="123">yes</text>
+  <path class="line" d="M104 158V194" marker-end="url(#a)"/>
+  <text class="b" x="112" y="181">no</text>
+
+  <!-- question -->
+  <rect class="box" x="6" y="196" width="196" height="56" rx="8"/>
+  <text x="104" y="219.5" text-anchor="middle">Still hurting others</text>
+  <text x="104" y="238.5" text-anchor="middle">despite limits?</text>
+  <rect class="box" x="240" y="196" width="114" height="56" rx="8"/>
+  <text class="b" x="297" y="219.5" text-anchor="middle">Move it to its</text>
+  <text class="b" x="297" y="238.5" text-anchor="middle">own resources</text>
+  <path class="line" d="M202 224H238" marker-end="url(#a)"/>
+  <text class="b" x="208" y="217">yes</text>
+  <path class="line" d="M104 252V288" marker-end="url(#a)"/>
+  <text class="b" x="112" y="275">no</text>
+
+  <!-- default -->
+  <rect class="box" x="6" y="290" width="348" height="56" rx="8"/>
+  <text class="b" x="180" y="313.5" text-anchor="middle">Pool it</text>
+  <text x="180" y="332.5" text-anchor="middle">tenant id on every row, limits per tenant</text>
+</svg>

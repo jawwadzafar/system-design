@@ -33,7 +33,7 @@ positions; three of them ended up early in the path, six later.
 ## The path
 
 <!-- progress:start -->
-62 of 72 pages published.
+63 of 72 pages published.
 
 ### Foundations: how to approach a design
 
@@ -121,7 +121,7 @@ How systems stay up under failure and load, how they are run, and the designs th
 | 57 | How do you ship a change without betting the system? `safe-deploys` (published) | decision |
 | 58 | How much headroom do you keep? `capacity-headroom` (published) | decision |
 | 59 | What is it costing, and what would cut it? `cost` (published) | decision |
-| 60 | How do you keep tenants apart? `multi-tenancy` | decision |
+| 60 | How do you keep tenants apart? `multi-tenancy` (published) | decision |
 | 61 | Should the system be built around events? `event-driven` | decision |
 | 62 | Build the feed when you write or when you read? `fan-out` | decision |
 | 63 | How do you add search? `add-search` | decision |
