@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 298" role="img" aria-labelledby="t d">
+  <title id="t">The next request reaches the other server</title>
+  <desc id="d">A session held in one server's memory is unknown to the other server, so the customer must sign in again.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .fail { fill: none; stroke: #C01F45; stroke-width: 2.5; stroke-dasharray: 7 4; }
+    .failhead { fill: #C01F45; }
+    .b { font-weight: 700; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+      .fail { stroke: #F0668A; }
+      .failhead { fill: #F0668A; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0L10 5L0 10z"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path class="failhead" d="M0 0L10 5L0 10z"/></marker>
+  </defs>
+  <!-- customer and balancer -->
+  <rect class="box" x="90" y="6" width="180" height="36" rx="8"/>
+  <text x="180" y="29" text-anchor="middle">Customer</text>
+  <path class="line" d="M180 42V70" marker-end="url(#a)"/>
+  <rect class="box" x="90" y="72" width="180" height="36" rx="8"/>
+  <text x="180" y="95" text-anchor="middle">Load balancer</text>
+  <!-- first request: solid. next request: dashed, fails -->
+  <path class="line" d="M140 108L90 176" marker-end="url(#a)"/>
+  <path class="fail" d="M220 108L270 176" marker-end="url(#r)"/>
+  <text x="6" y="138">1. sign in</text>
+  <text x="354" y="138" text-anchor="end">2. next click</text>
+  <rect class="box" x="6" y="178" width="166" height="64" rx="8"/>
+  <text class="b" x="89" y="205" text-anchor="middle">Server A</text>
+  <text x="89" y="226" text-anchor="middle">has the session</text>
+  <rect class="box" x="188" y="178" width="166" height="64" rx="8"/>
+  <text class="b" x="271" y="205" text-anchor="middle">Server B</text>
+  <text x="271" y="226" text-anchor="middle">has no session</text>
+  <text class="b" x="271" y="266" text-anchor="middle">"Sign in again"</text>
+  <text x="180" y="291" text-anchor="middle">If A restarts, the session is gone.</text>
+</svg>

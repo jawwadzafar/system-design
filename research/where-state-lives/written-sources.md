@@ -143,3 +143,11 @@ is about 20 MB/s each way to the store; the same bytes cannot go in one cookie.
 ## 6. For the fact checker
 W1 section 6 numbers against Figure 14; the W3 historical banner; "default" claims for Django, Rails,
 Kubernetes and ALB against current versions; W13 loss windows.
+
+## 7. Run log: the page's SQL
+2026-12-26, PostgreSQL 16.15 (local container). The page's current SQL, with `$1` run as a prepared
+statement. Rows: fresh, stale (seen 5 min ago), idle (31 min), ended for user 7; one row for user 8.
+- fresh: `SELECT` returns 7; `UPDATE 0`.
+- stale: returns 7; `UPDATE 1`.
+- idle and ended: no row; `UPDATE 0`.
+- `DELETE ... WHERE user_id = 7`: `DELETE 4`; only user 8's row remains.

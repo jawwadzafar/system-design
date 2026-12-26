@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 488" role="img" aria-labelledby="t d">
+  <title id="t">Four questions that place a piece of state</title>
+  <desc id="d">Open connections stay in their process; refetchable copies go in process memory; small, replay-safe data goes in a signed cookie, encrypted if private; the rest goes to a shared store if it can be lost and loads the database, and otherwise to the database.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .fail { fill: none; stroke: #C01F45; stroke-width: 2.5; stroke-dasharray: 7 4; }
+    .failhead { fill: #C01F45; }
+    .b { font-weight: 700; }
+    .out { fill: none; stroke: #1F6FB2; stroke-width: 2; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+      .fail { stroke: #F0668A; }
+      .failhead { fill: #F0668A; }
+      .out { stroke: #5AA5E6; }
+    }
+  </style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0L10 5L0 10z"/></marker></defs>
+  <!-- question 1 -->
+  <rect class="box" x="6" y="6" width="172" height="60" rx="8"/>
+  <text x="92" y="31.5" text-anchor="middle">1. An open</text>
+  <text x="92" y="50.5" text-anchor="middle">connection?</text>
+  <rect class="out" x="222" y="6" width="132" height="60" rx="8"/>
+  <text x="288" y="31.5" text-anchor="middle">Stays in its</text>
+  <text x="288" y="50.5" text-anchor="middle">process</text>
+  <path class="line" d="M178 36H220" marker-end="url(#a)"/>
+  <text class="b" x="199" y="28" text-anchor="middle">yes</text>
+  <path class="line" d="M92 66V108" marker-end="url(#a)"/>
+  <text class="b" x="102" y="92">no</text>
+  <!-- question 2 -->
+  <rect class="box" x="6" y="110" width="172" height="60" rx="8"/>
+  <text x="92" y="135.5" text-anchor="middle">2. A copy, and</text>
+  <text x="92" y="154.5" text-anchor="middle">old is all right?</text>
+  <rect class="out" x="222" y="110" width="132" height="60" rx="8"/>
+  <text x="288" y="135.5" text-anchor="middle">Process memory,</text>
+  <text x="288" y="154.5" text-anchor="middle">with an expiry</text>
+  <path class="line" d="M178 140H220" marker-end="url(#a)"/>
+  <text class="b" x="199" y="132" text-anchor="middle">yes</text>
+  <path class="line" d="M92 170V212" marker-end="url(#a)"/>
+  <text class="b" x="102" y="196">no</text>
+  <!-- question 3 -->
+  <rect class="box" x="6" y="214" width="172" height="60" rx="8"/>
+  <text x="92" y="239.5" text-anchor="middle">3. Small, and</text>
+  <text x="92" y="258.5" text-anchor="middle">safe if sent old?</text>
+  <rect class="out" x="222" y="214" width="132" height="60" rx="8"/>
+  <text x="288" y="239.5" text-anchor="middle">Signed cookie,</text>
+  <text x="288" y="258.5" text-anchor="middle">hidden if private</text>
+  <path class="line" d="M178 244H220" marker-end="url(#a)"/>
+  <text class="b" x="199" y="236" text-anchor="middle">yes</text>
+  <path class="line" d="M92 274V316" marker-end="url(#a)"/>
+  <text class="b" x="102" y="300">no</text>
+  <!-- question 4 -->
+  <rect class="box" x="6" y="318" width="172" height="60" rx="8"/>
+  <text x="92" y="343.5" text-anchor="middle">4. Can be lost and</text>
+  <text x="92" y="362.5" text-anchor="middle">loads the database?</text>
+  <rect class="out" x="222" y="318" width="132" height="60" rx="8"/>
+  <text x="288" y="343.5" text-anchor="middle">Shared in-</text>
+  <text x="288" y="362.5" text-anchor="middle">memory store</text>
+  <path class="line" d="M178 348H220" marker-end="url(#a)"/>
+  <text class="b" x="199" y="340" text-anchor="middle">yes</text>
+  <path class="line" d="M92 378V420" marker-end="url(#a)"/>
+  <text class="b" x="102" y="404">no</text>
+  <rect class="out" x="6" y="422" width="172" height="60" rx="8"/>
+  <text x="92" y="457" text-anchor="middle">The database</text>
+</svg>
