@@ -8,7 +8,7 @@ stages, and each page gets one fact check and one comprehension review.
 
 ## How to resume
 
-**Paused by the owner on 2026-12-25** with 39 of 72 steps published. In a new
+**Paused by the owner on 2026-12-25** with 39 of 72 steps published (42 after the three case studies below). In a new
 session at the repository root, say "resume" (see `CLAUDE.md`). Unreviewed
 drafts for `queue-or-log` (and research for `delivery-guarantees`) may be
 uncommitted on the machine that wrote them; a fresh clone redoes them.
