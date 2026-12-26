@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 292" role="img" aria-labelledby="t d">
+  <title id="t">Posts and the inserts they cause</title>
+  <desc id="d">The largest authors make 0.01 percent of posts and 25 percent of inserts. Illustrative inputs.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .plain { fill: none; stroke: #5B6268; stroke-width: 1.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .fail { fill: none; stroke: #C01F45; stroke-width: 2; stroke-dasharray: 7 4; }
+    .ok { fill: none; stroke: #2E7D4F; stroke-width: 2; }
+    .s1 { fill: #1F6FB2; } .s2 { fill: #C8501E; } .s3 { fill: #0E9384; }
+    .b { font-weight: 700; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .plain { stroke: #A3A8AD; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+      .fail { stroke: #F0668A; }
+      .ok { stroke: #5BBF86; }
+      .s1 { fill: #4C97DB; } .s2 { fill: #E8793F; } .s3 { fill: #2FAA95; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+  <!-- two 100% bars: posts against inserts -->
+  <text class="b" x="6" y="18">Share of posts</text>
+  <rect class="s1" x="6.0" y="28" width="342.5" height="28"/>
+  <rect class="s2" x="350.5" y="28" width="2.0" height="28"/>
+  <rect class="s3" x="354.0" y="28" width="2.0" height="28"/>
+  <rect class="s1" x="6" y="68" width="12" height="12"/>
+  <text x="26" y="79">100 followers: 99%</text>
+  <rect class="s2" x="6" y="90" width="12" height="12"/>
+  <text x="26" y="101">5,000 followers: 0.99%</text>
+  <rect class="s3" x="6" y="112" width="12" height="12"/>
+  <text x="26" y="123">500,000 followers: 0.01%</text>
+  <text class="b" x="6" y="160">Share of timeline inserts</text>
+  <rect class="s1" x="6.0" y="170" width="171.6" height="28"/>
+  <rect class="s2" x="179.6" y="170" width="84.8" height="28"/>
+  <rect class="s3" x="266.3" y="170" width="85.7" height="28"/>
+  <rect class="s1" x="6" y="210" width="12" height="12"/>
+  <text x="26" y="221">100 followers: 50%</text>
+  <rect class="s2" x="6" y="232" width="12" height="12"/>
+  <text x="26" y="243">5,000 followers: 25%</text>
+  <rect class="s3" x="6" y="254" width="12" height="12"/>
+  <text x="26" y="265">500,000 followers: 25%</text>
+
+</svg>

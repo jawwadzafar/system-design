@@ -21,13 +21,33 @@ uncommitted on the machine that wrote them; a fresh clone redoes them.
    every step are in `content/topic-map.json`.
 3. `scripts/setup.sh` enables the hooks. `cd site && npm ci` for the site.
 
+## Three case studies, 2026-12-26
+
+The owner asked for exactly three, out of path order: `payment-ledger` (70),
+`url-shortener` (65) and `news-feed` (68). All three are published and writing
+has stopped. Path order applies again from step 39.
+
+What the higher bar taught:
+
+- The staff review found design errors in all three drafts that the fact and
+  comprehension reviews are not built to find. Keep it for case studies.
+- Every round of fixes added mechanisms with their own errors, so each revision
+  needed another narrow check. Prefer a smaller design to more machinery.
+- Ask the writer up front for sizing of every alternative on the same basis;
+  the news feed changed its pick late because it had not.
+- Give the comprehension reviewer exact screenshot file names; it cannot list a
+  folder. Case pages: `node scripts/shots.mjs cases/<slug> --open` after
+  `scripts/shots.sh`.
+- Do not cite RFC sections with four dotted parts in reports: the leak scan
+  reads them as IP addresses.
+
 ## Progress
 
 Each finished page is its own commit. Pages written before the path existed
 sit at their new step numbers; the gaps before them are the next work.
 
 <!-- progress:start -->
-41 of 72 pages published.
+42 of 72 pages published.
 
 | # | Page | State |
 |---|---|---|
@@ -76,7 +96,7 @@ sit at their new step numbers; the gaps before them are the next work.
 | 48 | timeouts-and-retries | **published** |
 | | Strategies: surviving, running and growing: 49 overload, 50 rate-limiting, 51 redundancy, 52 degrade-gracefully, 53 hot-keys, 54 multi-region, 55 backup-and-recovery, 56 what-to-measure, 57 safe-deploys, 58 capacity-headroom, 59 cost, 60 multi-tenancy, 61 event-driven, 62 fan-out, 63 add-search, 64 counting | planned |
 | 65 | url-shortener | **published** |
-| 68 | news-feed | written, in review (round 3) |
+| 68 | news-feed | **published** |
 | 70 | payment-ledger | **published** |
 | | Case studies and drills: 66 rate-limiter, 67 notification-service, 69 chat-service, 71 file-sharing, 72 metrics-pipeline | planned |
 <!-- progress:end -->

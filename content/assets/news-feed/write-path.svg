@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 326" role="img" aria-labelledby="t d">
+  <title id="t">The write path</title>
+  <desc id="d">The post is saved with an event, a relay moves the event to a log, and every copy of the author's index shard adds the post ID.</desc>
+<style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .plain { fill: none; stroke: #5B6268; stroke-width: 1.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .fail { fill: none; stroke: #C01F45; stroke-width: 2; stroke-dasharray: 7 4; }
+    .ok { fill: none; stroke: #2E7D4F; stroke-width: 2; }
+    .s1 { fill: #1F6FB2; } .s2 { fill: #C8501E; } .s3 { fill: #0E9384; }
+    .b { font-weight: 700; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .plain { stroke: #A3A8AD; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+      .fail { stroke: #F0668A; }
+      .ok { stroke: #5BBF86; }
+      .s1 { fill: #4C97DB; } .s2 { fill: #E8793F; } .s3 { fill: #2FAA95; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+  <rect class="plain" x="50" y="6" width="260" height="38" rx="8"/>
+  <text class="b" x="180" y="30" text-anchor="middle">Author posts</text>
+  <path class="line" d="M180 44V66" marker-end="url(#a)"/>
+  <rect class="box" x="50" y="68" width="260" height="52" rx="8"/>
+  <text class="b" x="180" y="89.5" text-anchor="middle">Post service</text>
+  <text x="180" y="108.5" text-anchor="middle">saves post and event</text>
+  <path class="line" d="M180 120V142" marker-end="url(#a)"/>
+  <rect class="box" x="50" y="144" width="260" height="38" rx="8"/>
+  <text class="b" x="180" y="168" text-anchor="middle">Relay</text>
+  <path class="line" d="M180 182V204" marker-end="url(#a)"/>
+  <rect class="box" x="50" y="206" width="260" height="38" rx="8"/>
+  <text class="b" x="180" y="230" text-anchor="middle">Log</text>
+  <path class="line" d="M180 244V266" marker-end="url(#a)"/>
+  <rect class="box" x="50" y="268" width="260" height="52" rx="8"/>
+  <text class="b" x="180" y="289.5" text-anchor="middle">Every index copy</text>
+  <text x="180" y="308.5" text-anchor="middle">adds the post ID</text>
+</svg>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 340" role="img" aria-labelledby="t d">
+  <title id="t">Loading a new index copy</title>
+  <desc id="d">A new copy takes a donor's lists with the log position the donor has applied, replays from there, and only then serves reads.</desc>
+<style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .plain { fill: none; stroke: #5B6268; stroke-width: 1.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .fail { fill: none; stroke: #C01F45; stroke-width: 2; stroke-dasharray: 7 4; }
+    .ok { fill: none; stroke: #2E7D4F; stroke-width: 2; }
+    .s1 { fill: #1F6FB2; } .s2 { fill: #C8501E; } .s3 { fill: #0E9384; }
+    .b { font-weight: 700; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .plain { stroke: #A3A8AD; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+      .fail { stroke: #F0668A; }
+      .ok { stroke: #5BBF86; }
+      .s1 { fill: #4C97DB; } .s2 { fill: #E8793F; } .s3 { fill: #2FAA95; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+  <rect class="plain" x="50" y="6" width="260" height="52" rx="8"/>
+  <text class="b" x="180" y="27.5" text-anchor="middle">Empty new copy</text>
+  <text x="180" y="46.5" text-anchor="middle">serves nothing</text>
+  <path class="line" d="M180 58V80" marker-end="url(#a)"/>
+  <rect class="box" x="50" y="82" width="260" height="52" rx="8"/>
+  <text class="b" x="180" y="103.5" text-anchor="middle">Donor: lists and its</text>
+  <text x="180" y="122.5" text-anchor="middle">applied log position</text>
+  <path class="line" d="M180 134V156" marker-end="url(#a)"/>
+  <rect class="box" x="50" y="158" width="260" height="38" rx="8"/>
+  <text class="b" x="180" y="182" text-anchor="middle">Load them</text>
+  <path class="line" d="M180 196V218" marker-end="url(#a)"/>
+  <rect class="box" x="50" y="220" width="260" height="52" rx="8"/>
+  <text class="b" x="180" y="241.5" text-anchor="middle">Replay the log</text>
+  <text x="180" y="260.5" text-anchor="middle">from that position</text>
+  <path class="line" d="M180 272V294" marker-end="url(#a)"/>
+  <rect class="box" x="50" y="296" width="260" height="38" rx="8"/>
+  <text class="b" x="180" y="320" text-anchor="middle">Caught up: serve</text>
+</svg>
