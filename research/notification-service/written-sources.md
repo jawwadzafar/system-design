@@ -13,7 +13,7 @@ Raw text via curl (default client name), robots files checked. Images not seen.
 | ID | Source | Access | What was read |
 |---|---|---|---|
 | W1 | Yanacek, "Avoiding insurmountable queue backlogs", Amazon Builders' Library, 2019, https://aws.amazon.com/builders-library/avoiding-insurmountable-queue-backlogs/ (redirects to builder.aws.com) | full text read | Whole article |
-| W2 | LinkedIn, "Air Traffic Controller: Member-First Notifications at LinkedIn", 2018, https://www.linkedin.com/blog/engineering/messaging-notifications/air-traffic-controller-member-first-notifications-at-linkedin | full text read | Whole post |
+| W2 | LinkedIn engineering blog, a post on its notification decision service | could not access | The site's robots file disallows AI clients. It was fetched in error; the fact check of 2026-12-26 found this, the stored text was deleted and every finding from it removed |
 | W3 | Grow Therapy, "Scaling notifications at Grow Therapy", https://engineering.growtherapy.com/post/scaling-notifications-at-grow-therapy-deliverability-and-reliability-at-scale (date not on the extracted page) | full text read | Whole post |
 | W4 | Slack, "Tracing Notifications", https://slack.engineering/tracing-notifications/ | full text read | Whole post |
 | W5 | Coronel and Kannan, "How Slack Rebuilt Notifications", 2026, https://slack.engineering/how-slack-rebuilt-notifications/ | full text read | Whole post |
@@ -27,6 +27,7 @@ Raw text via curl (default client name), robots files checked. Images not seen.
 | W13 | Google, "Email sender guidelines", https://support.google.com/a/answer/81126 | partial read | Requirements for all and bulk senders, unsubscribe, spam rate |
 | W14 | RFC 8058, One-Click Unsubscribe, https://www.rfc-editor.org/rfc/rfc8058.txt | partial read | Sections 3 and 4 passages |
 | W15 | Twilio, "Build to scale: queueing and latency", https://www.twilio.com/docs/messaging/guides/scaling-queueing-latency | partial read | Queue, validity period and worked example passages |
+| W16 | Firebase, "FCM error codes" (ErrorCode reference), https://firebase.google.com/docs/reference/fcm/rest/v1/ErrorCode | partial read | The unregistered, sender mismatch, credential and quota entries |
 | - | Netflix, "Rapid Event Notification System" (Medium) | could not access | Robots file refuses named AI clients; not opened |
 | - | Whatnot engineering, notifications post | could not access | Host returned 403; not retried |
 
@@ -38,10 +39,6 @@ Raw text via curl (default client name), robots files checked. Images not seen.
   scattered and provider delays reached user flows. Its engine takes a
   notification name, destination and variables, and every send is an
   asynchronous job. (W3) [verified: read in source]
-- LinkedIn routes almost all notifications through one decision service that
-  picks channel, aggregates, times, filters and rate-limits upstream apps. It is
-  not the service that sends. It partitions by recipient so one member's state
-  is local. (W2) [verified: read in source]
 
 ### Preferences and noise
 
@@ -49,8 +46,6 @@ Raw text via curl (default client name), robots files checked. Images not seen.
   differed by device; the rebuild separated the two. Migration reinterpreted the
   old value when reading instead of rewriting stored data, to allow rollback.
   (W5) [verified: read in source]
-- LinkedIn delays and batches notifications, drops ones already seen on site,
-  duplicated or expired, and caps frequency. (W2) [verified: read in source]
 
 ### Priority and backlog
 
@@ -60,8 +55,6 @@ Raw text via curl (default client name), robots files checked. Images not seen.
   queues or shuffle sharding, move excess or old messages aside, drop by
   time-to-live, backpressure, dead-letter queues, heartbeats on long work, and
   measure the age of messages at first attempt. (W1) [verified: read in source]
-- LinkedIn gives member messaging its own high-priority topics and spreads
-  daily batches over time. (W2) [verified: read in source]
 
 ### Provider limits and retries
 
@@ -114,7 +107,6 @@ Raw text via curl (default client name), robots files checked. Images not seen.
 | Android registration treated as expired after 270 days inactive | W8 | Read December 2026 |
 | APNs payload up to 4 KB (5 KB for VoIP); token valid one hour | W9 | 2018 archive page; re-check against current docs |
 | SNS AWS-managed endpoints: 100,015 attempts over 23 days | W10 | Read December 2026 |
-| LinkedIn: over a billion requests a day; complaints halved; p90 message push latency from about 12 s to 1.5 s | W2 | 2018 |
 | Twilio default queue 10 hours | W15 | Read December 2026 |
 
 Derived example only: 10 million pushes at the FCM default 600,000 a minute
@@ -125,14 +117,11 @@ take at least about 17 minutes.
 - Retry horizons differ widely: FCM advises giving up around 60 minutes; SNS
   retries managed endpoints for days. The right horizon depends on how long the
   message is useful. [derived]
-- LinkedIn centralises decisions (what to send); Grow Therapy centralises
-  sending. The case should say which it designs.
-- Quiet hours and time zones: only LinkedIn's delivery-time choice was found.
+- Quiet hours and time zones: nothing was found that we may cite.
 - SMS law and consent rules were not researched.
 
 ## Further reading picks
 
-- LinkedIn ATC (about 12 minutes): the decision layer.
-- Grow Therapy (about 10 minutes): a small team's engine, concrete.
+- Grow Therapy (about 5 minutes): a small team's engine, concrete.
 - Amazon queue backlogs (25 minutes): priority and recovery.
 - Slack tracing (about 12 minutes): answering "did it arrive?".

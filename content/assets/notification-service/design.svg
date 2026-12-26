@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 436" role="img" aria-labelledby="t d">
+  <title id="t">The notification service design</title>
+  <desc id="d">Single requests and paced campaigns become rows in one database. Separate urgent, normal and bulk workers take rows and call the providers. What providers report goes back to the database.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 14px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .group { fill: none; stroke: #2F5D7C; stroke-width: 2; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .bad { fill: none; stroke: #C01F45; stroke-width: 2; stroke-dasharray: 5 4; }
+    .head { fill: #1B1F23; }
+    .badhead { fill: #C01F45; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; font-size: 13px; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .group { stroke: #7FB0D0; }
+      .line { stroke: #ECE9E3; }
+      .bad { stroke: #F0668A; }
+      .head { fill: #ECE9E3; }
+      .badhead { fill: #F0668A; }
+      .m { fill: #A3A8AD; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="head" d="M0 0L10 5L0 10z"/></marker>
+    <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="badhead" d="M0 0L10 5L0 10z"/></marker>
+  </defs>
+  <!-- two ways in -->
+  <rect class="box" x="6" y="6" width="152" height="54" rx="8"/>
+  <text x="82" y="29" text-anchor="middle">Team's request</text>
+  <text class="m" x="82" y="48" text-anchor="middle">one user</text>
+  <rect class="box" x="188" y="6" width="152" height="54" rx="8"/>
+  <text x="264" y="29" text-anchor="middle">Campaign feeder</text>
+  <text class="m" x="264" y="48" text-anchor="middle">a batch at a time</text>
+  <path class="line" d="M82 60V104" marker-end="url(#a)"/>
+  <path class="line" d="M264 60V104" marker-end="url(#a)"/>
+
+  <!-- one database -->
+  <rect class="group" x="6" y="106" width="334" height="84" rx="8"/>
+  <text class="b" x="173" y="132" text-anchor="middle">One database</text>
+  <text x="173" y="155" text-anchor="middle">a row per message to send</text>
+  <text x="173" y="175" text-anchor="middle">preferences and addresses</text>
+
+  <!-- lanes -->
+  <path class="line" d="M58 190V240" marker-end="url(#a)"/>
+  <path class="line" d="M173 190V240" marker-end="url(#a)"/>
+  <path class="line" d="M288 190V240" marker-end="url(#a)"/>
+  <rect class="box" x="6" y="242" width="104" height="56" rx="8"/>
+  <text class="b" x="58" y="266" text-anchor="middle">Urgent</text>
+  <text x="58" y="286" text-anchor="middle">workers</text>
+  <rect class="box" x="121" y="242" width="104" height="56" rx="8"/>
+  <text class="b" x="173" y="266" text-anchor="middle">Normal</text>
+  <text x="173" y="286" text-anchor="middle">workers</text>
+  <rect class="box" x="236" y="242" width="104" height="56" rx="8"/>
+  <text class="b" x="288" y="266" text-anchor="middle">Bulk</text>
+  <text x="288" y="286" text-anchor="middle">workers</text>
+  <path class="line" d="M58 298V346" marker-end="url(#a)"/>
+  <path class="line" d="M173 298V346" marker-end="url(#a)"/>
+  <path class="line" d="M288 298V346" marker-end="url(#a)"/>
+  <text class="m" x="116" y="326" text-anchor="middle">own rate</text>
+  <text class="m" x="231" y="326" text-anchor="middle">own rate</text>
+
+  <!-- providers -->
+  <rect class="box" x="6" y="348" width="334" height="40" rx="8"/>
+  <text x="173" y="373" text-anchor="middle">Push, email and SMS providers</text>
+
+  <!-- feedback -->
+  <path class="bad" d="M340 368H352V148H342" marker-end="url(#f)"/>
+  <text class="m" x="173" y="412" text-anchor="middle">Dashed: dead device tokens and</text>
+  <text class="m" x="173" y="430" text-anchor="middle">bounces go back to the database</text>
+</svg>
