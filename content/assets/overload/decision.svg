@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 372" role="img">
+<title>What to do with arriving work</title>
+<desc>Queue work nobody waits for. Otherwise accept it only if a place is free for its class, and drop it if it can no longer finish in time.</desc>
+<style>
+text{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;fill:#1B1F23}
+.m{fill:#5B6268;font-size:13px}.b{font-weight:700}
+.q{fill:#F1EDE5;stroke:#1B1F23;stroke-width:1.5}
+.box{fill:none;stroke:#5B6268;stroke-width:1.5}
+.no{fill:none;stroke:#C01F45;stroke-width:1.5;stroke-dasharray:6 4}
+.line{fill:none;stroke:#1B1F23;stroke-width:1.5}.h{fill:#1B1F23}
+.g{stroke:#DAD5CB;stroke-width:1}
+.s1{fill:none;stroke:#1F6FB2;stroke-width:2.5}
+.s2{fill:none;stroke:#C8501E;stroke-width:2.5;stroke-dasharray:6 4}
+@media (prefers-color-scheme: dark){text{fill:#ECE9E3}.m{fill:#A3A8AD}
+.q{fill:#1C2024;stroke:#ECE9E3}.box{stroke:#A3A8AD}.no{stroke:#F0668A}
+.line{stroke:#ECE9E3}.h{fill:#ECE9E3}.g{stroke:#343A40}.s1{stroke:#4C97DB}.s2{stroke:#E8793F}}
+</style>
+<!-- question -->
+<rect x="8" y="8" width="170" height="56" rx="8" class="q"/>
+<text x="93" y="32" text-anchor="middle" class="">Is someone waiting</text>
+<text x="93" y="51" text-anchor="middle" class="">for the answer?</text>
+<path d="M178,36 L212,36" class="line"/>
+<path d="M212,36 l-8,-5 l0,10 z" class="h"/>
+<text x="194" y="29" text-anchor="middle" class="b">no</text>
+<rect x="214" y="8" width="138" height="56" rx="8" class="box"/>
+<text x="283" y="32" text-anchor="middle" class="">Queue it.</text>
+<text x="283" y="51" text-anchor="middle" class="m">Drop when too old</text>
+<path d="M93,64 L93,112" class="line"/>
+<path d="M93,112 l-5,-8 l10,0 z" class="h"/>
+<text x="104" y="93" text-anchor="start" class="b">yes</text>
+<!-- question -->
+<rect x="8" y="112" width="170" height="56" rx="8" class="q"/>
+<text x="93" y="136" text-anchor="middle" class="">Is a place free</text>
+<text x="93" y="155" text-anchor="middle" class="">for its class?</text>
+<path d="M178,140 L212,140" class="line"/>
+<path d="M212,140 l-8,-5 l0,10 z" class="h"/>
+<text x="194" y="133" text-anchor="middle" class="b">no</text>
+<rect x="214" y="112" width="138" height="56" rx="8" class="no"/>
+<text x="283" y="145" text-anchor="middle" class="">Refuse at once</text>
+<path d="M93,168 L93,216" class="line"/>
+<path d="M93,216 l-5,-8 l10,0 z" class="h"/>
+<text x="104" y="197" text-anchor="start" class="b">yes</text>
+<!-- question -->
+<rect x="8" y="216" width="170" height="56" rx="8" class="q"/>
+<text x="93" y="240" text-anchor="middle" class="">Can it still finish</text>
+<text x="93" y="259" text-anchor="middle" class="">in time?</text>
+<path d="M178,244 L212,244" class="line"/>
+<path d="M212,244 l-8,-5 l0,10 z" class="h"/>
+<text x="194" y="237" text-anchor="middle" class="b">no</text>
+<rect x="214" y="216" width="138" height="56" rx="8" class="no"/>
+<text x="283" y="249" text-anchor="middle" class="">Drop it</text>
+<path d="M93,272 L93,320" class="line"/>
+<path d="M93,320 l-5,-8 l10,0 z" class="h"/>
+<text x="104" y="301" text-anchor="start" class="b">yes</text>
+<!-- end -->
+<rect x="8" y="320" width="170" height="42" rx="8" class="box"/>
+<text x="93" y="346" text-anchor="middle" class="">Do the work</text>
+
+</svg>

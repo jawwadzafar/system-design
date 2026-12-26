@@ -33,7 +33,7 @@ positions; three of them ended up early in the path, six later.
 ## The path
 
 <!-- progress:start -->
-51 of 72 pages published.
+52 of 72 pages published.
 
 ### Foundations: how to approach a design
 
@@ -110,7 +110,7 @@ How systems stay up under failure and load, how they are run, and the designs th
 | # | Page | Format |
 |---|---|---|
 | 48 | How should a call fail? Timeouts, retries and backoff `timeouts-and-retries` (published) | decision |
-| 49 | What do you do when you are overloaded? `overload` | decision |
+| 49 | What do you do when you are overloaded? `overload` (published) | decision |
 | 50 | How do you limit what one caller can do? `rate-limiting` | decision |
 | 51 | How many copies, and where? `redundancy` | decision |
 | 52 | What still works when a dependency is down? `degrade-gracefully` | decision |

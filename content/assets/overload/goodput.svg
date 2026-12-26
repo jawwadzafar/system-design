@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" role="img">
+<title>Good answers over time</title>
+<desc>With an unlimited queue good answers fall to zero after about five seconds; with a limit they stay at 1,000 a second.</desc>
+<style>
+text{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;fill:#1B1F23}
+.m{fill:#5B6268;font-size:13px}.b{font-weight:700}
+.q{fill:#F1EDE5;stroke:#1B1F23;stroke-width:1.5}
+.box{fill:none;stroke:#5B6268;stroke-width:1.5}
+.no{fill:none;stroke:#C01F45;stroke-width:1.5;stroke-dasharray:6 4}
+.line{fill:none;stroke:#1B1F23;stroke-width:1.5}.h{fill:#1B1F23}
+.g{stroke:#DAD5CB;stroke-width:1}
+.s1{fill:none;stroke:#1F6FB2;stroke-width:2.5}
+.s2{fill:none;stroke:#C8501E;stroke-width:2.5;stroke-dasharray:6 4}
+@media (prefers-color-scheme: dark){text{fill:#ECE9E3}.m{fill:#A3A8AD}
+.q{fill:#1C2024;stroke:#ECE9E3}.box{stroke:#A3A8AD}.no{stroke:#F0668A}
+.line{stroke:#ECE9E3}.h{fill:#ECE9E3}.g{stroke:#343A40}.s1{stroke:#4C97DB}.s2{stroke:#E8793F}}
+</style>
+<text x="8" y="18" text-anchor="start" class="b">Good answers a second</text>
+<line x1="48" x2="345" y1="230.0" y2="230.0" class="g"/>
+<text x="42" y="235.0" text-anchor="end" class="m">0</text>
+<line x1="48" x2="345" y1="150.0" y2="150.0" class="g"/>
+<text x="42" y="155.0" text-anchor="end" class="m">500</text>
+<line x1="48" x2="345" y1="70.0" y2="70.0" class="g"/>
+<text x="42" y="75.0" text-anchor="end" class="m">1,000</text>
+<text x="48.0" y="250" text-anchor="middle" class="m">0</text>
+<text x="146.0" y="250" text-anchor="middle" class="m">4</text>
+<text x="244.0" y="250" text-anchor="middle" class="m">8</text>
+<text x="342.0" y="250" text-anchor="middle" class="m">12</text>
+<text x="196" y="270" text-anchor="middle" class="m">seconds after overload starts</text>
+<path d="M48.0,86.0 L72.5,70.0 L342.0,70.0" class="s1"/>
+<path d="M48.0,83.0 L72.5,67.0 L146.0,67.0 L170.5,134.16 L195.0,230.0 L342.0,230.0" class="s2"/>
+<text x="343" y="58.0" text-anchor="end" class="">limit of 150 places</text>
+<text x="343" y="220.0" text-anchor="end" class="">unlimited queue</text>
+<text x="8" y="292" text-anchor="start" class="m">Derived by simulation, not measured</text>
+
+</svg>
