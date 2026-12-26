@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 476" role="img">
+<title>Which second-region design</title>
+<desc>Need not survive losing a region: several zones in one region. No confirmed write may be lost: majority over three regions. Hours down acceptable: backups or pilot light. Limit shorter than tens of minutes: not covered, needs a full standby or active/active with automation. Otherwise warm standby, a person decides failover.</desc>
+<style>
+text{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;fill:#1B1F23}
+.b{font-weight:700}
+.q{fill:#F1EDE5;stroke:#1B1F23;stroke-width:1.5}
+.box{fill:none;stroke:#5B6268;stroke-width:1.5}
+.line{fill:none;stroke:#1B1F23;stroke-width:1.5}.h{fill:#1B1F23}
+.no{fill:none;stroke:#C01F45;stroke-width:1.5;stroke-dasharray:6 4}.nh{fill:#C01F45}
+@media (prefers-color-scheme: dark){text{fill:#ECE9E3}.q{fill:#1C2024;stroke:#ECE9E3}.box{stroke:#A3A8AD}.line{stroke:#ECE9E3}.h{fill:#ECE9E3}.no{stroke:#F0668A}.nh{fill:#F0668A}}
+</style>
+<!-- questions, top to bottom, exits to the right -->
+<rect x="8" y="8" width="170" height="62" rx="8" class="q"/>
+<text x="93" y="34.5" text-anchor="middle">Must you survive</text>
+<text x="93" y="53.5" text-anchor="middle">losing a region?</text>
+<path d="M178,39 L212,39" class="line"/><path d="M212,39 l-8,-5 l0,10 z" class="h"/>
+<text x="195" y="32" text-anchor="middle" class="b">no</text>
+<rect x="214" y="8" width="138" height="62" rx="8" class="box"/>
+<text x="283" y="25.0" text-anchor="middle">Stay: several</text>
+<text x="283" y="44.0" text-anchor="middle">zones, one</text>
+<text x="283" y="63.0" text-anchor="middle">region</text>
+<path d="M93,70 L93,104" class="line"/><path d="M93,104 l-5,-8 l10,0 z" class="h"/>
+<text x="104" y="92" text-anchor="start" class="b">yes</text>
+<rect x="8" y="104" width="170" height="62" rx="8" class="q"/>
+<text x="93" y="130.5" text-anchor="middle">Must no confirmed</text>
+<text x="93" y="149.5" text-anchor="middle">write be lost?</text>
+<path d="M178,135 L212,135" class="line"/><path d="M212,135 l-8,-5 l0,10 z" class="h"/>
+<text x="195" y="128" text-anchor="middle" class="b">yes</text>
+<rect x="214" y="104" width="138" height="62" rx="8" class="box"/>
+<text x="283" y="130.5" text-anchor="middle">Majority over</text>
+<text x="283" y="149.5" text-anchor="middle">three regions</text>
+<path d="M93,166 L93,200" class="line"/><path d="M93,200 l-5,-8 l10,0 z" class="h"/>
+<text x="104" y="188" text-anchor="start" class="b">no</text>
+<rect x="8" y="200" width="170" height="62" rx="8" class="q"/>
+<text x="93" y="226.5" text-anchor="middle">Are hours of</text>
+<text x="93" y="245.5" text-anchor="middle">downtime OK?</text>
+<path d="M178,231 L212,231" class="line"/><path d="M212,231 l-8,-5 l0,10 z" class="h"/>
+<text x="195" y="224" text-anchor="middle" class="b">yes</text>
+<rect x="214" y="200" width="138" height="62" rx="8" class="box"/>
+<text x="283" y="226.5" text-anchor="middle">Backups or</text>
+<text x="283" y="245.5" text-anchor="middle">pilot light</text>
+<path d="M93,262 L93,296" class="line"/><path d="M93,296 l-5,-8 l10,0 z" class="h"/>
+<text x="104" y="284" text-anchor="start" class="b">no</text>
+<rect x="8" y="296" width="170" height="62" rx="8" class="q"/>
+<text x="93" y="322.5" text-anchor="middle">Is your limit under</text>
+<text x="93" y="341.5" text-anchor="middle">tens of minutes?</text>
+<path d="M178,327 L212,327" class="line"/><path d="M212,327 l-8,-5 l0,10 z" class="h"/>
+<text x="195" y="320" text-anchor="middle" class="b">yes</text>
+<rect x="214" y="296" width="138" height="62" rx="8" class="box"/>
+<text x="283" y="313.0" text-anchor="middle">Full standby or</text>
+<text x="283" y="332.0" text-anchor="middle">active/active,</text>
+<text x="283" y="351.0" text-anchor="middle">automated</text>
+<path d="M93,358 L93,392" class="line"/><path d="M93,392 l-5,-8 l10,0 z" class="h"/>
+<text x="104" y="380" text-anchor="start" class="b">no</text>
+<rect x="8" y="392" width="344" height="76" rx="8" class="box"/>
+<text x="180" y="416.0" text-anchor="middle">Warm standby,</text>
+<text x="180" y="435.0" text-anchor="middle">a person decides failover</text>
+<text x="180" y="454.0" text-anchor="middle">(tens of minutes or more)</text>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img">
+<title>A far copy runs behind</title>
+<desc>Writes not yet copied from region A are missing in region B if region A is lost.</desc>
+<style>
+text{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;fill:#1B1F23}
+.b{font-weight:700}
+.q{fill:#F1EDE5;stroke:#1B1F23;stroke-width:1.5}
+.box{fill:none;stroke:#5B6268;stroke-width:1.5}
+.line{fill:none;stroke:#1B1F23;stroke-width:1.5}.h{fill:#1B1F23}
+.no{fill:none;stroke:#C01F45;stroke-width:1.5;stroke-dasharray:6 4}.nh{fill:#C01F45}
+@media (prefers-color-scheme: dark){text{fill:#ECE9E3}.q{fill:#1C2024;stroke:#ECE9E3}.box{stroke:#A3A8AD}.line{stroke:#ECE9E3}.h{fill:#ECE9E3}.no{stroke:#F0668A}.nh{fill:#F0668A}}
+</style>
+<!-- users and primary -->
+<rect x="90" y="8" width="180" height="36" rx="8" class="box"/>
+<text x="180.0" y="31.0" text-anchor="middle">Users write</text>
+<path d="M180,44 L180,68" class="line"/><path d="M180,68 l-5,-8 l10,0 z" class="h"/>
+<rect x="60" y="68" width="240" height="58" rx="8" class="q"/>
+<text x="180.0" y="92.5" text-anchor="middle">Region A</text>
+<text x="180.0" y="111.5" text-anchor="middle">primary database</text>
+<!-- late copy, at risk -->
+<path d="M180,126 L180,194" class="no"/><path d="M180,194 l-5,-8 l10,0 z" class="nh"/>
+<text x="192" y="155">copied later:</text>
+<text x="192" y="174">missing in B</text>
+<rect x="60" y="194" width="240" height="58" rx="8" class="q"/>
+<text x="180.0" y="218.5" text-anchor="middle">Region B</text>
+<text x="180.0" y="237.5" text-anchor="middle">a copy, slightly behind</text>
+</svg>
