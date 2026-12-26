@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 454" role="img" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+<title>Four questions, asked for each kind of client</title>
+<desc>Webhooks for a server you can call. Push in addition for a closed app. Then poll if affordable, the delay is several seconds or more and the client sends no steady stream; otherwise WebSocket if the client sends a steady stream, else server-sent events, with long polling as the fallback.</desc>
+<style>
+.t{fill:#1d232a;font-size:14px}.b{fill:#1d232a;font-size:14px;font-weight:700}
+.g{stroke:#1d232a;stroke-width:1.5;fill:none}.a{fill:#1d232a}.o{stroke:#2f6690;stroke-width:2;fill:none}
+@media (prefers-color-scheme: dark){.t,.b{fill:#e8ecef}.g{stroke:#e8ecef}.a{fill:#e8ecef}.o{stroke:#7fb2d9}}
+</style>
+<!-- question 1 -->
+<rect class="g" x="6" y="8" width="184" height="58" rx="12"/><text class="t" x="98" y="33" text-anchor="middle">1. A partner's server</text><text class="t" x="98" y="52" text-anchor="middle">with a public address?</text>
+<path class="g" d="M190 37H222"/><path class="a" d="M230 37l-10-5v10z"/><text class="b" x="207" y="29" text-anchor="middle">yes</text>
+<rect class="o" x="232" y="17" width="122" height="40" rx="6"/><text class="t" x="293" y="42" text-anchor="middle">Send webhooks</text>
+<path class="g" d="M98 66V88"/><path class="a" d="M98 96l-5-10h10z"/><text class="b" x="108" y="85">no</text>
+<!-- question 2 -->
+<rect class="g" x="6" y="96" width="184" height="58" rx="12"/><text class="t" x="98" y="121" text-anchor="middle">2. Must hear while</text><text class="t" x="98" y="140" text-anchor="middle">the app is closed?</text>
+<path class="g" d="M190 125H222"/><path class="a" d="M230 125l-10-5v10z"/><text class="b" x="207" y="117" text-anchor="middle">yes</text>
+<rect class="o" x="232" y="105" width="122" height="40" rx="6"/><text class="t" x="293" y="130" text-anchor="middle">Add push, go on</text>
+<path class="g" d="M98 154V176"/><path class="a" d="M98 184l-5-10h10z"/><text class="b" x="88" y="173" text-anchor="end">no</text>
+<path class="g" d="M293 145V169H108"/><path class="a" d="M100 169l10-5v10z"/>
+<!-- question 3 -->
+<rect class="g" x="6" y="184" width="184" height="76" rx="12"/><text class="t" x="98" y="209" text-anchor="middle">3. Can you afford to</text><text class="t" x="98" y="228" text-anchor="middle">poll? (T a few s or more,</text><text class="t" x="98" y="247" text-anchor="middle">no steady stream)</text>
+<path class="g" d="M190 222H222"/><path class="a" d="M230 222l-10-5v10z"/><text class="b" x="207" y="214" text-anchor="middle">yes</text>
+<rect class="o" x="232" y="202" width="122" height="40" rx="6"/><text class="t" x="293" y="227" text-anchor="middle">Poll</text>
+<path class="g" d="M98 260V282"/><path class="a" d="M98 290l-5-10h10z"/><text class="b" x="108" y="279">no</text>
+<!-- question 4 --><g transform="translate(0 18)">
+<rect class="g" x="6" y="272" width="184" height="58" rx="12"/><text class="t" x="98" y="297" text-anchor="middle">4. Does the client send</text><text class="t" x="98" y="316" text-anchor="middle">a steady stream?</text>
+<path class="g" d="M190 301H222"/><path class="a" d="M230 301l-10-5v10z"/><text class="b" x="207" y="293" text-anchor="middle">yes</text>
+<rect class="o" x="232" y="281" width="122" height="40" rx="6"/><text class="t" x="293" y="306" text-anchor="middle">WebSocket</text>
+<path class="g" d="M98 330V352"/><path class="a" d="M98 360l-5-10h10z"/><text class="b" x="108" y="349">no</text>
+<!-- last outcome -->
+<rect class="o" x="6" y="360" width="184" height="40" rx="6"/><text class="t" x="98" y="385" text-anchor="middle">Server-sent events</text>
+<text class="t" x="6" y="424">Stream blocked? Use long polling.</text>
+</g>
+</svg>

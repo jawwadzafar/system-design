@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 366" role="img" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+<title>Three ways to hear about a change</title>
+<desc>Polling: the client keeps asking. Held open: the client connects once and the server sends news later. Call back: the server, directly or through a push service, contacts the receiver.</desc>
+<style>
+.t{fill:#1d232a;font-size:14px}.h{fill:#1d232a;font-size:15px;font-weight:700}
+.l{stroke:#2f6690;stroke-width:2;fill:none}.a{fill:#2f6690}.g{stroke:#1d232a;stroke-width:1;fill:none}
+@media (prefers-color-scheme: dark){.t,.h{fill:#e8ecef}.g{stroke:#e8ecef}.l{stroke:#7fb2d9}.a{fill:#7fb2d9}}
+</style>
+<!-- poll -->
+<text class="h" x="12" y="20">Poll: the client keeps asking</text>
+<text class="t" x="12" y="50">Client</text><text class="t" x="348" y="50" text-anchor="end">Server</text>
+<path class="l" d="M70 46H288"/><path class="a" d="M296 46l-10-5v10z"/>
+<text class="t" x="180" y="40" text-anchor="middle">new? (no)</text>
+<path class="l" d="M70 76H288"/><path class="a" d="M296 76l-10-5v10z"/>
+<text class="t" x="180" y="70" text-anchor="middle">new? (no)</text>
+<path class="g" d="M12 92H348"/>
+<!-- held open -->
+<text class="h" x="12" y="118">Held open: one connection</text>
+<text class="t" x="12" y="146">Client</text><text class="t" x="348" y="146" text-anchor="end">Server</text>
+<path class="l" d="M70 142H288"/><path class="a" d="M296 142l-10-5v10z"/>
+<text class="t" x="180" y="136" text-anchor="middle">connect, then wait</text>
+<path class="l" d="M290 180H72"/><path class="a" d="M64 180l10-5v10z"/>
+<text class="t" x="180" y="173" text-anchor="middle">news, when it happens</text>
+<path class="g" d="M12 204H348"/>
+<!-- call back -->
+<text class="h" x="12" y="230">Call back: the server starts</text>
+<text class="t" x="12" y="262">Receiver</text><text class="t" x="348" y="262" text-anchor="end">Server</text>
+<path class="l" d="M290 258H86"/><path class="a" d="M78 258l10-5v10z"/>
+<text class="t" x="188" y="251" text-anchor="middle">webhook</text>
+<text class="t" x="12" y="316">Device</text><text class="t" x="348" y="316" text-anchor="end">Server</text>
+<rect class="g" x="128" y="294" width="104" height="36" rx="8"/>
+<text class="t" x="180" y="317" text-anchor="middle">push service</text>
+<path class="l" d="M298 312H242"/><path class="a" d="M234 312l10-5v10z"/>
+<path class="l" d="M126 312H72"/><path class="a" d="M64 312l10-5v10z"/>
+<text class="t" x="12" y="354">Phone apps and closed web pages</text>
+</svg>
