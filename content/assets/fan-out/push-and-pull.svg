@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 430" role="img">
+  <title>Push and pull</title>
+  <desc>Push multiplies the work when a post is written. Pull multiplies it when the feed is read.</desc>
+  <style>
+    .b{fill:none;stroke:#1B1F23;stroke-width:1.5}
+    .l{stroke:#1F6FB2;stroke-width:2;fill:none}
+    .a{fill:#1F6FB2}
+    text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle;fill:#1B1F23}
+    .h{font-size:15px;font-weight:600} .s{font-size:13px}
+    @media (prefers-color-scheme: dark){.b{stroke:#ECE9E3} text{fill:#ECE9E3} .l{stroke:#5AA5E6} .a{fill:#5AA5E6}}
+  </style>
+  <!-- push -->
+  <text class="h" x="180" y="22">Push: work at write time</text>
+  <rect class="b" x="110" y="34" width="140" height="36" rx="8"/>
+  <text class="s" x="180" y="57">one new post</text>
+  <rect class="b" x="14" y="112" width="104" height="52" rx="8"/>
+  <text class="s" x="66" y="134">a follower's</text>
+  <text class="s" x="66" y="153">stored list</text>
+  <rect class="b" x="128" y="112" width="104" height="52" rx="8"/>
+  <text class="s" x="180" y="134">a follower's</text>
+  <text class="s" x="180" y="153">stored list</text>
+  <rect class="b" x="242" y="112" width="104" height="52" rx="8"/>
+  <text class="s" x="294" y="134">a follower's</text>
+  <text class="s" x="294" y="153">stored list</text>
+  <path class="l" d="M180 70 V91 M66 91 H294"/>
+  <path class="l" d="M66 91 V104"/>
+  <path class="a" d="M61 103 L66 112 L71 103 Z"/>
+  <path class="l" d="M180 91 V104"/>
+  <path class="a" d="M175 103 L180 112 L185 103 Z"/>
+  <path class="l" d="M294 91 V104"/>
+  <path class="a" d="M289 103 L294 112 L299 103 Z"/>
+  <text class="s" x="180" y="188">a read takes one list</text>
+  <!-- pull -->
+  <text class="h" x="180" y="232">Pull: work at read time</text>
+  <rect class="b" x="14" y="246" width="104" height="52" rx="8"/>
+  <text class="s" x="66" y="268">an author's</text>
+  <text class="s" x="66" y="287">own posts</text>
+  <path class="l" d="M66 298 V320"/>
+  <rect class="b" x="128" y="246" width="104" height="52" rx="8"/>
+  <text class="s" x="180" y="268">an author's</text>
+  <text class="s" x="180" y="287">own posts</text>
+  <path class="l" d="M180 298 V320"/>
+  <rect class="b" x="242" y="246" width="104" height="52" rx="8"/>
+  <text class="s" x="294" y="268">an author's</text>
+  <text class="s" x="294" y="287">own posts</text>
+  <path class="l" d="M294 298 V320"/>
+  <path class="l" d="M66 320 H294"/>
+  <path class="l" d="M180 320 V340"/>
+  <path class="a" d="M175 339 L180 348 L185 339 Z"/>
+  <rect class="b" x="70" y="348" width="220" height="52" rx="8"/>
+  <text class="s" x="180" y="370">one read</text>
+  <text class="s" x="180" y="389">asks each and merges</text>
+  <text class="s" x="180" y="421">a post is stored once</text>
+</svg>
