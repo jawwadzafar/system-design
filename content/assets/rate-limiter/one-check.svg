@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 470" role="img" aria-labelledby="t d">
+  <title id="t">What the limit service does with one check</title>
+  <desc id="d">A remembered refusal that covers this cost refuses from memory. Otherwise one script decides. If the store gives no answer, or an error, the rules decide: any deny rule answers 503; if all allow, count locally.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .new { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 2.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .b { font-weight: 700; }
+    .note { font-size: 13px; fill: #5B6268; }
+    .s1 { fill: #1F6FB2; }
+    .s2 { fill: #C8501E; }
+    .s3 { fill: #0E9384; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .new { fill: #1C2024; stroke: #5AA5E6; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .s1 { fill: #4C97DB; }
+      .s2 { fill: #E8793F; }
+      .s3 { fill: #2FAA95; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+  <rect class="new" x="8" y="8" width="208" height="62" rx="8"/>
+  <text class="b" x="112" y="33" text-anchor="middle">Refusal remembered?</text>
+  <text class="note" x="112" y="53" text-anchor="middle">that covers this cost</text>
+  <path class="line" d="M216 39H266" marker-end="url(#a)"/>
+  <text class="b" x="242" y="31" text-anchor="middle">yes</text>
+  <rect class="box" x="268" y="8" width="84" height="62" rx="8"/>
+  <text class="b" x="310" y="33" text-anchor="middle">Refuse</text>
+  <text class="note" x="310" y="53" text-anchor="middle">429</text>
+  <path class="line" d="M112 70V118" marker-end="url(#a)"/>
+  <text class="b" x="122" y="99" text-anchor="start">no</text>
+  <rect class="box" x="8" y="120" width="208" height="62" rx="8"/>
+  <text class="b" x="112" y="145" text-anchor="middle">Run the script</text>
+  <text class="note" x="112" y="165" text-anchor="middle">all buckets or none</text>
+  <path class="line" d="M216 151H266" marker-end="url(#a)"/>
+  <text class="b" x="242" y="143" text-anchor="middle">short</text>
+  <path class="line" d="M112 182V230" marker-end="url(#a)"/>
+  <rect class="box" x="268" y="120" width="84" height="62" rx="8"/>
+  <text class="b" x="310" y="145" text-anchor="middle">Refuse</text>
+  <text class="note" x="310" y="165" text-anchor="middle">429</text>
+  <text class="note" x="122" y="211" text-anchor="start">tokens left</text>
+  <rect class="box" x="8" y="232" width="208" height="62" rx="8"/>
+  <text class="b" x="112" y="257" text-anchor="middle">Allow</text>
+  <text class="note" x="112" y="277" text-anchor="middle">tokens were taken</text>
+  <path class="line" style="stroke-dasharray:6 4" d="M8 151H4V339H112V362" marker-end="url(#a)"/>
+  <text class="b" x="14" y="328" text-anchor="start">no answer, or an error</text>
+  <rect class="box" x="8" y="364" width="160" height="62" rx="8"/>
+  <text class="b" x="88" y="389" text-anchor="middle">all allow</text>
+  <text class="note" x="88" y="409" text-anchor="middle">count locally</text>
+  <rect class="box" x="192" y="364" width="160" height="62" rx="8"/>
+  <text class="b" x="272" y="389" text-anchor="middle">any deny</text>
+  <text class="note" x="272" y="409" text-anchor="middle">answer 503</text>
+  <path class="line" style="stroke-dasharray:6 4" d="M112 339H272V362" marker-end="url(#a)"/>
+</svg>
