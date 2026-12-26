@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 398" role="img">
+<title>An inverted index</title>
+<desc>A search reads the list for each word instead of reading every note.</desc>
+<style>
+ text{font-family:ui-sans-serif,system-ui,sans-serif;fill:#1B1F23;font-size:14px}
+ .b{fill:none;stroke:#1B1F23;stroke-width:1.5}
+ .s{fill:none;stroke:#1F6FB2;stroke-width:2}
+ .h{fill:none;stroke:#B5411A;stroke-width:2.5}
+ .a{fill:#1F6FB2}
+ .m{fill:#5B6268;font-size:13px}
+ .y{font-weight:700}
+ @media (prefers-color-scheme: dark){
+  text{fill:#ECE9E3}.b{stroke:#ECE9E3}.s{stroke:#5AA5E6}.h{stroke:#F0834F}.a{fill:#5AA5E6}.m{fill:#A3A8AD}
+ }
+</style>
+<!-- notes --><text class="m" x="180" y="18" text-anchor="middle">The notes</text><rect class="b" x="50" y="28" width="260" height="32" rx="8"/><text x="180.0" y="49.0" text-anchor="middle">1: Parcels delayed at depot</text><rect class="b" x="50" y="68" width="260" height="32" rx="8"/><text x="180.0" y="89.0" text-anchor="middle">2: Parcel collected</text><rect class="b" x="50" y="108" width="260" height="32" rx="8"/><text x="180.0" y="129.0" text-anchor="middle">3: Van delayed</text><path class="s" d="M180 146L180.0 164.0"/><path class="a" d="M180 172L175.5 164.0L184.5 164.0Z"/><!-- word lists --><text class="m" x="180" y="192" text-anchor="middle">One list per word</text><rect class="b" x="50" y="202" width="120" height="32" rx="8"/><text x="110.0" y="223.0" text-anchor="middle">delay</text><rect class="b" x="190" y="202" width="120" height="32" rx="8"/><text x="250.0" y="223.0" text-anchor="middle">notes 1, 3</text><path class="s" d="M170 218L182.0 218.0"/><path class="a" d="M190 218L182.0 222.5L182.0 213.5Z"/><rect class="b" x="50" y="242" width="120" height="32" rx="8"/><text x="110.0" y="263.0" text-anchor="middle">parcel</text><rect class="b" x="190" y="242" width="120" height="32" rx="8"/><text x="250.0" y="263.0" text-anchor="middle">notes 1, 2</text><path class="s" d="M170 258L182.0 258.0"/><path class="a" d="M190 258L182.0 262.5L182.0 253.5Z"/><rect class="b" x="50" y="282" width="120" height="32" rx="8"/><text x="110.0" y="303.0" text-anchor="middle">depot</text><rect class="b" x="190" y="282" width="120" height="32" rx="8"/><text x="250.0" y="303.0" text-anchor="middle">note 1</text><path class="s" d="M170 298L182.0 298.0"/><path class="a" d="M190 298L182.0 302.5L182.0 293.5Z"/><!-- query --><text class="m" x="180" y="346" text-anchor="middle">Search "delayed parcel":</text><rect class="h" x="70" y="356" width="220" height="34" rx="8"/><text x="180.0" y="378.0" text-anchor="middle">in both lists: note 1</text>
+</svg>

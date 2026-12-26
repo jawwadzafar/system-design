@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 524" role="img">
+<title>Where search should live</title>
+<desc>Keep search in the database unless ranking, load or a missing feature still falls short after cheaper fixes.</desc>
+<style>
+ text{font-family:ui-sans-serif,system-ui,sans-serif;fill:#1B1F23;font-size:14px}
+ .b{fill:none;stroke:#1B1F23;stroke-width:1.5}
+ .s{fill:none;stroke:#1F6FB2;stroke-width:2}
+ .h{fill:none;stroke:#B5411A;stroke-width:2.5}
+ .a{fill:#1F6FB2}
+ .m{fill:#5B6268;font-size:13px}
+ .y{font-weight:700}
+ @media (prefers-color-scheme: dark){
+  text{fill:#ECE9E3}.b{stroke:#ECE9E3}.s{stroke:#5AA5E6}.h{stroke:#F0834F}.a{fill:#5AA5E6}.m{fill:#A3A8AD}
+ }
+</style>
+<!-- questions --><rect class="b" x="20" y="8" width="230" height="56" rx="8"/><text x="135" y="32" text-anchor="middle">Test searches rank</text><text x="135" y="50" text-anchor="middle">well enough?</text><path class="s" d="M135 64V104"/><path class="a" d="M135 112L130.5 104L139.5 104Z"/><text class="y" x="148" y="94">yes</text><rect class="b" x="20" y="112" width="230" height="56" rx="8"/><text x="135" y="136" text-anchor="middle">Database carries</text><text x="135" y="154" text-anchor="middle">the search load?</text><path class="s" d="M135 168V208"/><path class="a" d="M135 216L130.5 208L139.5 208Z"/><text class="y" x="148" y="198">yes</text><rect class="b" x="20" y="216" width="230" height="56" rx="8"/><text x="135" y="240" text-anchor="middle">Database has the</text><text x="135" y="258" text-anchor="middle">features you need?</text><path class="s" d="M135 272V312"/><path class="a" d="M135 320L130.5 312L139.5 312Z"/><text class="y" x="148" y="302">yes</text><rect class="s" x="20" y="320" width="230" height="56" rx="8"/><text x="135" y="344" text-anchor="middle">Keep search in</text><text x="135" y="362" text-anchor="middle">the database</text><!-- no exits --><path class="s" d="M250 36H320V432"/><path class="a" d="M320 440L315.5 432L324.5 432Z"/><path class="s" d="M250 140H320"/><path class="s" d="M250 244H320"/><text class="y" x="284" y="28" text-anchor="middle">no</text><text class="y" x="284" y="132" text-anchor="middle">no</text><text class="y" x="284" y="236" text-anchor="middle">no</text><text class="m" x="135" y="400" text-anchor="middle">A "no" counts only after the cheap fixes</text><rect class="h" x="40" y="440" width="310" height="74" rx="8"/><text x="195" y="464" text-anchor="middle">Add a search engine as a copy:</text><text x="195" y="482" text-anchor="middle">fed from a log, permissions</text><text x="195" y="500" text-anchor="middle">checked, able to rebuild</text>
+</svg>

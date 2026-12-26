@@ -77,6 +77,7 @@ pages ([workflow.md](workflow.md)). Add each page here when it is published.
 | 60 multi-tenancy | written, staff-reviewed, published |
 | 61 event-driven | written, staff-reviewed, published |
 | 62 fan-out | written, staff-reviewed, published |
+| 63 add-search | written, staff-reviewed, published |
 
 ## Progress
 
@@ -84,7 +85,7 @@ Each finished page is its own commit. Pages written before the path existed
 sit at their new step numbers; the gaps before them are the next work.
 
 <!-- progress:start -->
-65 of 72 pages published.
+66 of 72 pages published.
 
 | # | Page | State |
 |---|---|---|
@@ -150,12 +151,14 @@ sit at their new step numbers; the gaps before them are the next work.
 | 60 | multi-tenancy | **published** |
 | 61 | event-driven | **published** |
 | 62 | fan-out | **published** |
-| 63 | add-search | written, in review (round 1) |
-| 64 | counting | written, awaiting review |
+| 63 | add-search | **published** |
+| 64 | counting | written, in review (round 1) |
 | 65 | url-shortener | **published** |
+| 66 | rate-limiter | researched, not written |
+| 67 | notification-service | researched, not written |
 | 68 | news-feed | **published** |
 | 70 | payment-ledger | **published** |
-| | Case studies and drills: 66 rate-limiter, 67 notification-service, 69 chat-service, 71 file-sharing, 72 metrics-pipeline | planned |
+| | Case studies and drills: 69 chat-service, 71 file-sharing, 72 metrics-pipeline | planned |
 <!-- progress:end -->
 
 This table is written by `python3 scripts/progress.py` from the files in the
