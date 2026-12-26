@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 296" role="img">
+  <title>Stored logs with and without retention (illustrative)</title>
+  <desc>At 100 GB a day, keeping everything reaches 72,000 GB after 24 months; keeping 90 days levels off at 9,000 GB.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .q { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .stop { fill: none; stroke: #5B6268; stroke-width: 1.5; }
+    .go { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .care { fill: none; stroke: #9A5B00; stroke-width: 2.5; stroke-dasharray: 6 4; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .yn { font-size: 13.5px; font-weight: 700; fill: #1B1F23; }
+    .b { font-weight: 700; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .q { fill: #1C2024; stroke: #ECE9E3; }
+      .stop { stroke: #A3A8AD; }
+      .go { stroke: #5AA5E6; }
+      .care { stroke: #E0A030; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+      .yn { fill: #ECE9E3; }
+    }
+    .m { fill: #5B6268; font-size: 13px; }
+    .g { stroke: #5B6268; stroke-width: 1; stroke-opacity: 0.3; }
+    @media (prefers-color-scheme: dark) { .m { fill: #A3A8AD; } .g { stroke: #A3A8AD; } }
+  </style>
+  <text class="m" x="8" y="18">GB held (illustrative)</text>
+  <!-- grid -->
+  <path class="g" d="M56 250.0 H316"/>
+  <text class="m" x="48" y="254.0" text-anchor="end">0</text>
+  <path class="g" d="M56 183.3 H316"/>
+  <text class="m" x="48" y="187.3" text-anchor="end">24k</text>
+  <path class="g" d="M56 116.7 H316"/>
+  <text class="m" x="48" y="120.7" text-anchor="end">48k</text>
+  <path class="g" d="M56 50.0 H316"/>
+  <text class="m" x="48" y="54.0" text-anchor="end">72k</text>
+  <text class="m" x="56.0" y="270" text-anchor="middle">0</text>
+  <text class="m" x="121.0" y="270" text-anchor="middle">6</text>
+  <text class="m" x="186.0" y="270" text-anchor="middle">12</text>
+  <text class="m" x="251.0" y="270" text-anchor="middle">18</text>
+  <text class="m" x="316.0" y="270" text-anchor="middle">24</text>
+  <text class="m" x="186" y="290" text-anchor="middle">months</text>
+  <!-- keep everything -->
+  <path class="go" d="M56.0 250.0 L316.0 50.0"/>
+  <!-- 90-day retention -->
+  <path class="care" d="M56.0 250.0 L88.5 225.0 H316.0"/>
+  <text class="b" x="248" y="39" text-anchor="end">Keep everything: 72,000</text>
+  <text class="b" x="316" y="216.0" text-anchor="end">Keep 90 days: 9,000</text>
+</svg>

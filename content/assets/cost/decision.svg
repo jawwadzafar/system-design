@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 468" role="img">
+  <title>The order for cutting cost</title>
+  <desc>Trace the bill, pick a cut (unused first, then large items that repay the work), ask what the spend protected, let the risk owner decide if it did, cut and measure, then commit to the steady use that remains.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .q { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .stop { fill: none; stroke: #5B6268; stroke-width: 1.5; }
+    .go { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    .care { fill: none; stroke: #9A5B00; stroke-width: 2.5; stroke-dasharray: 6 4; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .yn { font-size: 13.5px; font-weight: 700; fill: #1B1F23; }
+    .b { font-weight: 700; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .q { fill: #1C2024; stroke: #ECE9E3; }
+      .stop { stroke: #A3A8AD; }
+      .go { stroke: #5AA5E6; }
+      .care { stroke: #E0A030; }
+      .line { stroke: #ECE9E3; }
+      .head { fill: #ECE9E3; }
+      .yn { fill: #ECE9E3; }
+    }
+    .m { fill: #5B6268; font-size: 13px; }
+    .g { stroke: #5B6268; stroke-width: 1; stroke-opacity: 0.3; }
+    @media (prefers-color-scheme: dark) { .m { fill: #A3A8AD; } .g { stroke: #A3A8AD; } }
+  </style>
+  <rect class="q" x="8" y="8" width="214" height="54" rx="10"/>
+  <text x="115" y="31" text-anchor="middle" class="b">1. Trace the bill</text>
+  <text x="115" y="50" text-anchor="middle">find the unit cost</text>
+  <path class="go" d="M115 62 V79"/>
+  <path class="head" d="M110 78 L115 86 L120 78 Z"/>
+  <rect class="q" x="8" y="86" width="214" height="92" rx="10"/>
+  <text x="115" y="109" text-anchor="middle" class="b">2. Pick a cut</text>
+  <text x="115" y="128" text-anchor="middle">unused first, then</text>
+  <text x="115" y="147" text-anchor="middle">large items that</text>
+  <text x="115" y="166" text-anchor="middle">repay the work</text>
+  <path class="go" d="M115 178 V195"/>
+  <path class="head" d="M110 194 L115 202 L120 194 Z"/>
+  <rect class="q" x="8" y="202" width="214" height="54" rx="10"/>
+  <text x="115" y="225" text-anchor="middle" class="b">3. What did it</text>
+  <text x="115" y="244" text-anchor="middle">protect?</text>
+  <path class="go" d="M115 256 V351"/>
+  <path class="head" d="M110 350 L115 358 L120 350 Z"/>
+  <text class="yn" x="124" y="284">nothing</text>
+  <path class="line" d="M222 229 H290 V267"/>
+  <path class="head" d="M285 266 L290 274 L295 266 Z"/>
+  <rect class="care" x="230" y="274" width="122" height="54" rx="10"/>
+  <text x="291" y="297" text-anchor="middle" class="b">Risk owner</text>
+  <text x="291" y="316" text-anchor="middle">decides</text>
+  <path class="line" d="M291 328 V343 H123"/>
+  <path class="head" d="M123 338 L115 343 L123 348 Z"/>
+  <text class="m" x="291" y="361" text-anchor="middle">cut only if</text>
+  <text class="m" x="291" y="378" text-anchor="middle">they agree</text>
+  <rect class="q" x="8" y="358" width="214" height="36" rx="10"/>
+  <text x="115" y="381" text-anchor="middle" class="b">4. Cut and measure</text>
+  <path class="go" d="M115 394 V407"/>
+  <path class="head" d="M110 406 L115 414 L120 406 Z"/>
+  <rect class="q" x="8" y="414" width="214" height="48" rx="10"/>
+  <text x="115" y="437" text-anchor="middle" class="b">5. Then commit</text>
+  <text x="115" y="454" text-anchor="middle">to steady use only</text>
+</svg>
