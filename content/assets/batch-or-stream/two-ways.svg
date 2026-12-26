@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 214" role="img" aria-labelledby="t d">
+  <title id="t">Batch waits and then runs; a stream job updates as each record arrives</title>
+  <desc id="d">In batch processing scans pile up and a run at set times produces new totals. In stream processing a job that never stops updates the totals as each scan arrives.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .note { font-size: 13px; fill: #5B6268; }
+    .b { font-weight: 700; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .go { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 2.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .fail { fill: none; stroke: #B3261E; stroke-width: 2.5; stroke-dasharray: 5 4; }
+    .run { fill: #1F6FB2; }
+    .head, .dot { fill: #1B1F23; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .go { fill: #1C2024; stroke: #5AA5E6; }
+      .line { stroke: #ECE9E3; }
+      .fail { stroke: #F2867E; }
+      .run { fill: #5AA5E6; }
+      .head, .dot { fill: #ECE9E3; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+  <!-- batch -->
+  <text class="b" x="6" y="20">Batch: wait, then run</text>
+  <rect class="box" x="6" y="32" width="108" height="62" rx="8"/>
+  <text x="18" y="55">Scans pile</text>
+  <text x="18" y="74">up</text>
+  <path class="line" d="M114 63H126" marker-end="url(#a)"/>
+  <rect class="go" x="128" y="32" width="108" height="62" rx="8"/>
+  <text x="140" y="55">A run at</text>
+  <text x="140" y="74">set times</text>
+  <path class="line" d="M236 63H248" marker-end="url(#a)"/>
+  <rect class="box" x="250" y="32" width="104" height="62" rx="8"/>
+  <text x="262" y="55">New</text>
+  <text x="262" y="74">totals</text>
+  <!-- stream -->
+  <text class="b" x="6" y="132">Stream: update as each arrives</text>
+  <rect class="box" x="6" y="144" width="108" height="62" rx="8"/>
+  <text x="18" y="167">Each scan</text>
+  <path class="line" d="M114 175H126" marker-end="url(#a)"/>
+  <rect class="go" x="128" y="144" width="108" height="62" rx="8"/>
+  <text x="140" y="167">A job that</text>
+  <text x="140" y="186">never stops</text>
+  <path class="line" d="M236 175H248" marker-end="url(#a)"/>
+  <rect class="box" x="250" y="144" width="104" height="62" rx="8"/>
+  <text x="262" y="167">Totals</text>
+  <text x="262" y="186">keep moving</text>
+</svg>

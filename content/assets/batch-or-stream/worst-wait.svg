@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 182" role="img" aria-labelledby="t d">
+  <title id="t">The longest a scan waits: 70 minutes, or 80 with one rerun</title>
+  <desc id="d">With a run every 60 minutes that takes 10, a scan arriving just after a run has read its input is visible after about 70 minutes, and after 80 if that next run fails and is run again.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .note { font-size: 13px; fill: #5B6268; }
+    .b { font-weight: 700; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .go { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 2.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .fail { fill: none; stroke: #B3261E; stroke-width: 2.5; stroke-dasharray: 5 4; }
+    .run { fill: #1F6FB2; }
+    .head, .dot { fill: #1B1F23; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .go { fill: #1C2024; stroke: #5AA5E6; }
+      .line { stroke: #ECE9E3; }
+      .fail { stroke: #F2867E; }
+      .run { fill: #5AA5E6; }
+      .head, .dot { fill: #ECE9E3; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+  <text class="b" x="6" y="20">A run every 60 minutes, 10 minutes long</text>
+  <path class="line" d="M20 100H344"/>
+  <path class="line" d="M20 95V105"/>
+  <path class="line" d="M60 95V105"/>
+  <path class="line" d="M260 95V105"/>
+  <path class="line" d="M300 95V105"/>
+  <path class="line" d="M340 95V105"/>
+  <text class="note" x="20" y="122" text-anchor="middle">0</text>
+  <text class="note" x="260" y="122" text-anchor="middle">60</text>
+  <text class="note" x="300" y="122" text-anchor="middle">70</text>
+  <text class="note" x="354" y="122" text-anchor="end">80 min</text>
+  <rect class="run" x="20" y="82" width="40" height="12"/>
+  <rect class="fail" x="260" y="82" width="40" height="12"/>
+  <rect class="run" x="300" y="82" width="40" height="12"/>
+  <circle class="dot" cx="24" cy="100" r="5"/>
+  <path class="line" d="M24 56V76" marker-end="url(#a)"/>
+  <text x="6" y="46">A scan arrives just too late</text>
+  <text x="354" y="66" text-anchor="end">fails, runs again</text>
+  <text x="6" y="148">On time if nothing fails: T + R = 70.</text>
+  <text class="b" x="6" y="170">After one rerun: T + 2R = 80.</text>
+</svg>

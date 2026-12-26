@@ -62,6 +62,7 @@ pages ([workflow.md](workflow.md)). Add each page here when it is published.
 | 44 monolith-or-services | written, staff-reviewed, published |
 | 45 service-boundaries | written, staff-reviewed, published |
 | 46 where-state-lives | written, staff-reviewed, published |
+| 47 batch-or-stream | written, staff-reviewed, published |
 
 ## Progress
 
@@ -69,7 +70,7 @@ Each finished page is its own commit. Pages written before the path existed
 sit at their new step numbers; the gaps before them are the next work.
 
 <!-- progress:start -->
-50 of 72 pages published.
+51 of 72 pages published.
 
 | # | Page | State |
 |---|---|---|
@@ -119,9 +120,9 @@ sit at their new step numbers; the gaps before them are the next work.
 | 44 | monolith-or-services | **published** |
 | 45 | service-boundaries | **published** |
 | 46 | where-state-lives | **published** |
-| 47 | batch-or-stream | written, awaiting review |
+| 47 | batch-or-stream | **published** |
 | 48 | timeouts-and-retries | **published** |
-| 49 | overload | researched, not written |
+| 49 | overload | written, in review (round 1) |
 | 50 | rate-limiting | researched, not written |
 | 51 | redundancy | researched, not written |
 | | Strategies: surviving, running and growing: 52 degrade-gracefully, 53 hot-keys, 54 multi-region, 55 backup-and-recovery, 56 what-to-measure, 57 safe-deploys, 58 capacity-headroom, 59 cost, 60 multi-tenancy, 61 event-driven, 62 fan-out, 63 add-search, 64 counting | planned |

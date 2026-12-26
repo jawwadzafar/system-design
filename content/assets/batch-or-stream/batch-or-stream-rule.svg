@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 657" role="img" aria-labelledby="t d">
+  <title id="t">Which processing: a job, a scheduled batch, or a stream</title>
+  <desc id="d">If each record needs its own action it is a job. Otherwise, if the accepted wait F is at least four times the run time R, use a scheduled batch every T between 2R and F minus 2R. If not, make the run handle only what changed or give it more machines, and measure again. Still not: run a job that never stops, in micro-batches, or record at a time only if micro-batches are too slow.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .note { font-size: 13px; fill: #5B6268; }
+    .b { font-weight: 700; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .go { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 2.5; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .fail { fill: none; stroke: #B3261E; stroke-width: 2.5; stroke-dasharray: 5 4; }
+    .run { fill: #1F6FB2; }
+    .head, .dot { fill: #1B1F23; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .go { fill: #1C2024; stroke: #5AA5E6; }
+      .line { stroke: #ECE9E3; }
+      .fail { stroke: #F2867E; }
+      .run { fill: #5AA5E6; }
+      .head, .dot { fill: #ECE9E3; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+  <rect class="box" x="6" y="6" width="348" height="48" rx="8"/>
+  <text x="18" y="29"><tspan class="b">1.</tspan> Does each record need its own action?</text>
+  <path class="line" d="M330 54V92" marker-end="url(#a)"/>
+  <text class="b" x="299" y="78">yes</text>
+  <rect class="box" x="220" y="96" width="134" height="44" rx="8"/>
+  <text class="b" x="232" y="119">It is a job.</text>
+  <path class="line" d="M101 54V168" marker-end="url(#a)"/>
+  <text class="b" x="109" y="106">no</text>
+  <rect class="box" x="6" y="172" width="348" height="90" rx="8"/>
+  <text x="18" y="195"><tspan class="b">2.</tspan> Is the longest wait you accept, F,</text>
+  <text x="18" y="214">at least four times the run time, R?</text>
+  <text x="18" y="233">(R: scheduled start to readable result)</text>
+  <path class="line" d="M101 262V302" marker-end="url(#a)"/>
+  <text class="b" x="109" y="286">yes</text>
+  <rect class="go" x="6" y="306" width="200" height="86" rx="8"/>
+  <text class="b" x="18" y="329">Scheduled batch.</text>
+  <text x="18" y="348">Start it every T:</text>
+  <text x="18" y="367">2R up to F − 2R.</text>
+  <path class="line" d="M300 262V410" marker-end="url(#a)"/>
+  <text class="b" x="308" y="286">no</text>
+  <rect class="box" x="74" y="414" width="280" height="105" rx="8"/>
+  <text x="86" y="437"><tspan class="b">3.</tspan> Make the run handle only</text>
+  <text x="86" y="456">what changed, or add machines.</text>
+  <text x="86" y="475">Measure R again.</text>
+  <text x="86" y="494">Passes now? Batch.</text>
+  <path class="line" d="M214 519V559" marker-end="url(#a)"/>
+  <text class="b" x="222" y="543">still no</text>
+  <rect class="go" x="74" y="563" width="280" height="86" rx="8"/>
+  <text class="b" x="86" y="586">A job that never stops,</text>
+  <text x="86" y="605">in micro-batches. Record at a</text>
+  <text x="86" y="624">time only if that is too slow.</text>
+</svg>

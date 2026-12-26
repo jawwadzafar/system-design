@@ -157,3 +157,20 @@ T + R. Hourly with a 10-minute run gives up to about 70 minutes; daily with a
 3. Beam guide, watermarks section (W7): short; the late-data model.
 4. Marz, 2011 (W10): the case for recomputation, from Lambda's author.
 5. Dataflow paper (W6): senior. Only its abstract was read here.
+
+## 6. Revision log, 2026-12-26
+
+- Spark streaming overview, https://spark.apache.org/docs/latest/streaming/index.html:
+  read by the round 1 fact checker (quoted in its report): the default is a
+  micro-batch engine, latency "as low as 100 milliseconds".
+- PostgreSQL 16.15 (local container `postgres:16`), the page's SQL block
+  extracted to a file and run with `psql -f`. Tables indexed on
+  `scans(received_at)` and `scans(depot, day)`. Results:
+  - first run with `since=-infinity`: exit 0, correct totals.
+  - repeated scan plus a scan for an older day: repeat not counted, older day added.
+  - rerun: same rows.
+  - two overlapping runs (first slowed with `pg_sleep`): the second failed with
+    "could not serialize access due to concurrent delete", exit 3.
+  - `-infinity` rebuild with an ordinary run committing during it: ordinary run
+    exit 0, rebuild failed with the same error, exit 3.
+  - same without `ON_ERROR_STOP`: two errors, then exit 0.
