@@ -85,6 +85,7 @@ details {
 }
 summary { cursor: pointer; padding: 0.75rem; min-height: 44px; font-weight: 600; }
 details > :not(summary) { margin-left: 0.75rem; margin-right: 0.75rem; }
+details > table { width: calc(100% - 1.5rem); }
 
 /* Mermaid, rendered to SVG at build time, recoloured from the tokens */
 .prose svg[id^="mermaid"] { display: block; margin: 1.25rem auto; }
