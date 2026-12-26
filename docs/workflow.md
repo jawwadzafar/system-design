@@ -4,6 +4,10 @@ How a page goes from a line in the topic map to published. Each stage has one
 role, one output file and one gate. Roles are separate agents so that nobody
 reviews their own work.
 
+Book 0 pages do not use this pipeline: they need only the content check, a fact
+check and a `start-reader` review ([writing-standard.md](writing-standard.md),
+"Book 0"), and only parts the owner has opened ([books.md](books.md)).
+
 ## Roles
 
 | Role | Agent | Skill | Sees | Writes |

@@ -5,6 +5,20 @@ ordered path ([decisions.md](decisions.md), "Change of direction"). The last
 pages were written under the owner's instruction of 2026-12-26: finish through
 step 72 without stopping for review, with the same gates.
 
+## Book 0, 2026-12-26
+
+The owner split the site into books ([books.md](books.md)). Book 0 "Start
+here" part A (pages 1 to 6) is written, fact-checked and read by a beginner
+reviewer; reports are in `reviews/<slug>/`. **Waiting on the owner:** read
+part A on a phone and say whether the style stays. Do not write parts B to E
+until then. Book 2 is a name only.
+
+Check when reading: Book 0 counts reading time at 150 words a minute, so its
+pages (about 600 to 800 words) show 4 or 5 minutes. No "Try it on your app"
+step has been run against a real app. After the last
+reviews, a few short safety wordings went in (pages 2, 3, 5 and 6, taken from
+those reports) that no reviewer has read again.
+
 ## What is next
 
 No step is left to write. In order of value:

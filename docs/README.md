@@ -12,6 +12,7 @@ Start with [brief.md](brief.md), then [status.md](status.md).
 | [branding.md](branding.md) | Name, voice, colour, type, logo |
 | [topic-map.md](topic-map.md) | The decisions to cover, and the roadmap |
 | [writing-standard.md](writing-standard.md) | How a page is written |
+| [books.md](books.md) | The three books and the Book 0 outline |
 | [visual-standard.md](visual-standard.md) | How diagrams and charts are made |
 | [sources.md](sources.md) | How sources are used and how access is recorded |
 | [workflow.md](workflow.md) | How a page moves through research, writing and review |

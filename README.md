@@ -12,7 +12,15 @@ phone, and states what it rests on and how much of each source was read.
 
 **Read it: https://jawwadzafar.github.io/system-design/**
 
-Status: public, being written in path order.
+Three books:
+
+- **[Start here](https://jawwadzafar.github.io/system-design/start/)**: you built
+  an app, often with AI, it works, and you cannot explain it yet. Short pages,
+  everyday words, one story. Skippable. Part A is written ([docs/books.md](docs/books.md)).
+- **The path**: the 72 steps described above.
+- **Hard problems**: later.
+
+Status: public. The path is complete; Book 0 has its first part.
 
 - The path, in order: [docs/topic-map.md](docs/topic-map.md)
 - Where things stand: [docs/status.md](docs/status.md)

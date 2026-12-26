@@ -287,3 +287,36 @@ A page is done when:
 3. the comprehension review passes;
 4. the leak scan is clean;
 5. `python3 scripts/check-content.py` reports no error for it.
+
+## Book 0
+
+Book 0, "Start here", follows these rules **instead of** everything above,
+except "Sources and honesty", "Numbers" and the leak rules. The outline is
+`content/books.json`; see [books.md](books.md).
+
+**The reader** built an app, often with AI. It works and they cannot explain
+it. They know no technical terms.
+
+- One story throughout: a small bakery's order app that the reader built with AI.
+- One idea per page. 525 to 1,000 words above "Sources", about 4 to 5 minutes
+  at 150 words a minute (beginners read slower, and there is a task to do).
+  `minutes` is words / 150, rounded.
+- Everyday words. No new term without a plain explanation where it first
+  appears. Short sentences. Second person.
+- No report voice, no "X reports that", no company outage stories.
+- Open, before the first heading, with something that goes wrong or a question
+  the shop owner would really ask. Answer it on the page.
+- One picture per page, `content/assets/start/picture-<page number>.svg`. It is
+  the same picture growing page by page, drawn by `scripts/start-pictures.py`;
+  edit the script, not the SVG. What is new is drawn in blue and named in the
+  line under it.
+- Headings are free, but every page ends with "Try it on your app", "Go deeper"
+  and "Sources", in that order. "Go deeper" links one step as
+  "Book 1, step N: title".
+- Sources appear only at the bottom, with the same three-column ledger; at
+  least two read in full or in part.
+- No `learned` outcomes, no "Check yourself", no hidden blocks. The "Can I skip
+  this book?" questions live in `content/books.json`.
+
+**Done** means: `python3 scripts/check-content.py` is clean, a fact check
+passes, and a read by `.claude/agents/start-reader.md` passes. No staff review.

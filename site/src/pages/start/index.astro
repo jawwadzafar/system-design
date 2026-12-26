@@ -1,0 +1,60 @@
+---
+import Base from '../../layouts/Base.astro';
+import { books, startPath } from '../../lib/start';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const steps = await startPath();
+const first = steps.find((s) => s.page);
+const book = books.book0;
+const letters = 'ABCDE';
+---
+<Base title="Start here" description={book.intro} current="start">
+  <section class="hero">
+    <p class="eyebrow">Book 0 · you can skip it</p>
+    <h1>Start here</h1>
+    <p>{book.intro}</p>
+  </section>
+
+  <section class="skipcheck" aria-labelledby="skip-h">
+    <h2 id="skip-h">Can I skip this book?</h2>
+    <p>Answer out loud, then tap to compare. If all six were easy, go to <a href={base}>Book 1</a>.</p>
+    {book.skip_check.map((item, i) => {
+      const step = steps.find((s) => s.slug === item.page);
+      return (
+        <details>
+          <summary>{i + 1}. {item.q}</summary>
+          <p>{item.a}</p>
+          {step?.page && <p><a href={`${base}start/${step.slug}/`}>Read page {step.n}</a></p>}
+        </details>
+      );
+    })}
+    {first && <a class="start" href={`${base}start/${first.slug}/`}><small>Not all of them?</small><span>Start at page {first.n}: {first.title}</span></a>}
+  </section>
+
+  {book.parts.map((part, i) => (
+    <section class="area" id={part.id}>
+      <h2><span class="stage-n">Part {letters[i]}</span>{part.title}</h2>
+      <ol class="list">
+        {steps.filter((s) => s.part === part.id).map((s) => (
+          <li>
+            {s.page ? (
+              <a href={`${base}start/${s.slug}/`} data-slug={s.slug}>
+                <span class="n">{s.n}</span><span class="t">{s.title}</span><span class="m">{s.page.data.minutes} min</span>
+              </a>
+            ) : (
+              <span class="planned"><span class="n">{s.n}</span><span class="t">{s.title}</span><span class="m">not written yet</span></span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))}
+  <script is:inline>
+    try {
+      var read = JSON.parse(localStorage.getItem('lb-read') || '[]');
+      document.querySelectorAll('.list a[data-slug]').forEach(function (a) {
+        if (read.indexOf('start/' + a.dataset.slug) >= 0) a.classList.add('read');
+      });
+    } catch (e) {}
+  </script>
+</Base>

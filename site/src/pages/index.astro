@@ -6,13 +6,20 @@ const base = import.meta.env.BASE_URL;
 const steps = await path();
 const written = steps.filter((s) => s.page);
 const first = written[0];
+const startHref = `${base.replace(/\/?$/, '/')}start/`;
 ---
 <Base
   title="Loadbearing"
   description="System design as one ordered path: how to approach a design, the building blocks, the decisions, the strategies, then full case studies."
   current="home"
 >
-  <section class="hero">
+  <nav class="books" aria-label="The books">
+    <a href={startHref}><small>Book 0 · new here?</small>Start here: you built it, now explain it</a>
+    <a href="#book-1" aria-current="true"><small>Book 1 · below</small>System design, the path</a>
+    <span><small>Book 2 · later</small>Hard problems</span>
+  </nav>
+
+  <section class="hero" id="book-1">
     <h1>The decisions that hold a system up</h1>
     <p>
       System design as one path, read in order: how to approach a design, the
@@ -22,7 +29,7 @@ const first = written[0];
     </p>
     {first && (
       <a class="start" id="start" href={url(base, first.folder, first.slug)} data-first={first.slug}>
-        <small id="start-label">Start here · step {first.n}</small>
+        <small id="start-label">Book 1 · step {first.n}</small>
         <span id="start-title">{first.title}</span>
       </a>
     )}

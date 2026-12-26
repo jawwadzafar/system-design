@@ -1,0 +1,51 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { startPath, type StartStep } from '../../lib/start';
+
+export async function getStaticPaths() {
+  const steps = await startPath();
+  return steps
+    .filter((s) => s.page)
+    .map((step) => ({ params: { slug: step.slug! }, props: { step, steps } }));
+}
+const { step, steps } = Astro.props as { step: StartStep; steps: StartStep[] };
+const { Content } = await render(step.page!);
+const d = step.page!.data;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const i = steps.findIndex((s) => s.n === step.n);
+const prev = i > 0 && steps[i - 1].page ? steps[i - 1] : null;
+const next = steps[i + 1] ?? null;
+---
+<Base title={d.title} description={d.summary} current="start">
+  <p class="eyebrow">
+    <a href={`${base}start/`}>Book 0: Start here</a> · page {step.n} of {steps.length} · {d.minutes} min
+    {d.status !== 'published' && <span> · in review, not published</span>}
+  </p>
+  <div class="page">
+    <article class="prose start-page" data-pagefind-body data-slug={d.slug}>
+      <Content />
+    </article>
+    <nav class="pager" aria-label="Book 0" data-pagefind-ignore>
+      {next?.page && <a class="next" href={`${base}start/${next.slug}/`}><small>Next · page {next.n}</small>{next.title}</a>}
+      {next && !next.page && <p class="gap">Page {next.n}, “{next.title}”, is not written yet.</p>}
+      {prev && <a href={`${base}start/${prev.slug}/`}><small>Previous · page {prev.n}</small>{prev.title}</a>}
+      <a href={`${base}start/`}><small>Book 0</small>All pages</a>
+    </nav>
+  </div>
+  <script is:inline define:vars={{ slug: d.slug }}>
+    try {
+      var end = document.querySelector('.pager');
+      if (end && 'IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries, obs) {
+          if (entries[0].isIntersecting) {
+            var read = JSON.parse(localStorage.getItem('lb-read') || '[]');
+            if (read.indexOf('start/' + slug) < 0) read.push('start/' + slug);
+            localStorage.setItem('lb-read', JSON.stringify(read));
+            obs.disconnect();
+          }
+        }).observe(end);
+      }
+    } catch (e) {}
+  </script>
+</Base>

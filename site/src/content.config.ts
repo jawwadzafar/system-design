@@ -23,4 +23,20 @@ export const collections = {
       last_reviewed: z.coerce.date(),
     }),
   }),
+  // Book 0. Its outline, written and not, is content/books.json.
+  start: defineCollection({
+    loader: glob({ pattern: '*.md', base: '../content/start' }),
+    schema: z.object({
+      title: z.string().max(70),
+      slug: z.string().regex(/^[a-z0-9-]+$/),
+      type: z.literal('start'),
+      stage: z.string(),
+      summary: z.string().max(260),
+      minutes: z.number().int().positive(),
+      status: z.enum(['draft', 'in-review', 'published']),
+      fact_check: gate,
+      comprehension: gate,
+      last_reviewed: z.coerce.date(),
+    }),
+  }),
 };

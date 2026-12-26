@@ -12,6 +12,15 @@ Keep `docs/status.md` current: what is done, what is next, what is blocked.
   https://jawwadzafar.github.io/system-design/. Treat every commit as published:
   never skip the hooks. Do not change repository settings or visibility.
 
+## Books
+
+The site has Book 0 "Start here", Book 1 (the 72-step path) and Book 2 "Hard
+problems" (later, nothing written). See `docs/books.md`.
+
+**"Resume" must not write any further Book 0 page until the owner says so.**
+Only part A (pages 1 to 6) exists; parts B to E stay unwritten and closed
+(`content/books.json`). Do not rewrite Book 1 pages, and keep their URLs.
+
 ## When the owner says "resume"
 
 Carry on writing without asking questions.

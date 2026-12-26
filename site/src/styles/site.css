@@ -185,3 +185,20 @@ details > table { width: calc(100% - 1.5rem); }
   .s-sources td:nth-child(2)::before { content: "Access: "; font-weight: 600; }
   .s-sources td:nth-child(3)::before { content: "Used for: "; font-weight: 600; }
 }
+
+/* The books, on the home page; and Book 0 */
+.books { display: grid; gap: 0.5rem; margin-bottom: 1.5rem; }
+.books a, .books span { display: block; padding: 0.6rem 1rem; border: 1px solid var(--lb-rule); border-radius: var(--lb-radius); text-decoration: none; color: var(--lb-ink); min-height: 44px; }
+.books a:first-child { border: 2px solid var(--lb-oxide); font-weight: 600; }
+.books span { color: var(--lb-muted); border-style: dashed; }
+.books small { display: block; font-weight: 400; color: var(--lb-muted); }
+.skipcheck summary { font-weight: 500; }
+.s-try-it-on-your-app { background: var(--lb-panel); border-left: 4px solid var(--lb-ok); border-radius: 0 var(--lb-radius) var(--lb-radius) 0; padding: 0.9rem 1rem 0.2rem; margin-top: 2rem; }
+.s-try-it-on-your-app h2 { margin-top: 0; }
+.start-page img { width: 100%; max-width: 360px; }
+/* Four links beside the brand: tighten so a 360px header does not scroll. */
+@media (max-width: 420px) {
+  .top { padding-left: 0.75rem; padding-right: 0.5rem; }
+  .top nav { gap: 0; }
+  .top nav a { padding: 0 0.4rem; font-size: 0.9rem; }
+}

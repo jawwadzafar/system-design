@@ -1,0 +1,185 @@
+{
+  "book0": {
+    "title": "Start here",
+    "intro": "For when you have built something, often with AI, it works, and you cannot explain it yet. One story all the way through: a small bakery's order app.",
+    "skip_check": [
+      {
+        "q": "Should the price of an order be checked on the customer's screen, or on a computer you control?",
+        "a": "On a computer you control, by your app's rules. A customer can change what happens on their own screen.",
+        "page": "what-an-app-is"
+      },
+      {
+        "q": "You send a friend a link that starts with localhost. Why can they not open it?",
+        "a": "localhost means the device the link is opened on. Their phone looks inside itself.",
+        "page": "how-your-phone-finds-it"
+      },
+      {
+        "q": "Your app sends a request and the reply has code 500. Is the fault in what the phone asked, or on the computer that answered?",
+        "a": "On the computer that answered: something broke there.",
+        "page": "ask-and-reply"
+      },
+      {
+        "q": "What is a server, in one sentence?",
+        "a": "A program that waits for requests and answers them. The computer running it is also called a server.",
+        "page": "what-a-server-is"
+      },
+      {
+        "q": "Why can orders disappear when an app restarts?",
+        "a": "They were only in memory, or in a file on a rented computer that throws files away.",
+        "page": "where-data-is-saved"
+      },
+      {
+        "q": "You changed the code on your laptop. Why do customers still see the old version?",
+        "a": "The live copy changes only when you deploy again.",
+        "page": "putting-it-live"
+      }
+    ],
+    "parts": [
+      {
+        "id": "one-computer",
+        "title": "One computer",
+        "open": true,
+        "pages": [
+          {
+            "n": 1,
+            "slug": "what-an-app-is",
+            "title": "What is an app, really?"
+          },
+          {
+            "n": 2,
+            "slug": "how-your-phone-finds-it",
+            "title": "How does a phone find your app?"
+          },
+          {
+            "n": 3,
+            "slug": "ask-and-reply",
+            "title": "How do the phone and your app talk?"
+          },
+          {
+            "n": 4,
+            "slug": "what-a-server-is",
+            "title": "What is a server?"
+          },
+          {
+            "n": 5,
+            "slug": "where-data-is-saved",
+            "title": "Where do the orders get saved?"
+          },
+          {
+            "n": 6,
+            "slug": "putting-it-live",
+            "title": "How do you put it live?"
+          }
+        ]
+      },
+      {
+        "id": "people-like-it",
+        "title": "People like it",
+        "open": false,
+        "pages": [
+          {
+            "n": 7,
+            "title": "The database moves out"
+          },
+          {
+            "n": 8,
+            "title": "Bigger machine or more machines"
+          },
+          {
+            "n": 9,
+            "title": "Load balancer"
+          },
+          {
+            "n": 10,
+            "title": "Why any machine must be able to serve you"
+          },
+          {
+            "n": 11,
+            "title": "Database copies"
+          },
+          {
+            "n": 12,
+            "title": "Cache"
+          },
+          {
+            "n": 13,
+            "title": "Photos, videos and CDN"
+          }
+        ]
+      },
+      {
+        "id": "it-gets-big",
+        "title": "It gets big",
+        "open": false,
+        "pages": [
+          {
+            "n": 14,
+            "title": "Queues"
+          },
+          {
+            "n": 15,
+            "title": "Splitting the database"
+          },
+          {
+            "n": 16,
+            "title": "Users on the other side of the world"
+          },
+          {
+            "n": 17,
+            "title": "How you know it is broken"
+          }
+        ]
+      },
+      {
+        "id": "is-it-safe",
+        "title": "Is your app safe?",
+        "open": false,
+        "pages": [
+          {
+            "n": 18,
+            "title": "Secret keys"
+          },
+          {
+            "n": 19,
+            "title": "Who can see whose data"
+          },
+          {
+            "n": 20,
+            "title": "Backups"
+          }
+        ]
+      },
+      {
+        "id": "talk-like-an-engineer",
+        "title": "Talk like an engineer",
+        "open": false,
+        "pages": [
+          {
+            "n": 21,
+            "title": "Speed and uptime words"
+          },
+          {
+            "n": 22,
+            "title": "Rough maths"
+          },
+          {
+            "n": 23,
+            "title": "Interview: link shortener"
+          },
+          {
+            "n": 24,
+            "title": "Interview: chat app"
+          }
+        ]
+      }
+    ]
+  },
+  "book1": {
+    "title": "System design, the path",
+    "intro": "For an engineer who has built and run real systems and wants to learn system design properly."
+  },
+  "book2": {
+    "title": "Hard problems",
+    "intro": "Planned for later. Nothing is written yet."
+  }
+}

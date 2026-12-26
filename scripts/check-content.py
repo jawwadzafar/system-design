@@ -42,7 +42,15 @@ CASE_SECTIONS = [
     "Read or watch next", "Sources"]
 SECTIONS = {"decision": DECISION_SECTIONS, "foundation": FOUNDATION_SECTIONS,
             "building-block": BLOCK_SECTIONS, "case-study": CASE_SECTIONS}
-FOLDERS = "decisions|foundations|blocks|cases"
+FOLDERS = "decisions|foundations|blocks|cases|start"
+BOOKS = json.loads((CONTENT / "books.json").read_text())
+# Book 0 (docs/writing-standard.md, "Book 0").
+START_FIELDS = ["title", "slug", "type", "stage", "summary", "minutes", "status",
+                "fact_check", "comprehension", "last_reviewed"]
+START_WORDS = (525, 1000)
+START_WPM = 150
+START_END = ["Try it on your app", "Go deeper", "Sources"]
+REPORT_VOICE = [r"reports? that", r"according to", r"states that"]
 # section: (minimum, maximum) words. None means no limit on that side.
 BUDGET = {
     "The short answer": (None, 100),
@@ -124,6 +132,127 @@ def check_svg(path, errors):
         errors.append(f"{path.name}: viewBox wider than 400; draw for a phone")
     if "<title" not in svg:
         errors.append(f"{path.name}: no <title>")
+
+
+def check_targets(path, body, data, errors):
+    """Images exist and are sound; page links point at written pages."""
+    for alt, target in re.findall(r"!\[([^\]]*)\]\(([^)]+)\)", body):
+        if not alt.strip():
+            errors.append(f"image without alt text: {target}")
+        file = (path.parent / target).resolve()
+        if not file.is_file():
+            errors.append(f"image not found: {target}")
+        elif file.suffix == ".svg":
+            check_svg(file, errors)
+        else:
+            errors.append(f"image is not SVG: {target}")
+    for target in re.findall(r"(?<!!)\[[^\]]*\]\(([^)\s]+)\)", body):
+        if re.match(r"https?://", target) or target.startswith("#"):
+            continue
+        m = re.match(rf"^(?:\./|\.\./({FOLDERS})/)?([a-z0-9-]+)\.md(#.*)?$", target)
+        if not m:
+            errors.append(f"link is neither a web address nor a page: {target}")
+            continue
+        folder = m.group(1) or path.parent.name
+        other = CONTENT / folder / f"{m.group(2)}.md"
+        if not other.is_file():
+            errors.append(f"link to a page that is not written: {target}")
+        elif data["status"] == "published":
+            other_data, _ = front_matter(other.read_text())
+            if other_data.get("status") != "published":
+                errors.append(f"published page links to an unpublished one: {target}")
+
+
+def check_ledger(secs, errors, minimum):
+    ledger = dict(secs).get("Sources", "")
+    rows = [r for r in ledger.splitlines() if r.startswith("|")][2:]
+    if not rows:
+        errors.append("no source ledger table")
+    strong = 0
+    for row in rows:
+        cells = [c.strip() for c in row.strip().strip("|").split("|")]
+        access = cells[1] if len(cells) > 1 else ""
+        if not any(access.startswith(label) for label in ACCESS):
+            errors.append(f"ledger: unknown access level '{access[:30]}'")
+        if access.startswith(("full text read", "partial read", "transcript read")):
+            strong += 1
+    if rows and strong < minimum:
+        errors.append("ledger: too few sources read in full or in part")
+
+
+def start_pages():
+    """slug -> (page number, part) for every Book 0 page with a slug."""
+    return {p["slug"]: (p["n"], part) for part in BOOKS["book0"]["parts"]
+            for p in part["pages"] if "slug" in p}
+
+
+def check_start(path, verbose=False):
+    """A Book 0 page: one story, one idea, plain words, short."""
+    errors, notes = [], []
+    data, body = front_matter(path.read_text())
+    if data is None:
+        return ["no front matter"], notes
+    errors += [f"front matter: missing {f}" for f in START_FIELDS if f not in data]
+    if errors:
+        return errors, notes
+    known = start_pages()
+    if data["slug"] != path.stem or path.stem not in known:
+        return ["slug must match the file and be listed in content/books.json"], notes
+    number, part = known[path.stem]
+    if not part["open"]:
+        errors.append(f"part '{part['id']}' is closed: the owner has not asked for it")
+    title = next(p["title"] for p in part["pages"] if p["n"] == number)
+    if data["title"] != title:
+        errors.append("title differs from content/books.json")
+    if (data["type"], data["stage"]) != ("start", part["id"]):
+        errors.append(f"type and stage should be start and {part['id']}")
+    if data["status"] not in STATUS:
+        errors.append(f"unknown status {data['status']}")
+    for gate in ("fact_check", "comprehension"):
+        if data[gate] not in GATE:
+            errors.append(f"unknown {gate} value {data[gate]}")
+    if data["status"] == "published":
+        if data["fact_check"] != "pass" or data["comprehension"] != "pass":
+            errors.append("published without both reviews passing")
+        for name in ("fact-check", "comprehension"):
+            if not list((ROOT / "reviews" / path.stem).glob(f"{name}-*.md")):
+                errors.append(f"published with no {name} report in reviews/")
+    if not body.lstrip().startswith(f"# {data['title']}"):
+        errors.append("the first heading is not the title")
+    secs = sections(body)
+    names = [name for name, _ in secs]
+    if names[-3:] != START_END or len(names) < 4:
+        errors.append(f"a Book 0 page ends with {START_END}")
+    if re.search(rf"^# .*\n\s*##", body.lstrip()):
+        errors.append("open with a problem or a question before the first section")
+    above = body.split("\n## Sources")[0]
+    words = count_words(above)
+    if verbose:
+        print(f"  {words:5d}  words above Sources")
+    if not START_WORDS[0] <= words <= START_WORDS[1]:
+        errors.append(f"{words} words; a Book 0 page is {START_WORDS[0]} to {START_WORDS[1]}")
+    minutes = round(words / START_WPM)
+    if str(minutes) != data["minutes"]:
+        errors.append(f"minutes should be {minutes} ({words} words / {START_WPM})")
+    if minutes not in (4, 5, 6):
+        errors.append("a Book 0 page reads in about 4 to 5 minutes")
+    for word in AVOID + REPORT_VOICE:
+        if re.search(rf"\b{word}\b", above, re.I):
+            errors.append(f'wording to avoid: "{word}"')
+    if re.search(r"https?://", re.sub(r"\]\([^)]*\)", "]", above)) or re.search(r"\]\(https?:", above):
+        errors.append("outside links belong in Sources only")
+    pictures = re.findall(r"!\[[^\]]*\]\(([^)]+)\)", body)
+    if pictures != [f"../assets/start/picture-{number}.svg"]:
+        errors.append(f"exactly one picture: assets/start/picture-{number}.svg")
+    deeper = re.search(r"\[Book 1, step (\d+): [^\]]*\]\(\.\./\w+/([a-z0-9-]+)\.md\)",
+                       dict(secs).get("Go deeper", ""))
+    if not deeper:
+        errors.append('Go deeper needs a link "Book 1, step N: title"')
+    elif known_slugs().get(deeper.group(2), (0, 0, 0, 0))[3] != int(deeper.group(1)):
+        errors.append(f"{deeper.group(2)} is not step {deeper.group(1)}")
+    check_targets(path, body, data, errors)
+    check_ledger(secs, errors, 2)
+    return errors, notes
 
 
 def check_page(path, verbose=False):
@@ -220,46 +349,9 @@ def check_page(path, verbose=False):
     if "—" in body:
         notes.append("em dash; the house style uses commas, colons or full stops")
 
-    for alt, target in re.findall(r"!\[([^\]]*)\]\(([^)]+)\)", body):
-        if not alt.strip():
-            errors.append(f"image without alt text: {target}")
-        file = (path.parent / target).resolve()
-        if not file.is_file():
-            errors.append(f"image not found: {target}")
-        elif file.suffix == ".svg":
-            check_svg(file, errors)
-        else:
-            errors.append(f"image is not SVG: {target}")
-    for target in re.findall(r"(?<!!)\[[^\]]*\]\(([^)\s]+)\)", body):
-        if re.match(r"https?://", target) or target.startswith("#"):
-            continue
-        m = re.match(rf"^(?:\./|\.\./({FOLDERS})/)?([a-z0-9-]+)\.md(#.*)?$", target)
-        if not m:
-            errors.append(f"link is neither a web address nor a page: {target}")
-            continue
-        folder = m.group(1) or path.parent.name
-        other = CONTENT / folder / f"{m.group(2)}.md"
-        if not other.is_file():
-            errors.append(f"link to a page that is not written: {target}")
-        elif data["status"] == "published":
-            other_data, _ = front_matter(other.read_text())
-            if other_data.get("status") != "published":
-                errors.append(f"published page links to an unpublished one: {target}")
+    check_targets(path, body, data, errors)
 
-    ledger = dict(secs).get("Sources", "")
-    rows = [r for r in ledger.splitlines() if r.startswith("|")][2:]
-    if not rows:
-        errors.append("no source ledger table")
-    strong = 0
-    for row in rows:
-        cells = [c.strip() for c in row.strip().strip("|").split("|")]
-        access = cells[1] if len(cells) > 1 else ""
-        if not any(access.startswith(label) for label in ACCESS):
-            errors.append(f"ledger: unknown access level '{access[:30]}'")
-        if access.startswith(("full text read", "partial read", "transcript read")):
-            strong += 1
-    if rows and strong < 3:
-        errors.append("ledger: fewer than three sources read in full or in part")
+    check_ledger(secs, errors, 3)
     check = dict(secs).get("Check yourself", "")
     if len(re.findall(r"<details>", check)) != 3:
         errors.append("Check yourself needs exactly three <details> questions")
@@ -283,7 +375,8 @@ def main():
     for path in pages:
         if only:
             print(f"{path.relative_to(ROOT)}")
-        errors, notes = check_page(path, verbose=bool(only))
+        check = check_start if path.parent.name == "start" else check_page
+        errors, notes = check(path, verbose=bool(only))
         for note in notes:
             print(f"note   {path.stem}: {note}")
         for error in errors:
