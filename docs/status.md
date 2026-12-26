@@ -27,7 +27,7 @@ Each finished page is its own commit. Pages written before the path existed
 sit at their new step numbers; the gaps before them are the next work.
 
 <!-- progress:start -->
-39 of 72 pages published.
+40 of 72 pages published.
 
 | # | Page | State |
 |---|---|---|
@@ -70,11 +70,15 @@ sit at their new step numbers; the gaps before them are the next work.
 | 37 | consensus | **published** |
 | 38 | sync-or-async | **published** |
 | 39 | queue-or-log | written, awaiting review |
+| 40 | delivery-guarantees | researched, not written |
 | 44 | monolith-or-services | researched, not written |
-| | Trade-offs and decisions: 40 delivery-guarantees, 41 api-style, 42 push-or-poll, 43 api-gateway, 45 service-boundaries, 46 where-state-lives, 47 batch-or-stream | planned |
+| | Trade-offs and decisions: 41 api-style, 42 push-or-poll, 43 api-gateway, 45 service-boundaries, 46 where-state-lives, 47 batch-or-stream | planned |
 | 48 | timeouts-and-retries | **published** |
 | | Strategies: surviving, running and growing: 49 overload, 50 rate-limiting, 51 redundancy, 52 degrade-gracefully, 53 hot-keys, 54 multi-region, 55 backup-and-recovery, 56 what-to-measure, 57 safe-deploys, 58 capacity-headroom, 59 cost, 60 multi-tenancy, 61 event-driven, 62 fan-out, 63 add-search, 64 counting | planned |
-| | Case studies and drills: 65 url-shortener, 66 rate-limiter, 67 notification-service, 68 news-feed, 69 chat-service, 70 payment-ledger, 71 file-sharing, 72 metrics-pipeline | planned |
+| 65 | url-shortener | written, in review (round 2) |
+| 68 | news-feed | written, in review (round 3) |
+| 70 | payment-ledger | **published** |
+| | Case studies and drills: 66 rate-limiter, 67 notification-service, 69 chat-service, 71 file-sharing, 72 metrics-pipeline | planned |
 <!-- progress:end -->
 
 This table is written by `python3 scripts/progress.py` from the files in the

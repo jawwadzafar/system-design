@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 476" role="img" aria-labelledby="t d">
+  <title id="t">A withdrawal and the news about it</title>
+  <desc id="d">Paid posts the money, failed returns it, anything else leaves it in transit, and a paid payout that later fails is returned by a new entry.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 14px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .group { fill: none; stroke: #2F5D7C; stroke-width: 2; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .bad { fill: none; stroke: #C01F45; stroke-width: 2; stroke-dasharray: 5 4; }
+    .head { fill: #1B1F23; }
+    .badhead { fill: #C01F45; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; font-size: 13px; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .group { stroke: #7FB0D0; }
+      .line { stroke: #ECE9E3; }
+      .bad { stroke: #F0668A; }
+      .head { fill: #ECE9E3; }
+      .badhead { fill: #F0668A; }
+      .m { fill: #A3A8AD; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="head" d="M0 0L10 5L0 10z"/></marker>
+    <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="badhead" d="M0 0L10 5L0 10z"/></marker>
+  </defs>
+  <!-- record first -->
+  <rect class="box" x="60" y="6" width="240" height="56" rx="8"/>
+  <text class="b" x="180" y="29" text-anchor="middle">1. Commit: 100.00 to</text>
+  <text class="b" x="180" y="49" text-anchor="middle">in-transit, not paid</text>
+  <path class="line" d="M180 62V88" marker-end="url(#a)"/>
+  <rect class="box" x="60" y="90" width="240" height="40" rx="8"/>
+  <text class="b" x="180" y="115" text-anchor="middle">2. Call the provider</text>
+  <!-- three kinds of news -->
+  <path class="line" d="M100 130V150H60V180" marker-end="url(#a)"/>
+  <path class="line" d="M180 130V180" marker-end="url(#a)"/>
+  <path class="bad" d="M260 130V150H300V180" marker-end="url(#f)"/>
+  <text class="b" x="60" y="198" text-anchor="middle">Says paid</text>
+  <text class="b" x="180" y="198" text-anchor="middle">Says failed</text>
+  <text class="b" x="300" y="198" text-anchor="middle">No final answer</text>
+  <rect class="box" x="8" y="210" width="104" height="56" rx="8"/>
+  <text x="60" y="233" text-anchor="middle">Post it</text>
+  <text x="60" y="253" text-anchor="middle">as paid</text>
+  <rect class="box" x="128" y="210" width="104" height="56" rx="8"/>
+  <text x="180" y="233" text-anchor="middle">Return to</text>
+  <text x="180" y="253" text-anchor="middle">wallet</text>
+  <rect class="box" x="248" y="210" width="104" height="56" rx="8"/>
+  <text x="300" y="233" text-anchor="middle">Stays in</text>
+  <text x="300" y="253" text-anchor="middle">transit</text>
+  <path class="bad" d="M300 266V298" marker-end="url(#f)"/>
+  <rect class="box" x="128" y="300" width="224" height="96" rx="8"/>
+  <text class="b" x="240" y="323" text-anchor="middle">Ask until final:</text>
+  <text x="240" y="343" text-anchor="middle">same key, webhook,</text>
+  <text x="240" y="363" text-anchor="middle">lookup or report</text>
+  <text x="240" y="383" text-anchor="middle">then post or return</text>
+  <!-- paid can still fail -->
+  <path class="bad" d="M60 266V410" marker-end="url(#f)"/>
+  <rect class="box" x="8" y="412" width="300" height="56" rx="8"/>
+  <text class="b" x="158" y="435" text-anchor="middle">Days later, &quot;failed&quot; after all:</text>
+  <text x="158" y="455" text-anchor="middle">new entry back to the wallet</text>
+</svg>

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 358" role="img" aria-labelledby="t d">
+  <title id="t">A payment across two shards</title>
+  <desc id="d">Each shard adds to zero on its own, and the two link accounts cancel.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 14px; fill: #1B1F23; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .group { fill: none; stroke: #2F5D7C; stroke-width: 2; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .bad { fill: none; stroke: #C01F45; stroke-width: 2; stroke-dasharray: 5 4; }
+    .head { fill: #1B1F23; }
+    .badhead { fill: #C01F45; }
+    .b { font-weight: 700; }
+    .m { fill: #5B6268; font-size: 13px; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .group { stroke: #7FB0D0; }
+      .line { stroke: #ECE9E3; }
+      .bad { stroke: #F0668A; }
+      .head { fill: #ECE9E3; }
+      .badhead { fill: #F0668A; }
+      .m { fill: #A3A8AD; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="head" d="M0 0L10 5L0 10z"/></marker>
+    <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="badhead" d="M0 0L10 5L0 10z"/></marker>
+  </defs>
+  <!-- shard A -->
+  <rect class="group" x="14" y="6" width="332" height="126" rx="8"/>
+  <text class="b" x="180" y="30" text-anchor="middle">Shard A: the payer&#x27;s side</text>
+  <rect class="box" x="30" y="42" width="300" height="34" rx="8"/>
+  <text x="44" y="64" text-anchor="start">Customer</text>
+  <text class="b" x="316" y="64" text-anchor="end">−25.00</text>
+  <rect class="box" x="30" y="84" width="300" height="34" rx="8"/>
+  <text x="44" y="106" text-anchor="start">Link: to shard B</text>
+  <text class="b" x="316" y="106" text-anchor="end">+25.00</text>
+  <path class="line" d="M180 132V196" marker-end="url(#a)"/>
+  <text class="m" x="192" y="160" text-anchor="start">saved message,</text>
+  <text class="m" x="192" y="178" text-anchor="start">sent until accepted</text>
+  <!-- shard B -->
+  <rect class="group" x="14" y="198" width="332" height="126" rx="8"/>
+  <text class="b" x="180" y="222" text-anchor="middle">Shard B: the shop&#x27;s side</text>
+  <rect class="box" x="30" y="234" width="300" height="34" rx="8"/>
+  <text x="44" y="256" text-anchor="start">Link: from shard A</text>
+  <text class="b" x="316" y="256" text-anchor="end">−25.00</text>
+  <rect class="box" x="30" y="276" width="300" height="34" rx="8"/>
+  <text x="44" y="298" text-anchor="start">Shop</text>
+  <text class="b" x="316" y="298" text-anchor="end">+25.00</text>
+  <text class="m" x="180" y="348" text-anchor="middle">The two link accounts cancel.</text>
+</svg>
