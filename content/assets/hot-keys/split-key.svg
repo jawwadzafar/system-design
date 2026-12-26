@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 372" role="img">
+  <title>Splitting one written key</title>
+  <desc>Each write goes to one part, chosen from the request id. Reading the total asks every part and adds the answers.</desc>
+  <style>
+    .b{fill:none;stroke:#1B1F23;stroke-width:1.5}
+    .l{stroke:#1F6FB2;stroke-width:2;fill:none}
+    .a{fill:#1F6FB2}
+    text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle;fill:#1B1F23}
+    .h{font-size:15px;font-weight:600} .s{font-size:13px}
+    @media (prefers-color-scheme: dark){.b{stroke:#ECE9E3} text{fill:#ECE9E3} .l{stroke:#5AA5E6} .a{fill:#5AA5E6}}
+  </style>
+  <!-- write side -->
+  <rect class="b" x="70" y="8" width="220" height="44" rx="8"/>
+  <text class="h" x="180" y="35">One write</text>
+  <path class="l" d="M180 52 L180.0 123.0"/>
+  <path class="a" d="M175.0 121.0 L180 130 L185.0 121.0 Z"/>
+  <text class="s" x="265" y="96">picks one part</text>
+  <!-- the parts -->
+  <rect class="b" x="12" y="130" width="100" height="52" rx="8"/>
+  <text class="h" x="62" y="161">part #0</text>
+  <rect class="b" x="130" y="130" width="100" height="52" rx="8"/>
+  <text class="h" x="180" y="161">part #1</text>
+  <rect class="b" x="248" y="130" width="100" height="52" rx="8"/>
+  <text class="h" x="298" y="161">part #9</text>
+  <text class="h" x="239" y="161">…</text>
+  <!-- read side: every part -->
+  <path class="l" d="M62 182 L115.8 254.4"/>
+  <path class="a" d="M110.6 255.8 L120 260 L118.6 249.8 Z"/>
+  <path class="l" d="M180 182 L180.0 253.0"/>
+  <path class="a" d="M175.0 251.0 L180 260 L185.0 251.0 Z"/>
+  <path class="l" d="M298 182 L244.2 254.4"/>
+  <path class="a" d="M241.4 249.8 L240 260 L249.4 255.8 Z"/>
+  <rect class="b" x="40" y="260" width="280" height="58" rx="8"/>
+  <text class="h" x="180" y="284">Add every part</text>
+  <text class="s" x="180" y="306">to read the total</text>
+  <text class="s" x="180" y="346">1 write touches 1 part</text>
+  <text class="s" x="180" y="366">1 total reads all 10 parts</text>
+</svg>

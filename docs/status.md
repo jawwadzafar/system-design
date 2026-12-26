@@ -67,6 +67,7 @@ pages ([workflow.md](workflow.md)). Add each page here when it is published.
 | 50 rate-limiting | written, staff-reviewed, published |
 | 51 redundancy | written, staff-reviewed, published |
 | 52 degrade-gracefully | written, staff-reviewed, published |
+| 53 hot-keys | written, staff-reviewed, published |
 
 ## Progress
 
@@ -74,7 +75,7 @@ Each finished page is its own commit. Pages written before the path existed
 sit at their new step numbers; the gaps before them are the next work.
 
 <!-- progress:start -->
-55 of 72 pages published.
+56 of 72 pages published.
 
 | # | Page | State |
 |---|---|---|
@@ -130,8 +131,10 @@ sit at their new step numbers; the gaps before them are the next work.
 | 50 | rate-limiting | **published** |
 | 51 | redundancy | **published** |
 | 52 | degrade-gracefully | **published** |
-| 53 | hot-keys | written, awaiting review |
-| | Strategies: surviving, running and growing: 54 multi-region, 55 backup-and-recovery, 56 what-to-measure, 57 safe-deploys, 58 capacity-headroom, 59 cost, 60 multi-tenancy, 61 event-driven, 62 fan-out, 63 add-search, 64 counting | planned |
+| 53 | hot-keys | **published** |
+| 54 | multi-region | written, in review (round 1) |
+| 55 | backup-and-recovery | written, awaiting review |
+| | Strategies: surviving, running and growing: 56 what-to-measure, 57 safe-deploys, 58 capacity-headroom, 59 cost, 60 multi-tenancy, 61 event-driven, 62 fan-out, 63 add-search, 64 counting | planned |
 | 65 | url-shortener | **published** |
 | 68 | news-feed | **published** |
 | 70 | payment-ledger | **published** |

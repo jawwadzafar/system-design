@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 372" role="img">
+  <title>What to do about a hot key or tenant</title>
+  <desc>Find the key or tenant first. Mostly read, and an old value is acceptable: keep copies. Mostly written: combine writes that add up, or split what can be put back together. One tenant doing too much: cap it first, then isolate it only as far as needed.</desc>
+  <style>
+    .b{fill:none;stroke:#1B1F23;stroke-width:1.5}
+    .l{stroke:#1F6FB2;stroke-width:2;fill:none}
+    .a{fill:#1F6FB2}
+    text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle;fill:#1B1F23}
+    .h{font-size:15px;font-weight:600} .s{font-size:13px}
+    @media (prefers-color-scheme: dark){.b{stroke:#ECE9E3} text{fill:#ECE9E3} .l{stroke:#5AA5E6} .a{fill:#5AA5E6}}
+  </style>
+  <!-- first step -->
+  <rect class="b" x="12" y="8" width="336" height="58" rx="8"/>
+  <text class="h" x="180" y="32">Find the key or tenant</text>
+  <text class="s" x="180" y="54">then see what it is doing</text>
+  <!-- one branch for each case -->
+  <path class="l" d="M28 66 V322"/>
+  <path class="l" d="M28 130 H45"/>
+  <path class="a" d="M43 125 L52 130 L43 135 Z"/>
+  <rect class="b" x="52" y="88" width="296" height="84" rx="8"/>
+  <text class="h" x="200" y="115">Mostly read, and an old</text>
+  <text class="h" x="200" y="135">value is acceptable?</text>
+  <text class="s" x="200" y="160">keep copies</text>
+  <path class="l" d="M28 226 H45"/>
+  <path class="a" d="M43 221 L52 226 L43 231 Z"/>
+  <rect class="b" x="52" y="184" width="296" height="84" rx="8"/>
+  <text class="h" x="200" y="211">Mostly written?</text>
+  <text class="s" x="200" y="234">combine writes that add up, or</text>
+  <text class="s" x="200" y="254">split what can be put back together</text>
+  <path class="l" d="M28 322 H45"/>
+  <path class="a" d="M43 317 L52 322 L43 327 Z"/>
+  <rect class="b" x="52" y="280" width="296" height="84" rx="8"/>
+  <text class="h" x="200" y="307">One tenant doing too much?</text>
+  <text class="s" x="200" y="330">cap it first, then isolate it</text>
+  <text class="s" x="200" y="350">only as far as needed</text>
+</svg>
