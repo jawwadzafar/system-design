@@ -666,3 +666,13 @@ All `[derived]`; inputs from the table above.
 - Current prices for any managed service.
 - An independent throughput ceiling for `SKIP LOCKED` queues with stated hardware.
 - The paid books (B1 to B3): `model memory` only; they support nothing here.
+
+## Run log: the page's SQL on PostgreSQL 16.15, 2026-12-26
+
+Our own run, throwaway local container, not a source. `jobs` table with the partial index on
+`(id) WHERE state = 'waiting'`, 200,000 `failed` rows and one waiting row, vacuumed: the claim
+used the partial index (execution 0.16 ms). The sweep and the requeue of `failed` rows ran.
+`VACUUM (VERBOSE) jobs` after deleting 1,000 rows while another repeatable-read transaction was
+open: "0 removed, 1000 remain, 1000 are dead but not yet removable"; run again after it ended:
+"1000 removed, 0 remain, 0 are dead but not yet removable". Two concurrent claims were run on the
+first draft and by staff review 1, not in this run.

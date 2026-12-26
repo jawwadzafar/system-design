@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 478" role="img" aria-labelledby="t d">
+  <title id="t">Three places where waiting work can sit</title>
+  <desc id="d">Waiting work can sit in a jobs table inside the database the tracker already has, with workers taking rows from it; in a queue broker, a separate system that hands each message to one worker and deletes it once acknowledged; or in a log, a separate system that keeps every event for its retention period while the status page, invoicing and reports each read it at their own place.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .h { font-size: 15px; font-weight: 700; }
+    .note { font-size: 13px; fill: #5B6268; }
+    .b { font-weight: 700; }
+    .box, .q { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .new { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 3; }
+    .stop { fill: none; stroke: #5B6268; stroke-width: 1.5; }
+    .rule { stroke: #DAD5CB; stroke-width: 1; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .go { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .box, .q { fill: #1C2024; stroke: #ECE9E3; }
+      .new { fill: #1C2024; stroke: #5AA5E6; }
+      .line { stroke: #ECE9E3; }
+      .stop { stroke: #A3A8AD; }
+      .rule { stroke: #343A40; }
+      .head { fill: #ECE9E3; }
+      .go { stroke: #5AA5E6; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- 1: a jobs table inside the database you have -->
+  <text class="h" x="8" y="20">1. A jobs table: in your database</text>
+  <rect class="box" x="8" y="34" width="218" height="86" rx="8"/>
+  <text x="20" y="57">the tracker's database</text>
+  <text class="note" x="20" y="96">parcels table</text>
+  <rect class="new" x="124" y="72" width="90" height="36" rx="6"/>
+  <text class="b" x="169" y="95" text-anchor="middle">jobs table</text>
+  <path class="line" d="M226 90H262" marker-end="url(#a)"/>
+  <rect class="box" x="266" y="72" width="86" height="36" rx="6"/>
+  <text x="309" y="95" text-anchor="middle">workers</text>
+  <text x="8" y="144">One row for each waiting job, added in</text>
+  <text x="8" y="163">the transaction that changes the parcel.</text>
+  <line class="rule" x1="8" y1="180" x2="352" y2="180"/>
+
+  <!-- 2: a queue broker -->
+  <text class="h" x="8" y="208">2. A queue broker: a separate system</text>
+  <text x="8" y="245">tracker</text>
+  <path class="line" d="M62 240H104" marker-end="url(#a)"/>
+  <rect class="new" x="108" y="222" width="118" height="36" rx="6"/>
+  <text class="b" x="167" y="245" text-anchor="middle">queue broker</text>
+  <path class="line" d="M226 240H262" marker-end="url(#a)"/>
+  <rect class="box" x="266" y="222" width="86" height="36" rx="6"/>
+  <text x="309" y="245" text-anchor="middle">workers</text>
+  <text x="8" y="282">Each message goes to one worker and is</text>
+  <text x="8" y="301">deleted once acknowledged.</text>
+  <line class="rule" x1="8" y1="318" x2="352" y2="318"/>
+
+  <!-- 3: a log -->
+  <text class="h" x="8" y="346">3. A log: a separate system</text>
+  <text x="8" y="402">tracker</text>
+  <path class="line" d="M62 397H104" marker-end="url(#a)"/>
+  <rect class="new" x="108" y="379" width="98" height="36" rx="6"/>
+  <text class="b" x="157" y="402" text-anchor="middle">log</text>
+  <path class="line" d="M206 397H238" marker-end="url(#a)"/>
+  <rect class="box" x="242" y="360" width="110" height="74" rx="6"/>
+  <text x="297" y="383" text-anchor="middle">status page</text>
+  <text x="297" y="402" text-anchor="middle">invoicing</text>
+  <text x="297" y="421" text-anchor="middle">reports</text>
+  <text x="8" y="452">Every event is kept for the retention</text>
+  <text x="8" y="471">period. Each reader has its own place.</text>
+</svg>

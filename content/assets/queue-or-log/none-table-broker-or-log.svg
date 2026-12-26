@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 598" role="img" aria-labelledby="t d">
+  <title id="t">No queue, a jobs table, a queue broker, a log, or a log feeding jobs</title>
+  <desc id="d">If the caller needs the result to carry on: no queue. Otherwise it depends on the message. A job, work for one handler, or an event only one reader will ever need, goes to a jobs table in the database you have; when jobs wait too long even with more workers, a claim at peak takes ten times its quiet-hour time and clean-up is not stuck, move the jobs to a queue broker. Events that several readers need, or that must be read again, go to a log, kept long enough. With both needs, events go to one log, and a reader that needs per-message handling turns each into a job.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; fill: #1B1F23; }
+    .h { font-size: 15px; font-weight: 700; }
+    .note { font-size: 13px; fill: #5B6268; }
+    .b { font-weight: 700; }
+    .box, .q { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .new { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 3; }
+    .stop { fill: none; stroke: #5B6268; stroke-width: 1.5; }
+    .rule { stroke: #DAD5CB; stroke-width: 1; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .head { fill: #1B1F23; }
+    .go { fill: none; stroke: #1F6FB2; stroke-width: 2.5; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .note { fill: #A3A8AD; }
+      .box, .q { fill: #1C2024; stroke: #ECE9E3; }
+      .new { fill: #1C2024; stroke: #5AA5E6; }
+      .line { stroke: #ECE9E3; }
+      .stop { stroke: #A3A8AD; }
+      .rule { stroke: #343A40; }
+      .head { fill: #ECE9E3; }
+      .go { stroke: #5AA5E6; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <!-- question 1 -->
+  <rect class="q" x="6" y="6" width="190" height="78" rx="8"/>
+  <text x="18" y="30"><tspan class="b">1.</tspan> Does the caller need</text>
+  <text x="18" y="49">the result to carry</text>
+  <text x="18" y="68">on?</text>
+  <path class="line" d="M196 45H232" marker-end="url(#a)"/>
+  <text class="b" x="201" y="38">yes</text>
+  <rect class="stop" x="236" y="21" width="118" height="48" rx="8"/>
+  <text class="b" x="295" y="50" text-anchor="middle">No queue.</text>
+
+  <path class="line" d="M101 84V122" marker-end="url(#a)"/>
+  <text class="b" x="109" y="108">no</text>
+
+  <!-- question 2 -->
+  <rect class="q" x="6" y="126" width="348" height="42" rx="8"/>
+  <text x="18" y="152"><tspan class="b">2.</tspan> What is the message?</text>
+
+  <!-- the spine and its three branches -->
+  <path class="line" d="M19 168V530"/>
+  <path class="line" d="M19 212H34" marker-end="url(#a)"/>
+  <path class="line" d="M19 428H34" marker-end="url(#a)"/>
+  <path class="line" d="M19 530H34" marker-end="url(#a)"/>
+
+  <!-- a job: table first, broker on the sign -->
+  <rect class="go" x="38" y="186" width="316" height="200" rx="8"/>
+  <text class="b" x="50" y="210">A job, or an event only one</text>
+  <text class="b" x="50" y="229">reader will ever need:</text>
+  <text x="50" y="248">a jobs table in the database you have.</text>
+  <line class="rule" x1="50" y1="261" x2="342" y2="261"/>
+  <text class="b" x="50" y="283">Jobs wait too long even with</text>
+  <text class="b" x="50" y="302">more workers, a claim at peak</text>
+  <text class="b" x="50" y="321">takes ten times its quiet-hour</text>
+  <text class="b" x="50" y="340">time, and clean-up is not stuck:</text>
+  <text x="50" y="359">move the jobs to a queue broker.</text>
+
+  <!-- events: a log -->
+  <rect class="go" x="38" y="400" width="316" height="80" rx="8"/>
+  <text class="b" x="50" y="424">Events that several readers need,</text>
+  <text class="b" x="50" y="443">or that must be read again:</text>
+  <text x="50" y="462">a log, kept long enough.</text>
+
+  <!-- both needs -->
+  <rect class="go" x="38" y="494" width="316" height="98" rx="8"/>
+  <text class="b" x="50" y="518">Both needs:</text>
+  <text x="50" y="537">events to one log. A reader</text>
+  <text x="50" y="556">that needs per-message handling</text>
+  <text x="50" y="575">turns each into a job.</text>
+</svg>
