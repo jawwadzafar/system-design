@@ -70,6 +70,7 @@ pages ([workflow.md](workflow.md)). Add each page here when it is published.
 | 53 hot-keys | written, staff-reviewed, published |
 | 54 multi-region | written, staff-reviewed, published |
 | 55 backup-and-recovery | written, staff-reviewed, published |
+| 56 what-to-measure | written, staff-reviewed, published |
 
 ## Progress
 
@@ -77,7 +78,7 @@ Each finished page is its own commit. Pages written before the path existed
 sit at their new step numbers; the gaps before them are the next work.
 
 <!-- progress:start -->
-58 of 72 pages published.
+59 of 72 pages published.
 
 | # | Page | State |
 |---|---|---|
@@ -136,9 +137,11 @@ sit at their new step numbers; the gaps before them are the next work.
 | 53 | hot-keys | **published** |
 | 54 | multi-region | **published** |
 | 55 | backup-and-recovery | **published** |
-| 56 | what-to-measure | written, awaiting review |
-| 57 | safe-deploys | written, awaiting review |
-| | Strategies: surviving, running and growing: 58 capacity-headroom, 59 cost, 60 multi-tenancy, 61 event-driven, 62 fan-out, 63 add-search, 64 counting | planned |
+| 56 | what-to-measure | **published** |
+| 57 | safe-deploys | written, in review (round 2) |
+| 58 | capacity-headroom | written, awaiting review |
+| 59 | cost | written, awaiting review |
+| | Strategies: surviving, running and growing: 60 multi-tenancy, 61 event-driven, 62 fan-out, 63 add-search, 64 counting | planned |
 | 65 | url-shortener | **published** |
 | 68 | news-feed | **published** |
 | 70 | payment-ledger | **published** |

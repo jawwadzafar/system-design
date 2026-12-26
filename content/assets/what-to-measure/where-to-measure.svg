@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 310" role="img">
+<title>Where to measure</title>
+<desc>The load balancer shows what users get. The service and database show why. A test request from outside checks the path users take.</desc>
+<style>
+text{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;fill:#1B1F23}
+.b{font-weight:700}
+.q{fill:#F1EDE5;stroke:#1B1F23;stroke-width:1.5}
+.box{fill:none;stroke:#5B6268;stroke-width:1.5}
+.line{fill:none;stroke:#1B1F23;stroke-width:1.5}.h{fill:#1B1F23}
+.probe{fill:none;stroke:#1F6FB2;stroke-width:2}.ph{fill:#1F6FB2}
+@media (prefers-color-scheme: dark){text{fill:#ECE9E3}.q{fill:#1C2024;stroke:#ECE9E3}.box{stroke:#A3A8AD}.line{stroke:#ECE9E3}.h{fill:#ECE9E3}.probe{stroke:#4C97DB}.ph{fill:#4C97DB}}
+</style>
+<!-- the request path -->
+<rect x="8" y="8" width="200" height="40" rx="8" class="box"/>
+<text x="108.0" y="33.0" text-anchor="middle" class="b">Users</text>
+<path d="M108,48 V74" class="line"/><path d="M108,74 l-5,-8 l10,0 z" class="h"/>
+<rect x="8" y="74" width="200" height="58" rx="8" class="q"/>
+<text x="108.0" y="98.5" text-anchor="middle" class="b">Load balancer</text>
+<text x="108.0" y="117.5" text-anchor="middle">what users get</text>
+<path d="M108,132 V158" class="line"/><path d="M108,158 l-5,-8 l10,0 z" class="h"/>
+<rect x="8" y="158" width="200" height="58" rx="8" class="q"/>
+<text x="108.0" y="182.5" text-anchor="middle" class="b">Service</text>
+<text x="108.0" y="201.5" text-anchor="middle">why: its numbers</text>
+<path d="M108,216 V242" class="line"/><path d="M108,242 l-5,-8 l10,0 z" class="h"/>
+<rect x="8" y="242" width="200" height="58" rx="8" class="q"/>
+<text x="108.0" y="266.5" text-anchor="middle" class="b">Database</text>
+<text x="108.0" y="285.5" text-anchor="middle">why: its numbers</text>
+<!-- the outside test, entering the same path -->
+<rect x="232" y="8" width="120" height="58" rx="8" class="box"/>
+<text x="292.0" y="32.5" text-anchor="middle" class="b">Test request</text>
+<text x="292.0" y="51.5" text-anchor="middle">from outside</text>
+<path d="M292,66 V103 H212" class="probe"/><path d="M208,103 l9,-5 l0,10 z" class="ph"/>
+</svg>

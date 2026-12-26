@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" role="img">
+<title>Page, ticket or neither</title>
+<desc>Alert only if users will be hurt when nobody acts. Ticket if it can wait. Otherwise page if a person must judge, or automate and page until that works.</desc>
+<style>
+text{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;fill:#1B1F23}
+.b{font-weight:700}
+.q{fill:#F1EDE5;stroke:#1B1F23;stroke-width:1.5}
+.box{fill:none;stroke:#5B6268;stroke-width:1.5}
+.line{fill:none;stroke:#1B1F23;stroke-width:1.5}.h{fill:#1B1F23}
+.probe{fill:none;stroke:#1F6FB2;stroke-width:2}.ph{fill:#1F6FB2}
+@media (prefers-color-scheme: dark){text{fill:#ECE9E3}.q{fill:#1C2024;stroke:#ECE9E3}.box{stroke:#A3A8AD}.line{stroke:#ECE9E3}.h{fill:#ECE9E3}.probe{stroke:#4C97DB}.ph{fill:#4C97DB}}
+</style>
+<!-- questions down the left, outcomes on the right -->
+<rect x="8" y="8" width="170" height="58" rx="8" class="q"/>
+<text x="93.0" y="32.5" text-anchor="middle">Users hurt if</text>
+<text x="93.0" y="51.5" text-anchor="middle">nobody acts?</text>
+<path d="M178,37 H232" class="line"/><path d="M232,37 l-8,-5 l0,10 z" class="h"/>
+<text x="204" y="29" text-anchor="middle" class="b">no</text>
+<rect x="232" y="8" width="120" height="58" rx="8" class="box"/>
+<text x="292.0" y="32.5" text-anchor="middle">Keep for</text>
+<text x="292.0" y="51.5" text-anchor="middle">diagnosis</text>
+<path d="M93,66 V108" class="line"/><path d="M93,108 l-5,-8 l10,0 z" class="h"/>
+<text x="104" y="92" text-anchor="start" class="b">yes</text>
+<rect x="8" y="108" width="170" height="58" rx="8" class="q"/>
+<text x="93.0" y="132.5" text-anchor="middle">Can it wait for</text>
+<text x="93.0" y="151.5" text-anchor="middle">working hours?</text>
+<path d="M178,137 H232" class="line"/><path d="M232,137 l-8,-5 l0,10 z" class="h"/>
+<text x="204" y="129" text-anchor="middle" class="b">yes</text>
+<rect x="232" y="108" width="120" height="58" rx="8" class="box"/>
+<text x="292.0" y="132.5" text-anchor="middle">Open a</text>
+<text x="292.0" y="151.5" text-anchor="middle">ticket</text>
+<path d="M93,166 V208" class="line"/><path d="M93,208 l-5,-8 l10,0 z" class="h"/>
+<text x="104" y="192" text-anchor="start" class="b">no</text>
+<rect x="8" y="208" width="170" height="58" rx="8" class="q"/>
+<text x="93.0" y="232.5" text-anchor="middle">Needs a</text>
+<text x="93.0" y="251.5" text-anchor="middle">judgement call?</text>
+<path d="M178,237 H232" class="line"/><path d="M232,237 l-8,-5 l0,10 z" class="h"/>
+<text x="204" y="229" text-anchor="middle" class="b">no</text>
+<rect x="232" y="202" width="120" height="70" rx="8" class="box"/>
+<text x="292.0" y="224" text-anchor="middle">Automate;</text>
+<text x="292.0" y="242" text-anchor="middle">page until</text>
+<text x="292.0" y="260" text-anchor="middle">it works</text>
+<path d="M93,266 V308" class="line"/><path d="M93,308 l-5,-8 l10,0 z" class="h"/>
+<text x="104" y="292" text-anchor="start" class="b">yes</text>
+<rect x="8" y="308" width="170" height="44" rx="8" class="q"/>
+<text x="93.0" y="335.0" text-anchor="middle" class="b">Page someone</text>
+</svg>
