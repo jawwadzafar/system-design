@@ -119,3 +119,12 @@ demand thousands of backend lookups. [derived]
 - GraphQL Security page (W9), 10 min: what running a public graph requires.
 - gRPC Load Balancing (W4), 8 min: the first operational surprise.
 - Stripe versioning (W14), 10 min: evolving a REST-style public API.
+
+## 6. Experiments
+
+Scripts in `experiments/` are reruns written during revision 1, not the
+originals. Node 24.16. `connections.mjs` (plain HTTP/2, no gRPC) printed
+300 / 0 / 0 with one connection and 100 / 100 / 100 with three.
+`field-reuse.mjs` (hand-encoded protobuf bytes, no library) read a value
+written as `price_cents` back as `quantity: 4999`. The original field test
+used protobufjs; its version was not recorded.
