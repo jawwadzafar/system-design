@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 440" role="img">
+<title>What to do when a dependency is down</title>
+<desc>Could skipping it allow something unacceptable? Yes: deny, unless you hold proof that is still valid. No: can the main action finish without it, or with a young enough copy? Yes: use the copy or leave it out, and queue work you still owe. No: is it safe to finish later? Yes: queue it and say pending. No: fail fast.</desc>
+<style>
+text{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;fill:#1B1F23}
+.m{fill:#5B6268;font-size:13px}.b{font-weight:700}
+.q{fill:#F1EDE5;stroke:#1B1F23;stroke-width:1.5}
+.box{fill:none;stroke:#5B6268;stroke-width:1.5}
+.no{fill:none;stroke:#C01F45;stroke-width:1.5;stroke-dasharray:6 4}
+.line{fill:none;stroke:#1B1F23;stroke-width:1.5}.h{fill:#1B1F23}
+@media (prefers-color-scheme: dark){text{fill:#ECE9E3}.m{fill:#A3A8AD}
+.q{fill:#1C2024;stroke:#ECE9E3}.box{stroke:#A3A8AD}.no{stroke:#F0668A}
+.line{stroke:#ECE9E3}.h{fill:#ECE9E3}}
+</style>
+<rect x="8" y="8" width="170" height="72" rx="8" class="q"/>
+<text x="93" y="30" text-anchor="middle">Could skipping it</text>
+<text x="93" y="49" text-anchor="middle">allow something</text>
+<text x="93" y="68" text-anchor="middle">unacceptable?</text>
+<path d="M178,44 L212,44" class="line"/><path d="M212,44 l-8,-5 l0,10 z" class="h"/>
+<text x="194" y="37" text-anchor="middle" class="b">yes</text>
+<rect x="214" y="8" width="138" height="72" rx="8" class="no"/>
+<text x="283" y="30" text-anchor="middle">Deny, unless</text>
+<text x="283" y="49" text-anchor="middle">you hold proof</text>
+<text x="283" y="68" text-anchor="middle">still valid</text>
+<path d="M93,80 L93,120" class="line"/><path d="M93,120 l-5,-8 l10,0 z" class="h"/>
+<text x="104" y="105" class="b">no</text>
+<rect x="8" y="120" width="170" height="104" rx="8" class="q"/>
+<text x="93" y="148.5" text-anchor="middle">Can the main action</text>
+<text x="93" y="167.5" text-anchor="middle">finish without it,</text>
+<text x="93" y="186.5" text-anchor="middle">or with a young</text>
+<text x="93" y="205.5" text-anchor="middle">enough copy?</text>
+<path d="M178,172 L212,172" class="line"/><path d="M212,172 l-8,-5 l0,10 z" class="h"/>
+<text x="194" y="165" text-anchor="middle" class="b">yes</text>
+<rect x="214" y="120" width="138" height="104" rx="8" class="box"/>
+<text x="283" y="148.5" text-anchor="middle">Use the copy,</text>
+<text x="283" y="167.5" text-anchor="middle">or leave it out.</text>
+<text x="283" y="186.5" text-anchor="middle">Queue work</text>
+<text x="283" y="205.5" text-anchor="middle">you still owe</text>
+<path d="M93,224 L93,264" class="line"/><path d="M93,264 l-5,-8 l10,0 z" class="h"/>
+<text x="104" y="249" class="b">no</text>
+<rect x="8" y="264" width="170" height="60" rx="8" class="q"/>
+<text x="93" y="289.5" text-anchor="middle">Is it safe to</text>
+<text x="93" y="308.5" text-anchor="middle">finish later?</text>
+<path d="M178,294 L212,294" class="line"/><path d="M212,294 l-8,-5 l0,10 z" class="h"/>
+<text x="194" y="287" text-anchor="middle" class="b">yes</text>
+<rect x="214" y="264" width="138" height="60" rx="8" class="box"/>
+<text x="283" y="289.5" text-anchor="middle">Queue it.</text>
+<text x="283" y="308.5" text-anchor="middle">Say "pending"</text>
+<path d="M93,324 L93,376" class="line"/><path d="M93,376 l-5,-8 l10,0 z" class="h"/>
+<text x="104" y="355" class="b">no</text>
+<rect x="8" y="376" width="170" height="56" rx="8" class="no"/>
+<text x="93" y="409" text-anchor="middle">Fail fast, say so</text>
+</svg>
