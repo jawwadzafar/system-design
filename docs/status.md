@@ -69,6 +69,7 @@ pages ([workflow.md](workflow.md)). Add each page here when it is published.
 | 52 degrade-gracefully | written, staff-reviewed, published |
 | 53 hot-keys | written, staff-reviewed, published |
 | 54 multi-region | written, staff-reviewed, published |
+| 55 backup-and-recovery | written, staff-reviewed, published |
 
 ## Progress
 
@@ -76,7 +77,7 @@ Each finished page is its own commit. Pages written before the path existed
 sit at their new step numbers; the gaps before them are the next work.
 
 <!-- progress:start -->
-57 of 72 pages published.
+58 of 72 pages published.
 
 | # | Page | State |
 |---|---|---|
@@ -134,9 +135,9 @@ sit at their new step numbers; the gaps before them are the next work.
 | 52 | degrade-gracefully | **published** |
 | 53 | hot-keys | **published** |
 | 54 | multi-region | **published** |
-| 55 | backup-and-recovery | written, awaiting review |
-| 56 | what-to-measure | researched, not written |
-| 57 | safe-deploys | researched, not written |
+| 55 | backup-and-recovery | **published** |
+| 56 | what-to-measure | written, awaiting review |
+| 57 | safe-deploys | written, awaiting review |
 | | Strategies: surviving, running and growing: 58 capacity-headroom, 59 cost, 60 multi-tenancy, 61 event-driven, 62 fan-out, 63 add-search, 64 counting | planned |
 | 65 | url-shortener | **published** |
 | 68 | news-feed | **published** |

@@ -33,7 +33,7 @@ positions; three of them ended up early in the path, six later.
 ## The path
 
 <!-- progress:start -->
-57 of 72 pages published.
+58 of 72 pages published.
 
 ### Foundations: how to approach a design
 
@@ -116,7 +116,7 @@ How systems stay up under failure and load, how they are run, and the designs th
 | 52 | What still works when a dependency is down? `degrade-gracefully` (published) | decision |
 | 53 | What do you do about one very hot key or tenant? `hot-keys` (published) | decision |
 | 54 | When is a second region worth it? `multi-region` (published) | decision |
-| 55 | What can you lose, and for how long? Backups and recovery targets `backup-and-recovery` | decision |
+| 55 | What can you lose, and for how long? Backups and recovery targets `backup-and-recovery` (published) | decision |
 | 56 | What do you measure to know it works? `what-to-measure` | decision |
 | 57 | How do you ship a change without betting the system? `safe-deploys` | decision |
 | 58 | How much headroom do you keep? `capacity-headroom` | decision |

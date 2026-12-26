@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 500" role="img">
+<title>Which backups to keep</title>
+<desc>Rebuildable data needs a timed rebuild, and a change of design or target if too slow. Otherwise keep daily backups, or a daily file copy plus change log if a day is too much to lose, lock copies of it all, and test the restore against the target.</desc>
+<style>
+text{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;fill:#1B1F23}
+.b{font-weight:700}
+.q{fill:#F1EDE5;stroke:#1B1F23;stroke-width:1.5}
+.box{fill:none;stroke:#5B6268;stroke-width:1.5}
+.line{fill:none;stroke:#1B1F23;stroke-width:1.5}.h{fill:#1B1F23}
+.no{fill:none;stroke:#C01F45;stroke-width:1.5;stroke-dasharray:6 4}.nh{fill:#C01F45}
+@media (prefers-color-scheme: dark){text{fill:#ECE9E3}.q{fill:#1C2024;stroke:#ECE9E3}.box{stroke:#A3A8AD}.line{stroke:#ECE9E3}.h{fill:#ECE9E3}.no{stroke:#F0668A}.nh{fill:#F0668A}}
+</style>
+<!-- questions, exits to the right -->
+<rect x="8" y="8" width="170" height="62" rx="8" class="q"/>
+<text x="93.0" y="34.5" text-anchor="middle">Can it be rebuilt</text>
+<text x="93.0" y="53.5" text-anchor="middle">from another store?</text>
+<path d="M178,39 L214,39" class="line"/><path d="M214,39 l-8,-5 l0,10 z" class="h"/>
+<text x="196.0" y="32" text-anchor="middle" class="b">yes</text>
+<rect x="214" y="8" width="138" height="62" rx="8" class="box"/>
+<text x="283.0" y="26" text-anchor="middle">Time rebuild.</text>
+<text x="283.0" y="44" text-anchor="middle">Too slow? Change</text>
+<text x="283.0" y="62" text-anchor="middle">design or target</text>
+<path d="M93,70 L93,100" class="line"/><path d="M93,100 l-5,-8 l10,0 z" class="h"/>
+<text x="104" y="90" class="b">no</text>
+<rect x="8" y="100" width="170" height="62" rx="8" class="q"/>
+<text x="93.0" y="118" text-anchor="middle">May you lose a day</text>
+<text x="93.0" y="136" text-anchor="middle">of writes, or two</text>
+<text x="93.0" y="154" text-anchor="middle">if a run fails?</text>
+<path d="M178,131 L214,131" class="line"/><path d="M214,131 l-8,-5 l0,10 z" class="h"/>
+<text x="196.0" y="124" text-anchor="middle" class="b">yes</text>
+<rect x="214" y="100" width="138" height="62" rx="8" class="box"/>
+<text x="283.0" y="126.5" text-anchor="middle">Daily full</text>
+<text x="283.0" y="145.5" text-anchor="middle">backups</text>
+<path d="M93,162 L93,192" class="line"/><path d="M93,192 l-5,-8 l10,0 z" class="h"/>
+<text x="104" y="182" class="b">no</text>
+<rect x="8" y="192" width="170" height="62" rx="8" class="box"/>
+<text x="93.0" y="218.5" text-anchor="middle">Daily file copy</text>
+<text x="93.0" y="237.5" text-anchor="middle">plus change log</text>
+<!-- both backup answers join -->
+<path d="M93,254 L93,284" class="line"/><path d="M93,284 l-5,-8 l10,0 z" class="h"/>
+<path d="M283,162 L283,284" class="line"/><path d="M283,284 l-5,-8 l10,0 z" class="h"/>
+<rect x="8" y="284" width="344" height="44" rx="8" class="box"/>
+<text x="180.0" y="311.0" text-anchor="middle">Lock copies of all of it, test restores</text>
+<path d="M93,328 L93,358" class="line"/><path d="M93,358 l-5,-8 l10,0 z" class="h"/>
+<rect x="8" y="358" width="170" height="62" rx="8" class="q"/>
+<text x="93.0" y="384.5" text-anchor="middle">Is the tested</text>
+<text x="93.0" y="403.5" text-anchor="middle">restore too slow?</text>
+<path d="M178,389 L214,389" class="line"/><path d="M214,389 l-8,-5 l0,10 z" class="h"/>
+<text x="196.0" y="382" text-anchor="middle" class="b">yes</text>
+<rect x="214" y="358" width="138" height="62" rx="8" class="box"/>
+<text x="283.0" y="384.5" text-anchor="middle">Change design</text>
+<text x="283.0" y="403.5" text-anchor="middle">or target</text>
+<path d="M93,420 L93,448" class="line"/><path d="M93,448 l-5,-8 l10,0 z" class="h"/>
+<text x="104" y="439" class="b">no</text>
+<rect x="8" y="448" width="344" height="44" rx="8" class="box"/>
+<text x="180.0" y="475" text-anchor="middle">Keep testing it</text>
+</svg>

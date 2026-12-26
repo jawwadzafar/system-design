@@ -26,6 +26,21 @@ Figures were not seen.
 | B11 | AWS, what S3 replication copies, https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-what-is-isnot-replicated.html | partial read | Delete behaviour |
 | B12 | Google Cloud, DR planning guide, reviewed 2024-07-05, https://docs.cloud.google.com/architecture/dr-scenarios-planning-guide | partial read | RTO, RPO, cost and cold/warm/hot lines |
 | B13 | AWS Prescriptive Guidance, multi-Region fundamental 1, https://docs.aws.amazon.com/prescriptive-guidance/latest/aws-multi-region-fundamentals/fundamental-1.html | partial read | RTO, RPO and tier tables |
+| B14 | PostgreSQL docs, pg_basebackup, https://www.postgresql.org/docs/current/app-pgbasebackup.html | partial read | Read by the fact checker: the log method (`stream` by default) |
+| B15 | PostgreSQL docs, administration functions, https://www.postgresql.org/docs/current/functions-admin.html | partial read | Read by the fact checker: pausing replay; promotion ends a pause |
+| B16 | PostgreSQL source, REL_18_STABLE `xlogrecovery.c`, https://github.com/postgres/postgres/blob/REL_18_STABLE/src/backend/access/transam/xlogrecovery.c | partial read | Read by the fact checker: the pause state starts as not paused |
+
+Added 2026-12-26 after review. The fact checker (and, for the first four
+points, the second staff reviewer) read these, not the writer:
+
+- SQL dumps cannot be used for log replay, and a full `pg_wal` disk shuts the
+  server down (B3, https://www.postgresql.org/docs/current/continuous-archiving.html).
+- `pg_basebackup` includes the log by default (B14).
+- Promotion ends the apply delay (B4,
+  https://www.postgresql.org/docs/current/runtime-config-replication.html).
+- Replay can be paused, and promotion ends a pause (B15, fact checker only).
+- A restart clears the pause; the docs pages do not say it (B16, fact checker
+  only).
 
 ## Findings
 
