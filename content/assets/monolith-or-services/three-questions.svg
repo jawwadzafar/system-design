@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 514" role="img" aria-labelledby="t d">
+  <title id="t">Should this part become a service?</title>
+  <desc id="d">Keep one deployment unless you can name a problem it causes, you cannot fix that problem without splitting, and the part can stand alone. Then move that one part out.</desc>
+  <style>
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 14px; fill: #1B1F23; }
+    .b { font-weight: 700; }
+    .box { fill: #F1EDE5; stroke: #1B1F23; stroke-width: 1.5; }
+    .new { fill: #F1EDE5; stroke: #1F6FB2; stroke-width: 3; }
+    .line { fill: none; stroke: #1B1F23; stroke-width: 1.5; }
+    .wall { fill: none; stroke: #1F6FB2; stroke-width: 4; }
+    .head { fill: #1B1F23; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ECE9E3; }
+      .box { fill: #1C2024; stroke: #ECE9E3; }
+      .new { fill: #1C2024; stroke: #5AA5E6; }
+      .line { stroke: #ECE9E3; }
+      .wall { stroke: #5AA5E6; }
+      .head { fill: #ECE9E3; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+  <!-- question 1 -->
+  <rect class="box" x="6" y="6" width="210" height="80" rx="8"/>
+  <text x="111" y="31" text-anchor="middle">1. Can you name a</text>
+  <text x="111" y="51" text-anchor="middle">problem that one</text>
+  <text x="111" y="71" text-anchor="middle">deployment causes?</text>
+  <path class="line" d="M216 46H250" marker-end="url(#a)"/>
+  <text class="b" x="220" y="38">no</text>
+  <rect class="box" x="252" y="10" width="102" height="72" rx="8"/>
+  <text class="b" x="303" y="41" text-anchor="middle">Keep one</text>
+  <text class="b" x="303" y="61" text-anchor="middle">deployment</text>
+  <path class="line" d="M111 86V126" marker-end="url(#a)"/>
+  <text class="b" x="120" y="110">yes</text>
+  <!-- question 2 -->
+  <rect class="box" x="6" y="128" width="210" height="80" rx="8"/>
+  <text x="111" y="163" text-anchor="middle">2. Can you fix it</text>
+  <text x="111" y="183" text-anchor="middle">without splitting?</text>
+  <path class="line" d="M216 168H250" marker-end="url(#a)"/>
+  <text class="b" x="220" y="160">yes</text>
+  <rect class="box" x="252" y="132" width="102" height="72" rx="8"/>
+  <text class="b" x="303" y="163" text-anchor="middle">Apply</text>
+  <text class="b" x="303" y="183" text-anchor="middle">that fix</text>
+  <path class="line" d="M111 208V248" marker-end="url(#a)"/>
+  <text class="b" x="120" y="232">no</text>
+  <!-- question 3 -->
+  <rect class="box" x="6" y="250" width="210" height="148" rx="8"/>
+  <text x="111" y="279" text-anchor="middle">3. Can this part</text>
+  <text x="111" y="299" text-anchor="middle">stand alone?</text>
+  <text x="111" y="319" text-anchor="middle">Own data; callers</text>
+  <text x="111" y="339" text-anchor="middle">cope if it is down;</text>
+  <text x="111" y="359" text-anchor="middle">versions mix;</text>
+  <text x="111" y="379" text-anchor="middle">a team can run it</text>
+  <path class="line" d="M216 324H250" marker-end="url(#a)"/>
+  <text class="b" x="220" y="316">no</text>
+  <rect class="box" x="252" y="288" width="102" height="72" rx="8"/>
+  <text class="b" x="303" y="309" text-anchor="middle">Do that</text>
+  <text class="b" x="303" y="329" text-anchor="middle">work first,</text>
+  <text class="b" x="303" y="349" text-anchor="middle">stay one</text>
+  <path class="line" d="M111 398V438" marker-end="url(#a)"/>
+  <text class="b" x="120" y="422">yes</text>
+  <!-- outcome -->
+  <rect class="new" x="6" y="440" width="348" height="68" rx="8"/>
+  <text class="b" x="180" y="469" text-anchor="middle">Move that one part into its</text>
+  <text class="b" x="180" y="489" text-anchor="middle">own service, then look again</text>
+</svg>

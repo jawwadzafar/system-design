@@ -33,7 +33,7 @@ positions; three of them ended up early in the path, six later.
 ## The path
 
 <!-- progress:start -->
-47 of 72 pages published.
+48 of 72 pages published.
 
 ### Foundations: how to approach a design
 
@@ -98,7 +98,7 @@ The choices you make with those parts: storing data, scaling it, keeping it corr
 | 41 | REST, gRPC or GraphQL? `api-style` (published) | decision |
 | 42 | How does the server tell the client something changed? `push-or-poll` (published) | decision |
 | 43 | Do you need an API gateway? `api-gateway` (published) | decision |
-| 44 | One service or many? `monolith-or-services` | decision |
+| 44 | One service or many? `monolith-or-services` (published) | decision |
 | 45 | Where do you draw a service boundary? `service-boundaries` | decision |
 | 46 | Where does state live? `where-state-lives` | decision |
 | 47 | Process it as it arrives or in batches? `batch-or-stream` | decision |

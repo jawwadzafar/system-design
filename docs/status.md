@@ -59,6 +59,7 @@ pages ([workflow.md](workflow.md)). Add each page here when it is published.
 | 41 api-style | written, staff-reviewed, published |
 | 42 push-or-poll | written, staff-reviewed, published |
 | 43 api-gateway | written, staff-reviewed, published |
+| 44 monolith-or-services | written, staff-reviewed, published |
 
 ## Progress
 
@@ -66,7 +67,7 @@ Each finished page is its own commit. Pages written before the path existed
 sit at their new step numbers; the gaps before them are the next work.
 
 <!-- progress:start -->
-47 of 72 pages published.
+48 of 72 pages published.
 
 | # | Page | State |
 |---|---|---|
@@ -113,7 +114,7 @@ sit at their new step numbers; the gaps before them are the next work.
 | 41 | api-style | **published** |
 | 42 | push-or-poll | **published** |
 | 43 | api-gateway | **published** |
-| 44 | monolith-or-services | written, in review (round 1) |
+| 44 | monolith-or-services | **published** |
 | 45 | service-boundaries | written, awaiting review |
 | 46 | where-state-lives | researched, not written |
 | 47 | batch-or-stream | researched, not written |
