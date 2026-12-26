@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 284" role="img">
+<title>Where the copies are decides what you survive</title>
+<desc>Two copies in one zone are both lost with the zone. One copy in each of two zones leaves one serving.</desc>
+<style>
+text{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;fill:#1B1F23}
+.m{fill:#5B6268;font-size:13px}.b{font-weight:700}
+.q{fill:#F1EDE5;stroke:#1B1F23;stroke-width:1.5}
+.box{fill:none;stroke:#5B6268;stroke-width:1.5}
+.no{fill:none;stroke:#C01F45;stroke-width:1.5;stroke-dasharray:6 4}
+.line{fill:none;stroke:#1B1F23;stroke-width:1.5}.h{fill:#1B1F23}
+.x{stroke:#C01F45;stroke-width:2.5;fill:none}
+.ax{stroke:#DAD5CB;stroke-width:1}
+.s1{fill:#1F6FB2}
+@media (prefers-color-scheme: dark){text{fill:#ECE9E3}.m{fill:#A3A8AD}
+.q{fill:#1C2024;stroke:#ECE9E3}.box{stroke:#A3A8AD}.no,.x{stroke:#F0668A}
+.line{stroke:#ECE9E3}.h{fill:#ECE9E3}.ax{stroke:#343A40}.s1{fill:#4C97DB}}
+</style>
+<!-- one zone -->
+<text x="8" y="18" text-anchor="start" class="b">Both copies in one zone</text>
+<rect x="8" y="28" width="166" height="92" rx="8" class="no"/>
+<text x="91" y="48" text-anchor="middle" class="m">Zone A: down</text>
+<rect x="18" y="60" width="68" height="44" rx="8" class="no"/>
+<text x="52" y="87" text-anchor="middle" class="">lost</text>
+<rect x="96" y="60" width="68" height="44" rx="8" class="no"/>
+<text x="130" y="87" text-anchor="middle" class="">lost</text>
+<text x="264" y="80" text-anchor="middle" class="b">Nothing left</text>
+<!-- two zones -->
+<text x="8" y="148" text-anchor="start" class="b">One copy in each of two zones</text>
+<rect x="8" y="158" width="166" height="92" rx="8" class="no"/>
+<text x="91" y="178" text-anchor="middle" class="m">Zone A: down</text>
+<rect x="57" y="190" width="68" height="44" rx="8" class="no"/>
+<text x="91" y="217" text-anchor="middle" class="">lost</text>
+<rect x="186" y="158" width="166" height="92" rx="8" class="box"/>
+<text x="269" y="178" text-anchor="middle" class="m">Zone B</text>
+<rect x="235" y="190" width="68" height="44" rx="8" class="q"/>
+<text x="269" y="217" text-anchor="middle" class="">copy</text>
+<text x="269" y="272" text-anchor="middle" class="b">Still serving</text>
+
+</svg>

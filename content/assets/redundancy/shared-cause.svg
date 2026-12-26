@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 218" role="img">
+<title>A small shared cause undoes most of the gain</title>
+<desc>One copy 43.2 minutes down in 30 days; two copies with a tenth of failures shared 4.4 minutes; two independent copies under 3 seconds.</desc>
+<style>
+text{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;fill:#1B1F23}
+.m{fill:#5B6268;font-size:13px}.b{font-weight:700}
+.q{fill:#F1EDE5;stroke:#1B1F23;stroke-width:1.5}
+.box{fill:none;stroke:#5B6268;stroke-width:1.5}
+.no{fill:none;stroke:#C01F45;stroke-width:1.5;stroke-dasharray:6 4}
+.line{fill:none;stroke:#1B1F23;stroke-width:1.5}.h{fill:#1B1F23}
+.x{stroke:#C01F45;stroke-width:2.5;fill:none}
+.ax{stroke:#DAD5CB;stroke-width:1}
+.s1{fill:#1F6FB2}
+@media (prefers-color-scheme: dark){text{fill:#ECE9E3}.m{fill:#A3A8AD}
+.q{fill:#1C2024;stroke:#ECE9E3}.box{stroke:#A3A8AD}.no,.x{stroke:#F0668A}
+.line{stroke:#ECE9E3}.h{fill:#ECE9E3}.ax{stroke:#343A40}.s1{fill:#4C97DB}}
+</style>
+<text x="8" y="18" text-anchor="start" class="b">Expected downtime in 30 days</text>
+<text x="8" y="37" text-anchor="start" class="m">Illustrative: each copy down 0.1%</text>
+<text x="14" y="64" text-anchor="start" class="">One copy</text>
+<rect x="8" y="71" width="270.0" height="16" class="s1"/>
+<text x="286.0" y="84" text-anchor="start" class="b">43.2 min</text>
+<text x="14" y="118" text-anchor="start" class="">Two, a tenth shared</text>
+<rect x="8" y="125" width="27.2" height="16" class="s1"/>
+<text x="43.21867812999101" y="138" text-anchor="start" class="b">4.4 min</text>
+<text x="14" y="172" text-anchor="start" class="">Two, fully independent</text>
+<rect x="8" y="179" width="1.0" height="16" class="s1"/>
+<text x="17" y="192" text-anchor="start" class="b">under 3 s</text>
+<line x1="8" y1="50" x2="8" y2="212" class="ax"/>
+</svg>
