@@ -41,6 +41,15 @@ What the higher bar taught:
 - Do not cite RFC sections with four dotted parts in reports: the leak scan
   reads them as IP addresses.
 
+## For re-review by a stronger model
+
+Since 2026-12-26 the strongest model is unavailable and pages are made on
+Claude Sonnet 5.6, with a staff review on decision, strategy and case-study
+pages ([workflow.md](workflow.md)). Add each page here when it is published.
+
+| Page | What this model did |
+|---|---|
+
 ## Progress
 
 Each finished page is its own commit. Pages written before the path existed

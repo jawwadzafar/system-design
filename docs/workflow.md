@@ -15,6 +15,7 @@ reviews their own work.
 | Diagrammer | `diagrammer` | `make-diagram` | the page, the visual standard | Mermaid in the page, `content/assets/<slug>/*.svg` |
 | Fact checker | `fact-checker` | `fact-check` | the page, research notes, the web | `reviews/<slug>/fact-check-N.md` |
 | Comprehension reviewer | `comprehension-reviewer` | `comprehension-review` | **only the page and its images** | `reviews/<slug>/comprehension-N.md` |
+| Staff reviewer (decision, strategy, case study) | `staff-reviewer` | none | the page, pictures, research notes, the web | `reviews/<slug>/staff-review-N.md` |
 | Release checker | `release-checker` | `release-check` | the whole repo and its history | `reviews/release/<date>.md` |
 
 Agent definitions are in `.claude/agents/`. The procedures they follow are in
@@ -97,12 +98,16 @@ self-check, and where it would stop reading. **Pass** means the restated short
 answer is right, the self-check answers are right, and no blocking confusion
 remains in sections 1 to 7.
 
-**Staff review, case studies only** (since 2026-12-26, owner's request). A
-third fresh agent reads the page and the research notes as a demanding staff
-engineer: is the design sound, are the numbers right, are the alternatives
-argued fairly, what breaks that the page does not say. It writes
-`reviews/<slug>/staff-review-N.md`. Every finding is fixed or answered, and
-the case is not published while a design error stands.
+**Staff review: decision, strategy and case-study pages** (case studies since
+2026-12-26; decision and strategy pages added the same week, owner's
+request). A third fresh agent (`.claude/agents/staff-reviewer.md`) reads the
+page and the research notes as a demanding staff engineer: is the design
+sound, are the numbers right, are the alternatives argued fairly, what breaks
+that the page does not say. It writes `reviews/<slug>/staff-review-N.md`. Its
+errors are fixed, and the same reviewer confirms the fixes; the page is not
+published until that confirmation is a PASS. Every page written or
+staff-reviewed without the strongest model is listed in
+[status.md](status.md) for a later re-review.
 
 ### 6. Fix, and a second round only if needed
 
