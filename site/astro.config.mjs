@@ -11,6 +11,7 @@ const launchOptions = process.env.LB_CHROMIUM
 
 // Book 0 pages that changed address; the old links keep working.
 const moved = {
+  'putting-it-live': 'deployment',
   'where-data-is-saved': 'database',
   'what-a-server-is': 'web-server',
   'ask-and-reply': 'http-and-api',

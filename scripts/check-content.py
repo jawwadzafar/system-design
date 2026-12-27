@@ -51,8 +51,6 @@ START_WORDS = (300, 600)
 START_WPM = 150
 START_TRY = "Try it on your app"  # optional, and brief
 START_END = ["Go deeper", "Sources"]
-# Story-style pages being replaced one by one; remove each slug as it goes.
-START_OLD = {"putting-it-live"}
 REPORT_VOICE = [r"reports? that", r"according to", r"states that"]
 # section: (minimum, maximum) words. None means no limit on that side.
 BUDGET = {
@@ -224,28 +222,26 @@ def check_start(path, verbose=False):
         errors.append("the first heading is not the title")
     secs = sections(body)
     names = [name for name, _ in secs]
-    old = path.stem in START_OLD
     if names[-2:] != START_END:
         errors.append(f"a Book 0 page ends with {START_END}")
     rest = [n for n in names[:-2] if n != START_TRY]
-    if not old:
-        if not rest or not rest[-1].startswith("The limit"):
-            errors.append('the last section before "Try it" is "The limit…"')
-        intro = body.split("\n## ")[0]
-        if "![" not in intro or count_words(intro.split("![")[0]) > 60:
-            errors.append("open with the topic (60 words at most) and then the picture")
-        if not re.search(r"^1\. ", body.split("\n## Try it")[0], re.M):
-            errors.append("follow the request with numbered steps")
-        if count_words(dict(secs).get(START_TRY, "")) > 90:
-            errors.append(f'"{START_TRY}" is over 90 words')
-        for block in re.findall(r"```\w*\n(.*?)```", body, re.S):
-            errors += [f"code line over 48 characters: {line[:40]}"
-                       for line in block.splitlines() if len(line) > 48]
+    if not rest or not rest[-1].startswith("The limit"):
+        errors.append('the last section before "Try it" is "The limit…"')
+    intro = body.split("\n## ")[0]
+    if "![" not in intro or count_words(intro.split("![")[0]) > 60:
+        errors.append("open with the topic (60 words at most) and then the picture")
+    if not re.search(r"^1\. ", body.split("\n## Try it")[0], re.M):
+        errors.append("follow the request with numbered steps")
+    if count_words(dict(secs).get(START_TRY, "")) > 90:
+        errors.append(f'"{START_TRY}" is over 90 words')
+    for block in re.findall(r"```\w*\n(.*?)```", body, re.S):
+        errors += [f"code line over 48 characters: {line[:40]}"
+                   for line in block.splitlines() if len(line) > 48]
     above = body.split("\n## Sources")[0]
     words = count_words(above)
     if verbose:
         print(f"  {words:5d}  words above Sources")
-    low, high = (525, 1000) if old else START_WORDS
+    low, high = START_WORDS
     if not low <= words <= high:
         errors.append(f"{words} words; a Book 0 page is {low} to {high}")
     minutes = max(1, round(words / START_WPM))

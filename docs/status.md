@@ -5,19 +5,21 @@ ordered path ([decisions.md](decisions.md), "Change of direction"). The last
 pages were written under the owner's instruction of 2026-12-26: finish through
 step 72 without stopping for review, with the same gates.
 
-## Book 0, 2026-12-26
+## Book 0, 2026-12-27
 
-The owner split the site into books ([books.md](books.md)). Book 0 "Start
-here" part A (pages 1 to 6) is written, fact-checked and read by a beginner
-reviewer; reports are in `reviews/<slug>/`. **Waiting on the owner:** read
-part A on a phone and say whether the style stays. Do not write parts B to E
-until then. Book 2 is a name only.
+Part A was rewritten at the owner's request, in the style of ByteByteGo's
+"Scale from zero to millions of users": topic and diagram first, real terms,
+numbered request flow, each page ending on the limit that leads on. All six are
+published under new addresses (the old ones redirect):
+`single-server`, `domain-dns-ip`, `http-and-api`, `web-server`, `database`,
+`deployment`. Rules: [writing-standard.md](writing-standard.md), "Book 0".
 
-Check when reading: Book 0 counts reading time at 150 words a minute, so its
-pages (about 600 to 800 words) show 4 or 5 minutes. No "Try it on your app"
-step has been run against a real app. After the last
-reviews, a few short safety wordings went in (pages 2, 3, 5 and 6, taken from
-those reports) that no reviewer has read again.
+**Waiting on the owner to re-read Part A.** Do not write parts B to E.
+
+- Reading time is counted at 150 words a minute (pages show 3 minutes).
+- The "Try it on your app" steps have not been run against a real app.
+- Reports: `reviews/<new slug>/`. Those under the old slugs are for the
+  replaced pages.
 
 ## What is next
 

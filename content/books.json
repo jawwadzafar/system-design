@@ -29,9 +29,9 @@
         "page": "database"
       },
       {
-        "q": "You changed the code on your laptop. Why do customers still see the old version?",
-        "a": "The live copy changes only when you deploy again.",
-        "page": "putting-it-live"
+        "q": "What is a single point of failure?",
+        "a": "One part whose failure stops everything, such as the only server.",
+        "page": "deployment"
       }
     ],
     "parts": [
@@ -67,8 +67,8 @@
           },
           {
             "n": 6,
-            "slug": "putting-it-live",
-            "title": "How do you put it live?"
+            "slug": "deployment",
+            "title": "Deploying the server"
           }
         ]
       },
