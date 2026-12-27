@@ -9,9 +9,9 @@
         "page": "single-server"
       },
       {
-        "q": "You send a friend a link that starts with localhost. Why can they not open it?",
-        "a": "localhost means the device the link is opened on. Their phone looks inside itself.",
-        "page": "how-your-phone-finds-it"
+        "q": "What does DNS do?",
+        "a": "It turns a domain name into the IP address of a server.",
+        "page": "domain-dns-ip"
       },
       {
         "q": "Your app sends a request and the reply has code 500. Is the fault in what the phone asked, or on the computer that answered?",
@@ -47,8 +47,8 @@
           },
           {
             "n": 2,
-            "slug": "how-your-phone-finds-it",
-            "title": "How does a phone find your app?"
+            "slug": "domain-dns-ip",
+            "title": "Domain names, DNS and IP addresses"
           },
           {
             "n": 3,

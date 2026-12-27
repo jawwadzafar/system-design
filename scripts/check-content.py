@@ -52,7 +52,7 @@ START_WPM = 150
 START_TRY = "Try it on your app"  # optional, and brief
 START_END = ["Go deeper", "Sources"]
 # Story-style pages being replaced one by one; remove each slug as it goes.
-START_OLD = {"how-your-phone-finds-it", "ask-and-reply",
+START_OLD = {"ask-and-reply",
              "what-a-server-is", "where-data-is-saved", "putting-it-live"}
 REPORT_VOICE = [r"reports? that", r"according to", r"states that"]
 # section: (minimum, maximum) words. None means no limit on that side.
