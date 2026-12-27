@@ -292,31 +292,42 @@ A page is done when:
 
 Book 0, "Start here", follows these rules **instead of** everything above,
 except "Sources and honesty", "Numbers" and the leak rules. The outline is
-`content/books.json`; see [books.md](books.md).
+`content/books.json`; see [books.md](books.md). Rules as of 2026-12-27.
 
 **The reader** built an app, often with AI. It works and they cannot explain
-it. They know no technical terms.
+it. They know no technical terms. They want to be taught, not talked down to.
 
-- One story throughout: a small bakery's order app that the reader built with AI.
-- One idea per page. 525 to 1,000 words above "Sources", about 4 to 5 minutes
-  at 150 words a minute (beginners read slower, and there is a task to do).
-  `minutes` is words / 150, rounded.
-- Everyday words. No new term without a plain explanation where it first
-  appears. Short sentences. Second person.
-- No report voice, no "X reports that", no company outage stories.
-- Open, before the first heading, with something that goes wrong or a question
-  the shop owner would really ask. Answer it on the page.
-- One picture per page, `content/assets/start/picture-<page number>.svg`. It is
-  the same picture growing page by page, drawn by `scripts/start-pictures.py`;
-  edit the script, not the SVG. What is new is drawn in blue and named in the
-  line under it.
-- Headings are free, but every page ends with "Try it on your app", "Go deeper"
-  and "Sources", in that order. "Go deeper" links one step as
-  "Book 1, step N: title".
+**Model for voice and structure:** the first chapter of ByteByteGo's system
+design course, "Scale from zero to millions of users": plain, direct, built
+around a diagram that grows. Use our own words and our own drawings. Never copy
+its text or figures.
+
+- The pages of a part are one walk through one setup. Part A is a single server:
+  page 1 shows all of it with the numbered request flow, later pages each open
+  up one component.
+- Start with the topic and a picture. At most 60 words before the picture. No
+  story opening, no scene, no "imagine". A small example app (a bakery's order
+  app) is an example only.
+- Use the real engineering term from its first mention, with one short plain
+  line beside it. Never use a term that has not been explained on this page or
+  an earlier one.
+- Show small real examples: an address, a record, a request, a reply, a table,
+  a query. Code lines at most 48 characters.
+- Numbered steps that follow one request.
+- Headings are named after components. Short, direct sentences.
+- The last section before "Try it" starts "The limit": the problem this leaves,
+  which the next page solves. Page 6 lists the limits of one server.
+- 300 to 600 words above "Sources". `minutes` is words / 150, rounded.
+- One picture per page, `content/assets/start/picture-<page number>.svg`, drawn
+  by `scripts/start-pictures.py`; edit the script, not the SVG. Blue outlines
+  mark what the page is about; numbered circles match the order of the steps.
+- "Try it on your app" is optional and brief: at most 90 words. "Go deeper"
+  links one step as "Book 1, step N: title". Then "Sources".
 - Sources appear only at the bottom, with the same three-column ledger; at
   least two read in full or in part.
-- No `learned` outcomes, no "Check yourself", no hidden blocks. The "Can I skip
-  this book?" questions live in `content/books.json`.
+- No report voice, no company outage stories, no `learned` outcomes, no "Check
+  yourself", no hidden blocks. The "Can I skip this book?" questions live in
+  `content/books.json`.
 
 **Done** means: `python3 scripts/check-content.py` is clean, a fact check
 passes, and a read by `.claude/agents/start-reader.md` passes. No staff review.

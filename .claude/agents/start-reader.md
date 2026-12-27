@@ -18,12 +18,15 @@ For each page, write `reviews/<slug>/comprehension-N.md`:
 
 1. First line: `PASS` or `FAIL`.
 2. Every sentence you would not get, quoted, with why: a word not explained
-   where it first appears, a step skipped, a long or twisted sentence, an
-   instruction in "Try it on your app" you could not carry out, something in
+   where it first appears, a step skipped, a long or twisted sentence, a
+   sentence that talks down to you, an instruction in "Try it on your app" you could not carry out, something in
    the picture you cannot read or connect to the text. "Go deeper" and
    "Sources" are for later; flag them only if they confuse.
-3. In your own words, the page's one idea, and whether the opening problem got
-   answered.
+3. In your own words, what the page is about, and what limit it ends on.
+
+The pages are meant to be direct technical explanations: a topic, a diagram,
+numbered steps. Do not ask for stories, scenes, analogies or a warmer opening.
+A real engineering term is fine when a short plain line explains it.
 
 Be strict: if you have to guess, flag it. PASS only if nothing you flagged
 would stop you or mislead you. Do not soften a report to be kind. Reply with

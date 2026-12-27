@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 268" width="360" height="268" role="img">
-<title>An app is three parts</title>
-<desc>Screen, rules and saved data, all on your laptop.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 476" width="360" height="476" role="img">
+<title>One server</title>
+<desc>A client asks DNS for an address, sends a request to one server that runs a web server, your code and a database, and gets a response.</desc>
 <style>
  text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#1B1F23}
  .box{fill:#F1EDE5;stroke:#5B6268;stroke-width:1.5}
@@ -10,18 +10,33 @@
  .nline{stroke:#1F6FB2;stroke-width:2.5;fill:none}
  .head{fill:#5B6268} .nhead{fill:#1F6FB2}
  .t{font-size:15px;font-weight:700} .s{font-size:13px;fill:#5B6268}
+ .c{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;white-space:pre}
+ .dot{fill:#1F6FB2} .num{fill:#FFFFFF;font-size:13px;font-weight:700}
  @media (prefers-color-scheme: dark){
   text{fill:#ECE9E3} .s{fill:#A3A8AD}
   .box{fill:#1C2024;stroke:#A3A8AD} .frame{stroke:#ECE9E3}
   .new{stroke:#5AA5E6} .line{stroke:#A3A8AD} .nline{stroke:#5AA5E6}
   .head{fill:#A3A8AD} .nhead{fill:#5AA5E6}
+  .dot{fill:#5AA5E6} .num{fill:#0F1214}
  }
 </style>
-<rect class="frame" x="20" y="8" width="320" height="252" rx="8"/>
-<text class="t" x="180" y="31" text-anchor="middle">Your laptop</text>
-<rect class="box new" x="32" y="42" width="296" height="54" rx="8"/><text class="t" x="180.0" y="65" text-anchor="middle">Screen</text><text class="s" x="180.0" y="84" text-anchor="middle">what you see and tap</text>
-<line class="line" x1="180" y1="107" x2="180" y2="104"/><polygon class="head" points="180,96 175,105 185,105"/><line class="line" x1="180" y1="107" x2="180" y2="110"/><polygon class="head" points="180,118 175,109 185,109"/>
-<rect class="box new" x="32" y="118" width="296" height="54" rx="8"/><text class="t" x="180.0" y="141" text-anchor="middle">Rules</text><text class="s" x="180.0" y="160" text-anchor="middle">what happens to an order</text>
-<line class="line" x1="180" y1="183" x2="180" y2="180"/><polygon class="head" points="180,172 175,181 185,181"/><line class="line" x1="180" y1="183" x2="180" y2="186"/><polygon class="head" points="180,194 175,185 185,185"/>
-<rect class="box new" x="32" y="194" width="296" height="54" rx="8"/><text class="t" x="180.0" y="217" text-anchor="middle">Saved data</text><text class="s" x="180.0" y="236" text-anchor="middle">menu, orders, customers</text>
+<rect class="box" x="75" y="8" width="210" height="54" rx="8"/><text class="t" x="180.0" y="31" text-anchor="middle">DNS</text><text class="s" x="180.0" y="50" text-anchor="middle">turns a name into an address</text>
+<line class="line" x1="105" y1="174" x2="105" y2="228"/><polygon class="head" points="105,236 100,227 110,227"/><circle class="dot" cx="105" cy="201.0" r="11"/><text class="num" x="105" y="206.0" text-anchor="middle">3</text><text class="s" x="85" y="206.0" text-anchor="end">request</text>
+<line class="line" x1="255" y1="236" x2="255" y2="182"/><polygon class="head" points="255,174 250,183 260,183"/><circle class="dot" cx="255" cy="209.0" r="11"/><text class="num" x="255" y="214.0" text-anchor="middle">6</text><text class="s" x="275" y="214.0" text-anchor="start">response</text>
+<line class="line" x1="105" y1="118" x2="105" y2="70"/><polygon class="head" points="105,62 100,71 110,71"/>
+<circle class="dot" cx="105" cy="90" r="11"/><text class="num" x="105" y="95" text-anchor="middle">1</text>
+<text class="s" x="85" y="95" text-anchor="end">name?</text>
+<line class="line" x1="255" y1="62" x2="255" y2="110"/><polygon class="head" points="255,118 250,109 260,109"/>
+<circle class="dot" cx="255" cy="90" r="11"/><text class="num" x="255" y="95" text-anchor="middle">2</text>
+<text class="s" x="275" y="95" text-anchor="start">address</text>
+<rect class="box" x="30" y="120" width="300" height="54" rx="8"/><text class="t" x="180.0" y="143" text-anchor="middle">Client</text><text class="s" x="180.0" y="162" text-anchor="middle">web app or mobile app</text>
+<rect class="frame" x="20" y="236" width="320" height="232" rx="8"/>
+<text class="t" x="180" y="260" text-anchor="middle">Server: one computer</text>
+<rect class="box new" x="40" y="274" width="280" height="54" rx="8"/><text class="t" x="180.0" y="297" text-anchor="middle">Web server and your code</text><text class="s" x="180.0" y="316" text-anchor="middle">receives the request, does the work</text>
+<circle class="dot" cx="40" cy="274" r="11"/><text class="num" x="40" y="279" text-anchor="middle">4</text>
+<line class="line" x1="180" y1="368" x2="180" y2="336"/><polygon class="head" points="180,328 175,337 185,337"/>
+<line class="line" x1="180" y1="368" x2="180" y2="390"/><polygon class="head" points="180,398 175,389 185,389"/>
+<circle class="dot" cx="180" cy="363" r="11"/><text class="num" x="180" y="368" text-anchor="middle">5</text>
+<text class="s" x="200" y="368" text-anchor="start">read and write</text>
+<rect class="box" x="40" y="398" width="280" height="54" rx="8"/><text class="t" x="180.0" y="421" text-anchor="middle">Database</text><text class="s" x="180.0" y="440" text-anchor="middle">keeps the data</text>
 </svg>

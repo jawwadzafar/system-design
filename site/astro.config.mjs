@@ -9,7 +9,19 @@ const launchOptions = process.env.LB_CHROMIUM
   ? { executablePath: process.env.LB_CHROMIUM }
   : {};
 
+// Book 0 pages that changed address; the old links keep working.
+const moved = {
+  'what-an-app-is': 'single-server',
+};
+const redirects = Object.fromEntries(
+  Object.entries(moved).map(([from, to]) => [
+    `/start/${from}`,
+    `${base.replace(/\/?$/, '/')}start/${to}/`,
+  ]),
+);
+
 export default defineConfig({
+  redirects,
   site: process.env.SITE_URL || 'http://localhost:4321',
   base,
   trailingSlash: 'always',

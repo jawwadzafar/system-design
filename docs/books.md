@@ -33,12 +33,16 @@ The rules for writing a Book 0 page are in
 The owner's other handbook (github.com/jawwadzafar/zero-to-prod) already
 explains servers, addresses and ports, HTTP, databases and shipping, in more
 depth and around a different project (a link shortener, with code to run).
-Part A does not copy it: it is shorter, assumes no code, and tells one bakery
-story. Its chapters are used as checked sources and listed at the bottom of
+Part A does not copy it: it is shorter, assumes no code, and walks through one
+single-server setup, with a bakery's order app as the example. Its chapters are used as checked sources and listed at the bottom of
 each page. Look there first when writing later parts.
 
 ## Choices made while building
 
 - Page addresses are `/start/<slug>/`. Book 1 keeps the home page and its
   addresses; a chooser at the top of the home page leads to Book 0.
-- The story's shop is a bakery, so that "order" always means a cake.
+- The example app is a bakery's, so that "order" always means a cake.
+- On 2026-12-27 the owner asked for Part A to be rewritten in the style of
+  ByteByteGo's "Scale from zero to millions of users": topic and diagram first,
+  real terms, numbered request flow, each page ending on the limit that leads
+  to the next. The story style is gone. Old page addresses redirect.

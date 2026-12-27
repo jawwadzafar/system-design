@@ -1,12 +1,12 @@
 {
   "book0": {
     "title": "Start here",
-    "intro": "For when you have built something, often with AI, it works, and you cannot explain it yet. One story all the way through: a small bakery's order app.",
+    "intro": "For when you have built something, often with AI, it works, and you cannot explain it yet. It walks through one setup, a single server, part by part.",
     "skip_check": [
       {
-        "q": "Should the price of an order be checked on the customer's screen, or on a computer you control?",
-        "a": "On a computer you control, by your app's rules. A customer can change what happens on their own screen.",
-        "page": "what-an-app-is"
+        "q": "What runs on the server in a one-server setup?",
+        "a": "The web server, your code and the database.",
+        "page": "single-server"
       },
       {
         "q": "You send a friend a link that starts with localhost. Why can they not open it?",
@@ -42,8 +42,8 @@
         "pages": [
           {
             "n": 1,
-            "slug": "what-an-app-is",
-            "title": "What is an app, really?"
+            "slug": "single-server",
+            "title": "The single server setup"
           },
           {
             "n": 2,

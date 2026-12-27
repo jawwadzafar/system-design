@@ -47,9 +47,13 @@ BOOKS = json.loads((CONTENT / "books.json").read_text())
 # Book 0 (docs/writing-standard.md, "Book 0").
 START_FIELDS = ["title", "slug", "type", "stage", "summary", "minutes", "status",
                 "fact_check", "comprehension", "last_reviewed"]
-START_WORDS = (525, 1000)
+START_WORDS = (300, 600)
 START_WPM = 150
-START_END = ["Try it on your app", "Go deeper", "Sources"]
+START_TRY = "Try it on your app"  # optional, and brief
+START_END = ["Go deeper", "Sources"]
+# Story-style pages being replaced one by one; remove each slug as it goes.
+START_OLD = {"how-your-phone-finds-it", "ask-and-reply",
+             "what-a-server-is", "where-data-is-saved", "putting-it-live"}
 REPORT_VOICE = [r"reports? that", r"according to", r"states that"]
 # section: (minimum, maximum) words. None means no limit on that side.
 BUDGET = {
@@ -187,7 +191,7 @@ def start_pages():
 
 
 def check_start(path, verbose=False):
-    """A Book 0 page: one story, one idea, plain words, short."""
+    """A Book 0 page: the topic, a picture, numbered steps, the limit. Short."""
     errors, notes = [], []
     data, body = front_matter(path.read_text())
     if data is None:
@@ -221,21 +225,33 @@ def check_start(path, verbose=False):
         errors.append("the first heading is not the title")
     secs = sections(body)
     names = [name for name, _ in secs]
-    if names[-3:] != START_END or len(names) < 4:
+    old = path.stem in START_OLD
+    if names[-2:] != START_END:
         errors.append(f"a Book 0 page ends with {START_END}")
-    if re.search(rf"^# .*\n\s*##", body.lstrip()):
-        errors.append("open with a problem or a question before the first section")
+    rest = [n for n in names[:-2] if n != START_TRY]
+    if not old:
+        if not rest or not rest[-1].startswith("The limit"):
+            errors.append('the last section before "Try it" is "The limit…"')
+        intro = body.split("\n## ")[0]
+        if "![" not in intro or count_words(intro.split("![")[0]) > 60:
+            errors.append("open with the topic (60 words at most) and then the picture")
+        if not re.search(r"^1\. ", body.split("\n## Try it")[0], re.M):
+            errors.append("follow the request with numbered steps")
+        if count_words(dict(secs).get(START_TRY, "")) > 90:
+            errors.append(f'"{START_TRY}" is over 90 words')
+        for block in re.findall(r"```\w*\n(.*?)```", body, re.S):
+            errors += [f"code line over 48 characters: {line[:40]}"
+                       for line in block.splitlines() if len(line) > 48]
     above = body.split("\n## Sources")[0]
     words = count_words(above)
     if verbose:
         print(f"  {words:5d}  words above Sources")
-    if not START_WORDS[0] <= words <= START_WORDS[1]:
-        errors.append(f"{words} words; a Book 0 page is {START_WORDS[0]} to {START_WORDS[1]}")
-    minutes = round(words / START_WPM)
+    low, high = (525, 1000) if old else START_WORDS
+    if not low <= words <= high:
+        errors.append(f"{words} words; a Book 0 page is {low} to {high}")
+    minutes = max(1, round(words / START_WPM))
     if str(minutes) != data["minutes"]:
         errors.append(f"minutes should be {minutes} ({words} words / {START_WPM})")
-    if minutes not in (4, 5, 6):
-        errors.append("a Book 0 page reads in about 4 to 5 minutes")
     for word in AVOID + REPORT_VOICE:
         if re.search(rf"\b{word}\b", above, re.I):
             errors.append(f'wording to avoid: "{word}"')
