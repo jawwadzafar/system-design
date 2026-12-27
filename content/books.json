@@ -19,9 +19,9 @@
         "page": "http-and-api"
       },
       {
-        "q": "What is a server, in one sentence?",
-        "a": "A program that waits for requests and answers them. The computer running it is also called a server.",
-        "page": "what-a-server-is"
+        "q": "A client sends a price along with an order. Should the server use it?",
+        "a": "No. A client can send anything, so the server looks up the price itself.",
+        "page": "web-server"
       },
       {
         "q": "Why can orders disappear when an app restarts?",
@@ -57,8 +57,8 @@
           },
           {
             "n": 4,
-            "slug": "what-a-server-is",
-            "title": "What is a server?"
+            "slug": "web-server",
+            "title": "The web server"
           },
           {
             "n": 5,
