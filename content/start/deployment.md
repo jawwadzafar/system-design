@@ -4,7 +4,7 @@ slug: deployment
 type: start
 stage: one-computer
 summary: "To go live, move the code to a server that stays on, give it its settings and database, and point your domain at it."
-minutes: 3
+minutes: 4
 status: published
 fact_check: pass          # round 4, 2026-12-27, reviews/deployment/fact-check-4.md
 comprehension: pass       # round 3, 2026-12-27, reviews/deployment/comprehension-3.md
