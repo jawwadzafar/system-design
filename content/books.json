@@ -24,9 +24,9 @@
         "page": "web-server"
       },
       {
-        "q": "Why can orders disappear when an app restarts?",
-        "a": "They were only in memory, or in a file on a rented computer that throws files away.",
-        "page": "where-data-is-saved"
+        "q": "Why not keep orders only in memory?",
+        "a": "Memory is emptied when the program stops.",
+        "page": "database"
       },
       {
         "q": "You changed the code on your laptop. Why do customers still see the old version?",
@@ -62,8 +62,8 @@
           },
           {
             "n": 5,
-            "slug": "where-data-is-saved",
-            "title": "Where do the orders get saved?"
+            "slug": "database",
+            "title": "The database"
           },
           {
             "n": 6,
