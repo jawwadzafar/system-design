@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 346" width="360" height="346" role="img">
-<title>Ask and reply</title>
-<desc>The phone asks, the computer replies.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 583" width="360" height="583" role="img">
+<title>Request and response</title>
+<desc>A POST request creating an order, and the 201 response.</desc>
 <style>
  text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#1B1F23}
  .box{fill:#F1EDE5;stroke:#5B6268;stroke-width:1.5}
@@ -10,25 +10,23 @@
  .nline{stroke:#1F6FB2;stroke-width:2.5;fill:none}
  .head{fill:#5B6268} .nhead{fill:#1F6FB2}
  .t{font-size:15px;font-weight:700} .s{font-size:13px;fill:#5B6268}
+ .c{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;white-space:pre}
+ .dot{fill:#1F6FB2} .num{fill:#FFFFFF;font-size:13px;font-weight:700}
  @media (prefers-color-scheme: dark){
   text{fill:#ECE9E3} .s{fill:#A3A8AD}
   .box{fill:#1C2024;stroke:#A3A8AD} .frame{stroke:#ECE9E3}
   .new{stroke:#5AA5E6} .line{stroke:#A3A8AD} .nline{stroke:#5AA5E6}
   .head{fill:#A3A8AD} .nhead{fill:#5AA5E6}
+  .dot{fill:#5AA5E6} .num{fill:#0F1214}
  }
 </style>
-<rect class="frame" x="12" y="8" width="196" height="98" rx="8"/>
-<text class="t" x="110" y="30" text-anchor="middle">Customer's phone</text>
-<rect class="box" x="22" y="42" width="176" height="54" rx="8"/><text class="t" x="110.0" y="65" text-anchor="middle">Screen</text><text class="s" x="110.0" y="84" text-anchor="middle">what they tap</text>
-<rect class="box" x="240" y="42" width="112" height="54" rx="8"/><text class="t" x="296.0" y="65" text-anchor="middle">Address book</text><text class="s" x="296.0" y="84" text-anchor="middle">name → number</text>
-<line class="line" x1="219" y1="69" x2="207" y2="69"/><polygon class="head" points="199,69 208,64 208,74"/><line class="line" x1="219" y1="69" x2="232" y2="69"/><polygon class="head" points="240,69 231,64 231,74"/>
-<line class="nline" x1="92" y1="106" x2="92" y2="154"/><polygon class="nhead" points="92,162 87,153 97,153"/>
-<text class="s" x="82" y="139" text-anchor="end">ask</text>
-<line class="nline" x1="148" y1="162" x2="148" y2="114"/><polygon class="nhead" points="148,106 143,115 153,115"/>
-<text class="s" x="158" y="139" text-anchor="start">reply</text>
-<rect class="frame" x="20" y="162" width="320" height="176" rx="8"/>
-<text class="t" x="180" y="185" text-anchor="middle">Your laptop, on your Wi-Fi</text>
-<rect class="box" x="32" y="196" width="296" height="54" rx="8"/><text class="t" x="180.0" y="219" text-anchor="middle">Rules</text><text class="s" x="180.0" y="238" text-anchor="middle">what happens to an order</text>
-<line class="line" x1="180" y1="261" x2="180" y2="258"/><polygon class="head" points="180,250 175,259 185,259"/><line class="line" x1="180" y1="261" x2="180" y2="264"/><polygon class="head" points="180,272 175,263 185,263"/>
-<rect class="box" x="32" y="272" width="296" height="54" rx="8"/><text class="t" x="180.0" y="295" text-anchor="middle">Saved data</text><text class="s" x="180.0" y="314" text-anchor="middle">menu, orders, customers</text>
+<rect class="box" x="30" y="8" width="300" height="54" rx="8"/><text class="t" x="180.0" y="31" text-anchor="middle">Client</text><text class="s" x="180.0" y="50" text-anchor="middle">the customer's phone</text>
+<line class="line" x1="180" y1="62" x2="180" y2="102"/><polygon class="head" points="180,110 175,101 185,101"/><circle class="dot" cx="180" cy="82.0" r="11"/><text class="num" x="180" y="87.0" text-anchor="middle">1</text><text class="s" x="200" y="87.0" text-anchor="start">HTTP request</text>
+<rect class="box new" x="30" y="110" width="300" height="135" rx="8"/><text class="t" x="42" y="132" text-anchor="start">Request</text><text class="c" x="42" y="155" text-anchor="start">POST /orders</text><text class="c" x="42" y="174" text-anchor="start">{</text><text class="c" x="42" y="193" text-anchor="start">  "item": "chocolate cake",</text><text class="c" x="42" y="212" text-anchor="start">  "qty": 1</text><text class="c" x="42" y="231" text-anchor="start">}</text>
+<line class="line" x1="180" y1="245" x2="180" y2="285"/><polygon class="head" points="180,293 175,284 185,284"/><circle class="dot" cx="180" cy="265.0" r="11"/><text class="num" x="180" y="270.0" text-anchor="middle">2</text><text class="s" x="200" y="270.0" text-anchor="start">arrives</text>
+<rect class="box" x="30" y="293" width="300" height="54" rx="8"/><text class="t" x="180.0" y="316" text-anchor="middle">Server</text><text class="s" x="180.0" y="335" text-anchor="middle">does the work</text>
+<line class="line" x1="180" y1="347" x2="180" y2="387"/><polygon class="head" points="180,395 175,386 185,386"/><circle class="dot" cx="180" cy="367.0" r="11"/><text class="num" x="180" y="372.0" text-anchor="middle">3</text><text class="s" x="200" y="372.0" text-anchor="start">HTTP response</text>
+<rect class="box new" x="30" y="395" width="300" height="78" rx="8"/><text class="t" x="42" y="417" text-anchor="start">Response</text><text class="c" x="42" y="440" text-anchor="start">201 Created</text><text class="c" x="42" y="459" text-anchor="start">{ "id": 42, "status": "received" }</text>
+<line class="line" x1="180" y1="473" x2="180" y2="513"/><polygon class="head" points="180,521 175,512 185,512"/><circle class="dot" cx="180" cy="493.0" r="11"/><text class="num" x="180" y="498.0" text-anchor="middle">4</text><text class="s" x="200" y="498.0" text-anchor="start">back to the client</text>
+<rect class="box" x="30" y="521" width="300" height="54" rx="8"/><text class="t" x="180.0" y="544" text-anchor="middle">Client</text><text class="s" x="180.0" y="563" text-anchor="middle">shows: order received</text>
 </svg>

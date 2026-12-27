@@ -11,6 +11,7 @@ const launchOptions = process.env.LB_CHROMIUM
 
 // Book 0 pages that changed address; the old links keep working.
 const moved = {
+  'ask-and-reply': 'http-and-api',
   'how-your-phone-finds-it': 'domain-dns-ip',
   'what-an-app-is': 'single-server',
 };

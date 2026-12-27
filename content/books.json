@@ -14,9 +14,9 @@
         "page": "domain-dns-ip"
       },
       {
-        "q": "Your app sends a request and the reply has code 500. Is the fault in what the phone asked, or on the computer that answered?",
-        "a": "On the computer that answered: something broke there.",
-        "page": "ask-and-reply"
+        "q": "A response has status code 500. Where is the fault?",
+        "a": "On the server: something broke there.",
+        "page": "http-and-api"
       },
       {
         "q": "What is a server, in one sentence?",
@@ -52,8 +52,8 @@
           },
           {
             "n": 3,
-            "slug": "ask-and-reply",
-            "title": "How do the phone and your app talk?"
+            "slug": "http-and-api",
+            "title": "HTTP and APIs"
           },
           {
             "n": 4,
